@@ -65,6 +65,7 @@ class TraceSummary:
     output_tokens: int = 0
     model_ms: int = 0
     estimated_model_calls: int = 0
+    cache_read_tokens: int = 0
     tool_calls: int = 0
     tool_failures: int = 0
     verification_failed: int = 0
@@ -90,6 +91,7 @@ def summarize(events: list[dict]) -> TraceSummary:
             s.input_tokens += int(payload.get("input_tokens", 0) or 0)
             s.output_tokens += int(payload.get("output_tokens", 0) or 0)
             s.model_ms += int(payload.get("duration_ms", 0) or 0)
+            s.cache_read_tokens += int(payload.get("cache_read_tokens", 0) or 0)
             if payload.get("estimated"):
                 s.estimated_model_calls += 1
         elif kind == "tool_call":
@@ -123,10 +125,15 @@ def render_trace(events: list[dict], session_id: str) -> str:
     summary = summarize(events)
 
     lines.append(f"Session {session_id}")
+    cache_note = (
+        f" · cache hit {_fmt_tokens(summary.cache_read_tokens)}"
+        if summary.cache_read_tokens
+        else ""
+    )
     lines.append(
         f"  iterations {summary.iterations} · model calls {summary.model_calls} "
         f"· tokens in {_fmt_tokens(summary.input_tokens)} / out {_fmt_tokens(summary.output_tokens)}"
-        f" · tools {summary.tool_calls} ({summary.tool_failures} failed)"
+        f"{cache_note} · tools {summary.tool_calls} ({summary.tool_failures} failed)"
     )
     lines.append("")
 

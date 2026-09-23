@@ -101,6 +101,7 @@ class CotAgentRunner(BaseAgentRunner):
         from ..observability.usage import (
             ModelCallStats,
             estimate_usage,
+            extract_cache_usage,
             extract_usage,
         )
 
@@ -117,14 +118,22 @@ class CotAgentRunner(BaseAgentRunner):
                     last_chunk = None
                     for chunk in resp:
                         if chunk.choices and chunk.choices[0].delta:
-                            c = chunk.choices[0].delta.content
+                            delta = chunk.choices[0].delta
+                            c = getattr(delta, "content", None)
                             if c:
                                 chunks.append(c)
                                 io.print_streaming(c)
+                            reasoning = getattr(delta, "reasoning_content", None)
+                            if reasoning:
+                                io.print_streaming(reasoning)
                         last_chunk = chunk
                     text = "".join(chunks)
                     # Some providers attach usage to the final stream chunk
                     usage = extract_usage(last_chunk)
+                    if last_chunk is not None:
+                        stats.cache_read_tokens, stats.cache_write_tokens = (
+                            extract_cache_usage(last_chunk)
+                        )
                 else:
                     text = self.model.simple_send(messages) or ""
                     if text:

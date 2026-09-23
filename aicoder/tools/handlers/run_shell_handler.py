@@ -1,7 +1,8 @@
-"""run_shell Handler — Shell 命令执行，带沙箱隔离和命令过滤"""
+"""run_shell Handler — Shell 命令执行，持久会话 cwd + 命令过滤"""
 import shlex, subprocess, time, os, re, sys
 from .base import ToolHandler
 from ..result import ToolCall, ToolResult
+from ..shell_session import ShellSession, run_session_command
 
 # ── 超时常量 ──
 DEFAULT_TIMEOUT = 30
@@ -110,10 +111,15 @@ class RunShellHandler(ToolHandler):
             except ValueError:
                 pass
 
-        # ── 执行（沙箱隔离）──
+        # ── 执行（持久会话：cwd 跨命令保持，复合命令/管道可用）──
+        session = getattr(coder, "_shell_session", None)
+        if not isinstance(session, ShellSession):
+            session = ShellSession(coder.root)
+            coder._shell_session = session
+
         start_time = time.time()
         try:
-            result = self._run_sandboxed(command, coder.root, timeout)
+            result = run_session_command(session, command, timeout, coder.root)
             elapsed = time.time() - start_time
         except subprocess.TimeoutExpired as e:
             elapsed = time.time() - start_time
@@ -125,74 +131,24 @@ class RunShellHandler(ToolHandler):
             msg = (
                 f"Command timed out after {timeout}s (ran {elapsed:.0f}s).\n"
                 f"For long-running commands, specify a higher timeout (max {MAX_HARD_TIMEOUT}s) "
-                f"or redirect output to a file."
+                "or redirect output to a file."
             )
             if partial.strip():
                 msg += f"\n\nPartial output:\n{partial}"
             return ToolResult.fail(self.name, msg)
-        except FileNotFoundError:
-            return ToolResult.fail(
-                self.name,
-                f"Command not found: {shlex.split(command)[0]}. "
-                "Check that the command is installed and in PATH."
-            )
         except Exception as e:
             return ToolResult.fail(self.name, f"Command execution error: {e}")
 
-        # ── 结果格式化 ──
+        # ── 结果格式化（result.exit_code 已是用户命令的真实退出码）──
         output = self._format_output(
-            result.stdout, result.stderr,
-            result.returncode, elapsed
+            result.output, result.stderr,
+            result.exit_code, elapsed
         )
 
-        if result.returncode == 0:
+        if result.exit_code == 0:
             return ToolResult.ok(self.name, output)
         else:
             return ToolResult.fail(self.name, output)
-
-    # ── 沙箱执行 ──
-
-    @staticmethod
-    def _run_sandboxed(command: str, cwd: str, timeout: float) -> subprocess.CompletedProcess:
-        """在沙箱环境中执行命令。
-
-        隔离措施：
-        1. 独立进程组（new process group）— 可整体终止
-        2. 资源限制（仅 Unix）— 内存 / 文件大小 / CPU 时间
-        3. 输出大小限制 — 防止内存溢出
-        4. 环境变量隔离 — 只保留必要变量
-        """
-        # 构建安全的命令列表
-        try:
-            cmd_args = shlex.split(command)
-        except ValueError:
-            # shlex 解析失败时回退
-            cmd_args = command
-
-        # 环境变量：继承当前环境但移除敏感项
-        env = os.environ.copy()
-        for key in list(env.keys()):
-            upper = key.upper()
-            if any(kw in upper for kw in ("SECRET", "TOKEN", "PASSWORD", "PRIVATE_KEY", "API_KEY")):
-                if not key.endswith("_PUBLIC"):
-                    del env[key]
-
-        # 子进程启动参数
-        kwargs = {
-            "capture_output": True,
-            "text": True,
-            "cwd": cwd,
-            "timeout": timeout,
-            "env": env,
-        }
-
-        # 进程组隔离（Unix & Windows 均支持）
-        if sys.platform == "win32":
-            kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
-        else:
-            kwargs["start_new_session"] = True
-
-        return subprocess.run(cmd_args, **kwargs)
 
     # ── 内部方法 ──
 

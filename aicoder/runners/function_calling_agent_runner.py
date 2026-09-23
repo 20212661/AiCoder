@@ -141,8 +141,19 @@ class FunctionCallingAgentRunner(BaseAgentRunner):
         messages: list[dict],
         tools: list[dict] | None,
     ) -> tuple[str | None, list[dict] | None]:
-        """Call LLM with optional tools. Returns (content, tool_calls)."""
-        from ..observability.usage import ModelCallStats, extract_usage
+        """Call LLM with optional tools. Returns (content, tool_calls).
+
+        Streams when the coder has streaming enabled: content, native
+        reasoning content (e.g. DeepSeek reasoning_content), and tool-call
+        deltas are accumulated across chunks; usage is taken from whichever
+        chunk reports it (the final one on most providers).
+        """
+        from ..cache_control import apply_cache_control
+        from ..observability.usage import (
+            ModelCallStats,
+            extract_cache_usage,
+            extract_usage,
+        )
 
         io = self.coder.io
         stats = ModelCallStats(model=self.model.name)
@@ -150,46 +161,50 @@ class FunctionCallingAgentRunner(BaseAgentRunner):
 
         for attempt in range(3):
             try:
+                self._last_usage = None
+                self._last_cache_usage = (0, 0)
                 kwargs: dict[str, Any] = {
                     "model": self.model.backend_model,
-                    "messages": messages,
-                    "stream": False,
+                    "messages": apply_cache_control(messages, self.model.backend_model),
+                    "stream": bool(self.coder.stream),
                     "max_tokens": self.model.max_output_tokens,
                     "timeout": 60,
                 }
                 if tools:
                     kwargs["tools"] = tools
 
-                response = litellm.completion(**kwargs)
-                stats.duration_ms = int((time.monotonic() - start) * 1000)
-                usage = extract_usage(response)
-                if usage is not None:
-                    stats.input_tokens, stats.output_tokens = usage
+                if self.coder.stream:
+                    content, raw_tool_calls = self._stream_completion(kwargs, io)
                 else:
+                    response = litellm.completion(**kwargs)
+                    self._absorb_usage(response)
+                    message = response.choices[0].message
+                    content = message.content or ""
+                    raw_tool_calls = None
+                    if getattr(message, "reasoning_content", None):
+                        io.print_streaming(message.reasoning_content)
+                    if hasattr(message, "tool_calls") and message.tool_calls:
+                        raw_tool_calls = [
+                            {
+                                "id": tc.id,
+                                "function": {
+                                    "name": tc.function.name,
+                                    "arguments": tc.function.arguments,
+                                },
+                            }
+                            for tc in message.tool_calls
+                        ]
+
+                stats.duration_ms = int((time.monotonic() - start) * 1000)
+                stats.input_tokens, stats.output_tokens = self._last_usage or (0, 0)
+                if not self._last_usage:
                     stats.estimated = True
+                stats.cache_read_tokens, stats.cache_write_tokens = self._last_cache_usage
                 self._last_model_stats = stats
-                message = response.choices[0].message
-                content = message.content or ""
-                raw_tool_calls = None
 
-                if hasattr(message, "tool_calls") and message.tool_calls:
-                    raw_tool_calls = [
-                        {
-                            "id": tc.id,
-                            "function": {
-                                "name": tc.function.name,
-                                "arguments": tc.function.arguments,
-                            },
-                        }
-                        for tc in message.tool_calls
-                    ]
-
-                # Stream text to IO if present
-                if content:
-                    if self.coder.stream:
-                        io.print_streaming(content)
-                    else:
-                        io.print_assistant_output(content)
+                # Present text to IO (streaming path already printed it)
+                if content and not self.coder.stream:
+                    io.print_assistant_output(content)
 
                 return content, raw_tool_calls
 
@@ -205,6 +220,74 @@ class FunctionCallingAgentRunner(BaseAgentRunner):
                     raise LLMError(self.model.name, str(err))
 
         return "", None
+
+    # Per-call usage scratch (reset before each attempt)
+    _last_usage: tuple[int, int] | None = None
+    _last_cache_usage: tuple[int, int] = (0, 0)
+
+    def _absorb_usage(self, chunk: Any) -> None:
+        """Record usage fields from a response/chunk onto the scratch vars."""
+        from ..observability.usage import extract_cache_usage, extract_usage
+
+        usage = extract_usage(chunk)
+        if usage is not None:
+            self._last_usage = usage
+        self._last_cache_usage = extract_cache_usage(chunk)
+
+    def _stream_completion(
+        self, kwargs: dict[str, Any], io: Any
+    ) -> tuple[str | None, list[dict] | None]:
+        """Consume a streaming completion, accumulating deltas.
+
+        Accumulates: content deltas, reasoning_content deltas (printed as
+        streaming text), and OpenAI-style tool_call fragments keyed by
+        index. Usage is absorbed from whichever chunk carries it.
+        """
+        content_parts: list[str] = []
+        tool_acc: dict[int, dict] = {}
+
+        response = litellm.completion(**kwargs)
+        for chunk in response:
+            self._absorb_usage(chunk)
+            choices = getattr(chunk, "choices", None)
+            if not choices:
+                continue
+            delta = getattr(choices[0], "delta", None)
+            if delta is None:
+                continue
+
+            piece = getattr(delta, "content", None)
+            if piece:
+                content_parts.append(piece)
+                io.print_streaming(piece)
+
+            reasoning = getattr(delta, "reasoning_content", None)
+            if reasoning:
+                io.print_streaming(reasoning)
+
+            for tc in getattr(delta, "tool_calls", None) or []:
+                idx = getattr(tc, "index", None) or 0
+                entry = tool_acc.setdefault(idx, {"id": "", "name": "", "arguments": ""})
+                if getattr(tc, "id", None):
+                    entry["id"] = tc.id
+                fn = getattr(tc, "function", None)
+                if fn is not None:
+                    if getattr(fn, "name", None):
+                        entry["name"] = fn.name
+                    if getattr(fn, "arguments", None):
+                        entry["arguments"] += fn.arguments
+
+        content = "".join(content_parts) or None
+        raw_tool_calls = None
+        if tool_acc:
+            raw_tool_calls = [
+                {
+                    "id": entry["id"] or f"call_{idx}",
+                    "function": {"name": entry["name"], "arguments": entry["arguments"]},
+                }
+                for idx, entry in sorted(tool_acc.items())
+            ]
+        return content, raw_tool_calls
 
     def _normalize_tool_params(
         self,

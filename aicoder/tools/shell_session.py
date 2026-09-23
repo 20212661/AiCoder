@@ -1,0 +1,211 @@
+"""Persistent shell session — cwd survives across run_shell calls.
+
+Design: NO long-lived shell process. Long-lived pipes are fragile on
+Windows (encoding, zombie processes, unkillable readers) and complicate
+timeouts. Instead each command still runs in its own subprocess, but:
+
+  1. the session cwd is restored before the command, and
+  2. a marker line appended after the command reports the resulting cwd
+     and the command's real exit code back to the session.
+
+Because commands execute through the shell, compound commands (`&&`),
+pipes, redirects, and `cd` itself all work — which the previous
+shlex-split, no-shell execution did not support.
+"""
+from __future__ import annotations
+
+import os
+import re
+import sys
+
+MARKER = "__AICODER_STATE__"
+_MARKER_RE = re.compile(re.escape(MARKER) + r"(.+?)__(\d+)\s*$")
+
+
+class ShellSession:
+    """Per-coder shell state. Lives on ``coder._shell_session``."""
+
+    def __init__(self, root: str):
+        self.root = root
+        self.cwd: str = root
+        self.commands_run: int = 0
+
+    # -- command construction ------------------------------------------------
+
+    def wrap(self, command: str) -> str:
+        """Wrap *command* so it reports cwd + exit code back to the session.
+
+        The session cwd itself is applied via the subprocess ``cwd`` kwarg
+        (see run_session_command) — embedding ``cd "<path>"`` in the
+        script does not survive Windows argument quoting.
+        """
+        if sys.platform == "win32":
+            return self._wrap_win(command)
+        return self._wrap_posix(command)
+
+    def _wrap_posix(self, command: str) -> str:
+        return (
+            f"(\n{command}\n)\n"
+            f"__ec=$?\n"
+            f'printf \'{MARKER}%s__%s\\n\' "$(pwd)" "$__ec"\n'
+        )
+
+    def _wrap_win(self, command: str) -> str:
+        # Single line: cmd /c mangles multi-line quoted arguments. /v:on
+        # (passed by _spawn) enables delayed expansion so !CD! /
+        # !ERRORLEVEL! reflect the user command rather than parse-time
+        # values. No parentheses wrapper — user commands may contain
+        # unbalanced parens. No quotes anywhere in this script: embedded
+        # quotes get mangled by Windows argv quoting.
+        return f"{command} & echo {MARKER}!CD!__!ERRORLEVEL!"
+
+    # -- result parsing ------------------------------------------------------
+
+    def capture(self, stdout: str) -> tuple[str, int | None, str | None]:
+        """Split raw stdout into (command_output, exit_code, new_cwd).
+
+        Returns exit_code None when no marker is present (timeout / kill /
+        shell crash) — callers should treat that as a failed run.
+        """
+        if not stdout:
+            return "", None, None
+        lines = stdout.splitlines()
+        for i in range(len(lines) - 1, -1, -1):
+            m = _MARKER_RE.search(lines[i])
+            if m:
+                new_cwd = m.group(1).strip()
+                exit_code = int(m.group(2))
+                output = "\n".join(lines[:i]).rstrip("\n")
+                self.commands_run += 1
+                if new_cwd and os.path.isabs(new_cwd) and new_cwd != self.cwd:
+                    self.cwd = new_cwd
+                return output, exit_code, new_cwd
+        return stdout, None, None
+
+
+def _sh_quote(path: str) -> str:
+    """POSIX single-quote a path (handles embedded quotes)."""
+    return "'" + path.replace("'", "'\\''") + "'"
+
+
+def build_shell_args(wrapped: str) -> list[str]:
+    """Full argv for the wrapped command, per platform."""
+    if sys.platform == "win32":
+        return ["cmd", "/v:on", "/c", wrapped]
+    return ["/bin/sh", "-c", wrapped]
+
+
+def sanitize_env(env: dict | None = None) -> dict:
+    """Copy of the environment with secret-looking variables removed.
+
+    Keeps the child from re-using the parent's API keys — the model told
+    what the child prints, and nothing legitimate needs the parent's keys.
+    """
+    out = dict(env if env is not None else os.environ)
+    for key in list(out.keys()):
+        upper = key.upper()
+        if any(kw in upper for kw in ("SECRET", "TOKEN", "PASSWORD", "PRIVATE_KEY", "API_KEY")):
+            if not key.endswith("_PUBLIC"):
+                del out[key]
+    return out
+
+
+class SessionCommandResult:
+    """Outcome of one session command, with the marker line parsed out."""
+
+    def __init__(self, output: str, stderr: str, exit_code: int, marker_seen: bool):
+        self.output = output
+        self.stderr = stderr
+        self.exit_code = exit_code
+        self.marker_seen = marker_seen
+
+
+def run_session_command(
+    session: ShellSession,
+    command: str,
+    timeout: float,
+    fallback_cwd: str,
+) -> SessionCommandResult:
+    """Execute one command in the session and update the session cwd.
+
+    Runs through the platform shell (compound commands, pipes, redirects
+    and ``cd`` all work). The session cwd is applied via the subprocess
+    cwd kwarg; the state marker the wrapper appends reports the command's
+    real exit code and the resulting working directory back to the
+    session.
+    """
+    return _run_argv(session.wrap(command), timeout, session, fallback_cwd)
+
+
+def _run_argv(
+    script: str,
+    timeout: float,
+    session: ShellSession,
+    fallback_cwd: str,
+) -> SessionCommandResult:
+    """Run a prepared shell script and decode the session state marker."""
+    try:
+        proc = _spawn(script, timeout, session.cwd)
+    except (FileNotFoundError, NotADirectoryError, OSError):
+        # Session cwd vanished (deleted directory) — restart at the root.
+        session.cwd = fallback_cwd
+        proc = _spawn(script, timeout, fallback_cwd)
+    output, exit_code, _cwd = session.capture(proc.stdout or "")
+    if exit_code is None:
+        # Marker missing — the shell itself died (OOM / hard kill).
+        return SessionCommandResult(
+            output=proc.stdout or "",
+            stderr=proc.stderr or "",
+            exit_code=proc.returncode,
+            marker_seen=False,
+        )
+    return SessionCommandResult(
+        output=output,
+        stderr=proc.stderr or "",
+        exit_code=exit_code,
+        marker_seen=True,
+    )
+
+
+def _spawn(script: str, timeout: float, cwd: str):
+    """Spawn one shell process in its own process group with a scrubbed env.
+
+    The env scrub drops secret-looking variables so the child cannot reuse
+    the parent's API keys; the process group makes hard timeout kills
+    clean on both platforms. Child output is always decoded as UTF-8 with
+    replacement — on Chinese Windows the console codepage is GBK, so the
+    Windows script switches the child to UTF-8 first (chcp 65001).
+    """
+    import subprocess
+
+    kwargs = {
+        "capture_output": True,
+        "text": True,
+        "encoding": "utf-8",
+        "errors": "replace",
+        "cwd": cwd,
+        "timeout": timeout,
+        "env": sanitize_env(),
+    }
+    if sys.platform == "win32":
+        kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+        # User commands may contain double quotes, which Windows argv
+        # passing mangles — so the script goes through a temp .cmd file
+        # (single quoted path is the well-behaved case). chcp switches
+        # the child to UTF-8 (Chinese Windows defaults to GBK).
+        import tempfile
+
+        fd, script_path = tempfile.mkstemp(suffix=".aicoder.cmd")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="\r\n") as f:
+                f.write("@echo off\r\nchcp 65001>nul\r\n" + script + "\r\n")
+            return subprocess.run(
+                ["cmd", "/v:on", "/c", script_path], **kwargs
+            )
+        finally:
+            try:
+                os.unlink(script_path)
+            except OSError:
+                pass
+    kwargs["start_new_session"] = True
+    return subprocess.run(["/bin/sh", "-c", script], **kwargs)

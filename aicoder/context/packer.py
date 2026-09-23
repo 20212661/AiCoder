@@ -311,8 +311,13 @@ def pack_context(
     policy = get_context_policy(mode)
 
     # --- System section ---
+    # Order matters for provider prompt caching: stable content first
+    # (base prompt, project instructions), volatile content last
+    # (runtime state, mode attachments).
     system_messages: list[dict[str, Any]] = []
     system_messages.extend(build_system_messages(coder))
+    from .project_instructions import load_project_instructions
+    system_messages.extend(load_project_instructions(coder.root))
     system_messages.extend(build_runtime_state_messages(coder))
     system_messages.extend(build_mode_messages(coder))
 

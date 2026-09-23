@@ -4,6 +4,38 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- **Project instruction loading** — `AGENTS.md` / `CLAUDE.md` (project) and
+  `~/.aicoder/AGENTS.md` (global) are now loaded into the packed system section,
+  placed BEFORE volatile runtime state so the cache-friendly prefix stays stable;
+  content is mtime-cached and defensively truncated
+- **Prompt caching** — Anthropic models get explicit ephemeral
+  `cache_control` breakpoints (last system block + final message) via
+  `aicoder/cache_control.py`; OpenAI/DeepSeek benefit automatically from the
+  stabilized message prefix. Cache hit/miss tokens (Anthropic
+  `cache_read_input_tokens` / DeepSeek `prompt_cache_hit_tokens`) are captured
+  into `model_call` events and shown by `aicoder trace` ("cache hit N")
+- **Persistent shell session** — `run_shell` now keeps its working directory
+  across calls (marker-protocol state capture, no long-lived shell process).
+  Side effect of running through the real shell: compound commands (`&&`),
+  pipes, redirects, and `cd` itself now work — the previous shlex-split
+  no-shell execution silently broke all of them. Windows notes: child output
+  forced to UTF-8 (`chcp 65001`, fixes GBK mojibake), user commands run via a
+  temp `.cmd` file so embedded double quotes survive argv passing, real exit
+  codes propagate; the child env is scrubbed of secret-looking variables
+- **FC runner streaming** — function-calling calls now stream when enabled:
+  content, native reasoning content (`reasoning_content`), and OpenAI-style
+  tool-call fragments are accumulated across chunks; usage (incl. cache
+  fields) is taken from whichever chunk reports it
+
+### Fixed
+
+- CoT runner also streams `reasoning_content` and captures cache usage fields
+  from the final chunk
+
 ## [0.9.0] — 2026-09-22
 
 ### Added

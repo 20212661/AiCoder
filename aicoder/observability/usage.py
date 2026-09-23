@@ -24,6 +24,8 @@ class ModelCallStats:
     input_tokens: int = 0
     output_tokens: int = 0
     estimated: bool = False
+    cache_read_tokens: int = 0
+    cache_write_tokens: int = 0
 
 
 def extract_usage(response: Any) -> tuple[int, int] | None:
@@ -40,6 +42,29 @@ def extract_usage(response: Any) -> tuple[int, int] | None:
     if prompt or completion:
         return int(prompt), int(completion)
     return None
+
+
+def extract_cache_usage(response: Any) -> tuple[int, int]:
+    """(cache_read_tokens, cache_write_tokens) from a usage object.
+
+    Field names differ by provider:
+      - Anthropic: cache_read_input_tokens / cache_creation_input_tokens
+      - DeepSeek:  prompt_cache_hit_tokens / prompt_cache_miss_tokens
+    """
+    usage = getattr(response, "usage", None)
+    if usage is None:
+        return 0, 0
+    read = (
+        getattr(usage, "cache_read_input_tokens", 0)
+        or getattr(usage, "prompt_cache_hit_tokens", 0)
+        or 0
+    )
+    write = (
+        getattr(usage, "cache_creation_input_tokens", 0)
+        or getattr(usage, "prompt_cache_miss_tokens", 0)
+        or 0
+    )
+    return int(read), int(write)
 
 
 def estimate_usage(messages: list[dict], output_text: str) -> tuple[int, int]:
@@ -67,6 +92,8 @@ def record_model_call(
                 "output_tokens": stats.output_tokens,
                 "duration_ms": stats.duration_ms,
                 "estimated": stats.estimated,
+                "cache_read_tokens": stats.cache_read_tokens,
+                "cache_write_tokens": stats.cache_write_tokens,
             },
         )
     except Exception:

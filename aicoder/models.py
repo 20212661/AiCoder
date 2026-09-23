@@ -287,7 +287,12 @@ class Model:
         return self.info.get("max_output_tokens", DEFAULT_TOKEN_LIMITS["max_output_tokens"])
 
     def send_completion(self, messages, functions=None, stream=False, temperature=None):
-        kwargs = dict(model=self.backend_model, messages=messages, stream=stream)
+        from .cache_control import apply_cache_control
+        kwargs = dict(
+            model=self.backend_model,
+            messages=apply_cache_control(messages, self.backend_model),
+            stream=stream,
+        )
         kwargs["max_tokens"] = self.max_output_tokens
         kwargs["timeout"] = 60  # 60秒超时，防止无限挂起
         if temperature is not None:
