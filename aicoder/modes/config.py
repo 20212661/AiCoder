@@ -44,13 +44,13 @@ class ModeConfig:
 
 ALL_TOOLS = frozenset({
     "read_file", "search_files", "list_files", "list_code_defs",
-    "find_symbol", "find_references",
+    "find_symbol", "find_references", "update_plan",
     "run_shell", "edit_file", "write_file",
 })
 
 READ_ONLY_TOOLS = frozenset({
     "read_file", "search_files", "list_files", "list_code_defs",
-    "find_symbol", "find_references",
+    "find_symbol", "find_references", "update_plan",
 })
 
 FILE_EDIT_TOOLS = frozenset({"edit_file", "write_file"})
@@ -146,3 +146,16 @@ def get_mode_config(mode: str) -> ModeConfig:
 def is_read_only_mode(mode: str) -> bool:
     """Return True when the mode does not allow file edits."""
     return not get_mode_config(mode).editable
+
+
+def tool_visible_in_mode(tool_name: str, mode: str) -> bool:
+    """Visibility gate used by schema builders and permission filtering.
+
+    MCP tools (``mcp__server__tool`` names) are external capabilities whose
+    read-only-ness we cannot verify, so they are visible in ACT mode only —
+    where the permission layer gates every call behind "ask".
+    """
+    config = get_mode_config(mode)
+    if tool_name in config.visible_tools:
+        return True
+    return tool_name.startswith("mcp__") and mode == "act"

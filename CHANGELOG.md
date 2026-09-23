@@ -8,6 +8,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **MCP client support** (`aicoder/mcp/`) — external tool servers over stdio
+  JSON-RPC 2.0 (initialize / tools/list / tools/call), no SDK dependency:
+  - config from `~/.aicoder/mcp.json` (global) + `<root>/.aicoder/mcp.json`
+    (project entries win), Claude Code compatible `mcpServers` format
+  - discovered tools register as `mcp__<server>__<tool>` with their native
+    JSON Schema (ToolSpec.raw_parameters_schema — FC runners use it verbatim,
+    CoT XML params coerce strings back to schema types)
+  - visible in ACT mode only, every call approval-gated ("ask" fallback);
+    per-server failure isolation (broken server → warning + zero tools,
+    never blocks session startup); UTF-8 forced on pipes for Windows
+- **Structured plan state + TUI progress** — `update_plan` tool (full-list
+  replacement semantics, id-stable steps pending/running/completed/failed)
+  maintains a live checklist: injected into the packed context so the model
+  stays oriented across condensation, pushed to the TUI via `plan/update`
+  notification and rendered as a Plan panel (○/◐/✓/✗ with progress count)
+
+### Added
+
 - **Project instruction loading** — `AGENTS.md` / `CLAUDE.md` (project) and
   `~/.aicoder/AGENTS.md` (global) are now loaded into the packed system section,
   placed BEFORE volatile runtime state so the cache-friendly prefix stays stable;

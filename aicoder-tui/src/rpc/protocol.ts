@@ -67,6 +67,7 @@ export interface BackendNotifications {
   "tool/output": { message: string; bold?: boolean } & TurnEnvelope;
   "tool/error": { message: string } & TurnEnvelope;
   "tool/warning": { message: string } & TurnEnvelope;
+  "plan/update": { steps: PlanStepPayload[] } & TurnEnvelope;
   "approval/request": { id: string; question: string; diff?: string } & TurnEnvelope;
   "confirm/ask": { id: string; question: string; default?: string } & TurnEnvelope;
   "status/update": {
@@ -101,6 +102,13 @@ export interface BackendRequests {
 
 export type NotificationMethod = keyof BackendNotifications;
 export type RequestMethod = keyof BackendRequests;
+
+/** One structured plan step (update_plan tool / plan-update notification). */
+export interface PlanStepPayload {
+  id: string;
+  description: string;
+  status: "pending" | "running" | "completed" | "failed";
+}
 
 /** Session index entry returned by `session/list` (SessionMeta.to_dict()). */
 export interface SessionSummary {

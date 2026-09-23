@@ -22,6 +22,10 @@ class ToolSpec:
     description: str
     parameters: list[ParamSpec] = field(default_factory=list)
     instruction: str = ""
+    # Native JSON Schema for FC runners. When set, ToolSchemaBuilder uses it
+    # verbatim instead of synthesizing string-typed params (MCP tools carry
+    # real schemas with nested types).
+    raw_parameters_schema: dict | None = None
 
     @property
     def param_names(self) -> list[str]:

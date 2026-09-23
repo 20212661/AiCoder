@@ -276,6 +276,10 @@ class JsonRpcIO(InputOutput):
     def print_assistant_output(self, text):
         self._notify("assistant/output", {"text": text})
 
+    def plan_update(self, steps: list[dict]):
+        """通知 TUI 结构化计划状态更新（update_plan 工具触发）"""
+        self._notify("plan/update", {"steps": steps})
+
     def print_streaming(self, chunk):
         self._notify("stream/token", {"text": chunk})
 

@@ -4,6 +4,7 @@ import { createBackendApi } from "../rpc/methods.js";
 import { useChatStore } from "../stores/chatStore.js";
 import { useApprovalStore } from "../stores/approvalStore.js";
 import { useConfigStore } from "../stores/configStore.js";
+import { usePlanStore } from "../stores/planStore.js";
 import type { BackendApi } from "../rpc/methods.js";
 
 let rpcInstance: RpcClient | null = null;
@@ -96,6 +97,13 @@ export function useBackend() {
     rpc.onNotification("tool/warning", (params) => {
       if (params.message) {
         useChatStore.getState().addToolOutput(params.message);
+      }
+    });
+
+    rpc.onNotification("plan/update", (params) => {
+      const { setPlan } = usePlanStore.getState();
+      if (Array.isArray(params.steps)) {
+        setPlan(params.steps);
       }
     });
 

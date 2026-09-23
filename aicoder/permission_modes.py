@@ -51,8 +51,8 @@ def get_visible_tool_specs(
     mode: PermissionMode,
 ) -> list["ToolSpec"]:
     """Filter tool specs to only those visible in the given mode."""
-    visible = get_visible_tools(mode)
-    return [tool for tool in tools if tool.name in visible]
+    from .modes.config import tool_visible_in_mode
+    return [tool for tool in tools if tool_visible_in_mode(tool.name, mode)]
 
 
 def can_use_tool_in_mode(

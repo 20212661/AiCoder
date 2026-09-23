@@ -321,6 +321,18 @@ def pack_context(
     system_messages.extend(build_runtime_state_messages(coder))
     system_messages.extend(build_mode_messages(coder))
 
+    # Structured plan state: volatile (changes as steps complete) — after
+    # the stable prefix, with runtime state. Keeps the model oriented in
+    # long multi-step turns and survives condensation of older messages.
+    plan_steps = getattr(coder, "plan_state", None)
+    if plan_steps:
+        from ..plan import render_checklist
+        system_messages.append({
+            "role": "system",
+            "content": "Current plan (maintain via the update_plan tool):\n"
+                       + render_checklist(list(plan_steps)),
+        })
+
     # --- Conversation section ---
     conversation_messages: list[dict[str, Any]] = []
     trace: dict[str, int] = {}

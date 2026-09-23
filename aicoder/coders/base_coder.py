@@ -45,6 +45,9 @@ class Coder:
         from ..context.working_set import WorkingSet
         self.working_set = WorkingSet(root=self.root)
         self._symbol_index = None  # Lazily built by find_symbol/find_references handlers
+        from ..plan import PlanStep
+        self.plan_state: list[PlanStep] = []  # Structured plan checklist (update_plan tool)
+        self._mcp_manager = None  # McpSessionManager — set when MCP servers are configured
         self._init_tool_system()
         for fname in fnames:
             fname = Path(fname)
@@ -70,6 +73,7 @@ class Coder:
         from ..tools.tools.list_code_defs import LIST_CODE_DEFS_SPEC
         from ..tools.tools.find_symbol import FIND_SYMBOL_SPEC
         from ..tools.tools.find_references import FIND_REFERENCES_SPEC
+        from ..tools.tools.update_plan import UPDATE_PLAN_SPEC
         # 内置工具 handler
         from ..tools.handlers.edit_file_handler import EditFileHandler
         from ..tools.handlers.write_file_handler import WriteFileHandler
@@ -80,6 +84,7 @@ class Coder:
         from ..tools.handlers.list_code_defs_handler import ListCodeDefsHandler
         from ..tools.handlers.find_symbol_handler import FindSymbolHandler
         from ..tools.handlers.find_references_handler import FindReferencesHandler
+        from ..tools.handlers.update_plan_handler import UpdatePlanHandler
 
         # 1. 加载用户插件（自动发现 ~/.aicoder/plugins/）
         from ..plugins import plugin_registry
@@ -93,7 +98,7 @@ class Coder:
         self.tool_registry = ToolRegistry()
         builtin_specs = [EDIT_FILE_SPEC, WRITE_FILE_SPEC, RUN_SHELL_SPEC, READ_FILE_SPEC,
                          SEARCH_FILES_SPEC, LIST_FILES_SPEC, LIST_CODE_DEFS_SPEC,
-                         FIND_SYMBOL_SPEC, FIND_REFERENCES_SPEC]
+                         FIND_SYMBOL_SPEC, FIND_REFERENCES_SPEC, UPDATE_PLAN_SPEC]
         for spec in builtin_specs:
             self.tool_registry.register(spec)
 
@@ -106,7 +111,7 @@ class Coder:
         self.tool_coordinator = ToolCoordinator()
         builtin_handlers = [EditFileHandler(), WriteFileHandler(), RunShellHandler(),
                             ReadFileHandler(), SearchFilesHandler(), ListFilesHandler(), ListCodeDefsHandler(),
-                            FindSymbolHandler(), FindReferencesHandler()]
+                            FindSymbolHandler(), FindReferencesHandler(), UpdatePlanHandler()]
         for h in builtin_handlers:
             self.tool_coordinator.register(h)
 
@@ -114,6 +119,24 @@ class Coder:
         for handler_cls in plugin_registry.get_tool_handlers():
             handler = handler_cls()
             self.tool_coordinator.register(handler)
+
+        # 6. 注册 MCP 工具（外部 server，按 server 隔离失败）
+        from ..mcp.config import load_mcp_server_configs
+        mcp_configs = load_mcp_server_configs(self.root)
+        if mcp_configs:
+            import atexit
+            from ..mcp.client import McpSessionManager
+            from ..mcp.tools import discover_mcp_tools
+            self._mcp_manager = McpSessionManager()
+            atexit.register(self._mcp_manager.close_all)
+            mcp_specs, mcp_handlers = discover_mcp_tools(
+                self.root, self._mcp_manager, mcp_configs,
+                warn=lambda msg: self.io.tool_warning(msg),
+            )
+            for spec in mcp_specs:
+                self.tool_registry.register(spec)
+            for h in mcp_handlers:
+                self.tool_coordinator.register(h)
 
         self.tool_exec_state = ExecutionState()
         self.tool_executor = ToolExecutor(self.tool_coordinator, self, self.tool_exec_state)

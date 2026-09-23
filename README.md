@@ -143,7 +143,9 @@ aicoder benchmark --task fix_import_error --json report.json
 - **Plan 模式**（只读规划）：读取文件、搜索、查看目录，输出结构化方案。不编辑文件。
 - **Act 模式**（实现修改）：可以编辑、写入、运行命令。安全命令自动放行，其余需审批确认。
 
-内置工具：`read_file` / `search_files` / `list_files` / `list_code_defs` / `find_symbol` / `find_references`（tree-sitter 符号导航，三种模式均可用）+ `run_shell` / `edit_file` / `write_file`。
+内置工具：`read_file` / `search_files` / `list_files` / `list_code_defs` / `find_symbol` / `find_references`（tree-sitter 符号导航）+ `update_plan`（结构化任务清单）+ `run_shell` / `edit_file` / `write_file`（持久 shell 会话，cwd/复合命令跨命令保持）。
+
+**MCP 工具服务器**：在 `~/.aicoder/mcp.json`（全局）或 `<项目>/.aicoder/mcp.json` 配置 stdio MCP server（Claude Code 兼容格式），工具自动以 `mcp__<server>__<工具名>` 注册，仅在 ACT 模式可见且每次调用需审批。
 
 编辑文件后，验证计划器按改动文件与项目配置自动推导检查（ruff/mypy/tsc/相关测试），失败诊断会回流给模型修复。最近读写的文件进入 WorkingSet，上下文打包会优先携带。
 
