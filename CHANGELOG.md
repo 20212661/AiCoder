@@ -4,6 +4,110 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.0] — 2026-09-22
+
+### Added
+
+- **WorkingSet context tracking** (`aicoder/context/working_set.py`) — files touched
+  by recent agent activity (read/write/search/error/explicit) are ranked by event
+  weight × 15-minute half-life decay and feed a new `working_set` tier in the repo
+  ranker (between focused and git-edited), so packed context prefers files the
+  current task actually touches
+- **Symbol index + navigation tools** (`aicoder/context/symbol_index.py`) —
+  tree-sitter based `find_symbol` / `find_references` agent tools returning exact
+  definition/reference sites (`file:line`); per-language queries and per-file tags
+  are cached (queries shared process-wide, tags mtime-invalidated, walks pick up
+  new/edited files on every lookup). Both tools are read-only and visible in all
+  three modes
+- **Verification planner** (`aicoder/verification/planner.py`) — `verify_node` now
+  derives tasks from changed files and project config instead of hardcoded
+  commands: ruff when `[tool.ruff]` is configured (flake8 fallback), mypy only when
+  the project configures it, `tsc --noEmit` for TS when tsconfig exists, and a
+  pytest task planned ONLY when related test files resolve (never the full suite)
+  at standard level so relevant tests run in act mode
+- **Edit-Verify feedback loop** — failed verification rounds now surface the actual
+  diagnostics (per-task status + output preview) to the model as a synthetic
+  observation, so the next round can repair instead of only seeing a generic
+  recovery hint; failing files are also recorded in the WorkingSet
+- **`aicoder trace` observability command** — renders the persisted session event
+  log (`.aicoder/events/<session-id>.jsonl`) as a per-iteration timeline: model
+  calls (tokens / duration), tool calls and outcomes, verification results,
+  recovery decisions, with aggregate summary; `--json` for machine-readable output
+- **Model usage metrics** — every LLM call in both runners records a `model_call`
+  event (input/output tokens, duration; estimation flagged when the API reports
+  no usage), feeding `trace` and the benchmark
+- **Coding Benchmark harness** (`aicoder benchmark`) — fixed tasks with staged
+  fixture repos and deterministic validators (never transcript-based); metrics
+  per task (success, latency, model/tool calls, tokens) read from the same event
+  log; ships with 5 tasks (fix-import, add-validation, rename-symbol,
+  off-by-one, write-module); validators and harness fully tested offline
+
+### Fixed
+
+- tree-sitter provider selection: `symbol_index` imports `tree-sitter-languages`
+  (parsers bundled in the wheel, offline-safe) directly instead of `grep_ast.tsl`,
+  which prefers `tree-sitter-language-pack` — pack ≥1.9 downloads parser binaries
+  from GitHub at runtime and times out on restricted networks
+
+- **Turn envelope on RPC notifications** — `--serve` assigns a `turn_id` per user
+  input and injects it into all turn-scoped notifications (stream/tool/approval);
+  `ready`/`status/update` now carry `session_id`; TUI config store tracks it
+- **Session Resume UI** — `/sessions` opens a picker (first message, age, message
+  count, model per entry); Enter resumes via the existing `session/resume` RPC and
+  clears the local transcript. Activates the previously dead `listSessions` API
+- **TUI unit tests** — vitest suite (23 tests) covering chat store semantics
+  (token batching, intermediate finalize, call_id pairing), approval queue,
+  config normalization, slash-command filtering, and the RPC client
+  (response pairing, error/disconnect rejection, notification dispatch)
+- **CI**: error-class ruff gate (`E9,F63,F7,F82`) on the backend job; `npm test`
+  added to the TUI job
+
+### Changed
+
+- `protocol.ts` is now the single source of protocol truth: all backend
+  notifications and requests are typed (previously `error`, `tool/warning`,
+  `generation_cancelled`, `parse_error`, `shutdown`, `user_input`, `model/switch`
+  were missing; `stream/finalize.is_intermediate` and tool `call_id` were typed
+  ad-hoc at call sites); `useBackend` wires handlers via typed `onNotification`
+- Version aligned: `pyproject.toml` was still `0.7.0` while CHANGELOG was at `0.8.0`
+
+### Removed
+
+- **LangChain experimental runtime** (`aicoder/langchain_runtime/`, `--runtime` CLI flag)
+  - The LangGraph pipeline (formerly mislabeled `--runtime legacy`) is the sole runtime:
+    `main → Coder → AgentRuntime → LangGraph`
+  - Deleted alongside its 84 dedicated tests and 8 design docs — the main chain
+    already covers its capabilities (tools went through ToolExecutor; no streaming/
+    interrupt/checkpointer integration ever landed)
+  - Removed `langchain`, `langchain-core`, `langchain-litellm` from dependencies
+- **TUI legacy dead code** (~26,000 lines, 152 files)
+  - `src/ink/` (decompiled Ink framework fork), `src/native-ts/` (yoga port),
+    `src/components/`, `src/design-system/`, `src/adapters/`, `src/renderers/`,
+    `src/types/`, `src/utils/`, `src/tui.ts` — all unreachable from the entry point
+  - Pruned 27 npm dependencies that only served the dead code; runtime deps are now
+    `ink`, `react`, `zustand` only; `tsc --noEmit` passes with 0 errors
+
+### Fixed
+
+- **Backend cwd resolution in packaged TUI** — `resolveBackendRoot()` replaces the
+  fragile triple-`..` relative path: honors `AICODER_BACKEND_PATH`, then detects the
+  bundled (`dist/`) vs source (`src/rpc/`) layout by locating `aicoder/__init__.py`
+- **Duplicate Esc cancellation** — Esc/Ctrl+C during streaming are handled solely by
+  `App.tsx`; `InputBox` no longer fires a second `cancel/generation` RPC
+- **Concurrent same-name tool calls mis-updated** — backend now tags
+  `tool/call_started|finished` notifications with a `call_id`; the chat store pairs
+  results by id (name-based matching kept only as legacy fallback, first-match)
+- **User-rejection state lifecycle** — rejection is recorded as turn-scoped graph
+  state (`user_rejected_tool`) instead of `ExecutionState.did_reject_tool`, which
+  `model_node` resets each loop iteration; sibling approved calls in the same round
+  no longer produce fake "Skipped: previous tool was rejected" failures
+- Five latent `F821 undefined-name` issues found by the new lint gate: missing
+  `SummaryBlock` TYPE_CHECKING import in `context/condense.py`; missing
+  `Path`/`ToolObservation` imports in two test files (mock lambdas that would
+  NameError if ever invoked)
+- `listSessions` return type corrected to the real `SessionSummary` shape
+  (session_id/first_message/updated_at/... — was `{id, title, created}`)
+
 ## [0.8.0] — 2026-05-14
 
 ### Added

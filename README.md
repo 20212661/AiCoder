@@ -111,6 +111,24 @@ TUI 会自动 spawn `python -m aicoder --serve` 作为后端子进程，通过 J
 
 后端唯一主链是 `AgentRuntime + LangGraph`。`Coder` 仅作为状态容器（会话、工具注册、repo）。TUI 唯一正式运行时是 `official-ink`（基于 Ink 框架）。
 
+### 可观测性与基准测试
+
+```bash
+# 查看最新会话的执行轨迹（模型调用 token/时长、工具调用、验证结果）
+aicoder trace
+
+# 指定会话 / JSON 摘要
+aicoder trace <session-id>
+aicoder trace --json
+
+# Coding Benchmark（需要 API Key；固定任务 + 确定性校验器）
+aicoder benchmark --list
+aicoder benchmark                # 全部任务
+aicoder benchmark --task fix_import_error --json report.json
+```
+
+每次模型调用的 token 用量与时长会记录为 `model_call` 事件（API 未上报时按 4 字符/token 估算并标记 `estimated`），事件持久化到 `.aicoder/events/<session-id>.jsonl`。
+
 ## 运行模式
 
 ### 三种执行模式
@@ -124,6 +142,10 @@ TUI 会自动 spawn `python -m aicoder --serve` 作为后端子进程，通过 J
 - **Sniff 模式**（只读调查）：读取文件、搜索、查看目录，输出"嗅探报告"格式。不编辑文件。
 - **Plan 模式**（只读规划）：读取文件、搜索、查看目录，输出结构化方案。不编辑文件。
 - **Act 模式**（实现修改）：可以编辑、写入、运行命令。安全命令自动放行，其余需审批确认。
+
+内置工具：`read_file` / `search_files` / `list_files` / `list_code_defs` / `find_symbol` / `find_references`（tree-sitter 符号导航，三种模式均可用）+ `run_shell` / `edit_file` / `write_file`。
+
+编辑文件后，验证计划器按改动文件与项目配置自动推导检查（ruff/mypy/tsc/相关测试），失败诊断会回流给模型修复。最近读写的文件进入 WorkingSet，上下文打包会优先携带。
 
 ### `edit_format` 的现状
 
@@ -158,10 +180,9 @@ cd aicoder-tui && npm run build
 
 ## 已知限制
 
-- RPC 模式（`--serve`）的兼容性需要更多实际联调验证
-- TUI 当前为基础可运行状态，交互体验仍在迭代中
 - 仅支持 litellm 兼容的模型 provider
-- `src/components/` 和 `src/ink/root.tsx` 为 legacy 残留文件，可在后续清理中移除
+- Benchmark 任务集目前为 5 个示例任务，持续扩充中
+- `trace` 的 token 指标依赖 provider 是否在响应中上报 usage（未上报时为估算值）
 
 ## 文档
 
