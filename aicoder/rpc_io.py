@@ -286,14 +286,18 @@ class JsonRpcIO(InputOutput):
     def finalize_streaming(self, full_text, is_intermediate=False):
         self._notify("stream/finalize", {"text": full_text, "is_intermediate": is_intermediate})
 
-    def tool_call_started(self, tool_name: str, params: dict):
-        """通知 TUI 工具调用开始（结构化 IO）"""
-        call_id = str(uuid.uuid4())
-        self._active_tool_calls.append(call_id)
+    def tool_call_started(self, tool_name: str, params: dict, call_id: str | None = None):
+        """通知 TUI 工具调用开始（结构化 IO）
+
+        call_id 来自 graph 层的 tool_call_id（FC provider id / CoT tc_N），
+        未提供时生成 uuid 兜底 —— 通知与 graph/trace 跨层可关联。
+        """
+        resolved_id = call_id or str(uuid.uuid4())
+        self._active_tool_calls.append(resolved_id)
         self._notify("tool/call_started", {
             "tool": tool_name,
             "args": params,
-            "call_id": call_id,
+            "call_id": resolved_id,
         })
 
     def tool_call_finished(self, result, params: dict | None = None):

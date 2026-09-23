@@ -5,8 +5,12 @@ from dataclasses import dataclass, field
 
 @dataclass
 class ToolCall:
-    name: str
+    name: str = ""
     params: dict[str, str] = field(default_factory=dict)
+    # Unified call id: FC runners carry the provider's tool_call id, CoT
+    # carries its tc_N id. Propagates to RPC notifications (trace joins
+    # model_call -> tool_call -> UI events across layers).
+    id: str = ""
     def get(self, key: str, default: str = "") -> str:
         return self.params.get(key, default)
 

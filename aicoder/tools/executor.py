@@ -173,7 +173,9 @@ class ToolExecutor:
         )
 
         if structured_io:
-            self._coder.io.tool_call_started(tool_call.name, tool_call.params)
+            self._coder.io.tool_call_started(
+                tool_call.name, tool_call.params, call_id=tool_call.id or None
+            )
         else:
             self._coder.io.tool_output("Executing: " + tool_call.name)
 

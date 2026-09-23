@@ -595,7 +595,12 @@ def execute_tool_node(state: AgentGraphState) -> dict[str, Any]:
                     )
                 continue
 
-        tool_call = TC(name=tc["name"], params=tc.get("params", {}))
+        # Unified call id: graph tool_call_id flows through ToolCall into the
+        # RPC notifications, joining model_call → tool_call → UI across layers.
+        tool_call = TC()
+        tool_call.name = str(tc.get("name", ""))
+        tool_call.params = tc.get("params", {})
+        tool_call.id = str(tc.get("tool_call_id") or "")
         result = coder.tool_executor.execute(tool_call, skip_permission=True)
 
         obs: dict[str, Any] = {
