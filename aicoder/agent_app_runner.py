@@ -31,7 +31,10 @@ class AgentAppRunner:
         checkpointer: Any = None,
         task_thread_id: str = "",
     ) -> str | None:
-        session_id = coder.session_id
+        # Match AgentRuntime's registration key: coders created without an
+        # explicit session id register under "default" — using the raw None
+        # here made every node's coder lookup fail (empty final_response).
+        session_id = coder.session_id or "default"
         mode = coder.tool_exec_state.mode
 
         # Select runner strategy based on model capability, not mode

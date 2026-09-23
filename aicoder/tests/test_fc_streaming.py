@@ -107,12 +107,15 @@ class TestStreamAccumulation:
         no_usage = [_chunk(content="b")]
         monkeypatch.setattr(litellm, "completion", lambda **kw: iter(with_usage))
         runner._call_llm_with_tools([{"role": "user", "content": "1"}], None)
+        first = runner._last_model_stats
+        assert first.input_tokens == 10 and not first.estimated
 
         monkeypatch.setattr(litellm, "completion", lambda **kw: iter(no_usage))
         runner._call_llm_with_tools([{"role": "user", "content": "2"}], None)
 
         stats = runner._last_model_stats
-        assert stats.input_tokens == 0
+        # No usage this call: estimated from request size (never the stale 10)
+        assert stats.input_tokens != 10
         assert stats.estimated
 
     def test_stream_flag_forwarded(self, tmp_path, monkeypatch):

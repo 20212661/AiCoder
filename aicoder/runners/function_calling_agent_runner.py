@@ -67,21 +67,29 @@ class FunctionCallingAgentRunner(BaseAgentRunner):
         thought = ""
         is_final = False
 
-        # Build a name -> id mapping from raw LLM tool_calls
-        raw_id_map: dict[str, str] = {}
+        # Build a name -> queued-ids mapping from raw LLM tool_calls.
+        # Queue (not single value): one round may contain MULTIPLE calls to
+        # the same tool — a name→id overwrite made them share one
+        # tool_call_id, and providers reject duplicate ids in tool messages.
+        raw_ids_by_name: dict[str, list[str]] = {}
         if raw_tool_calls:
             for idx, raw_tc in enumerate(raw_tool_calls):
                 name = raw_tc.get("function", {}).get("name", f"unknown_{idx}")
                 tc_id = raw_tc.get("id") or f"{step.id}_{idx}"
-                raw_id_map[name] = tc_id
+                raw_ids_by_name.setdefault(name, []).append(tc_id)
+
+        def _next_id(action_name: str) -> str:
+            queue = raw_ids_by_name.get(action_name)
+            if queue:
+                return queue.pop(0)
+            return f"{step.id}_{len(tool_calls) - 1}"
 
         for evt in parser_events:
             if evt.kind == "action" and evt.action_name:
                 if isinstance(evt.action_input, dict):
                     params = evt.action_input
                     tool_calls.append(ToolCall(name=evt.action_name, params=params))
-                    tc_id = raw_id_map.get(evt.action_name, f"{step.id}_{len(tool_calls) - 1}")
-                    tool_call_ids.append(tc_id)
+                    tool_call_ids.append(_next_id(evt.action_name))
                 else:
                     params, norm_error = self._normalize_tool_params(
                         evt.action_input, evt.action_name,
@@ -92,8 +100,7 @@ class FunctionCallingAgentRunner(BaseAgentRunner):
                         )
                     else:
                         tool_calls.append(ToolCall(name=evt.action_name, params=params))
-                        tc_id = raw_id_map.get(evt.action_name, f"{step.id}_{len(tool_calls) - 1}")
-                        tool_call_ids.append(tc_id)
+                        tool_call_ids.append(_next_id(evt.action_name))
             elif evt.kind == "text":
                 thought = evt.text
             elif evt.kind == "final":
@@ -197,8 +204,15 @@ class FunctionCallingAgentRunner(BaseAgentRunner):
                         ]
 
                 stats.duration_ms = int((time.monotonic() - start) * 1000)
-                stats.input_tokens, stats.output_tokens = self._last_usage or (0, 0)
-                if not self._last_usage:
+                if self._last_usage:
+                    stats.input_tokens, stats.output_tokens = self._last_usage
+                else:
+                    # Provider stream carried no usage — estimate from the
+                    # request/response sizes (flagged estimated in the event)
+                    from ..observability.usage import estimate_usage
+                    stats.input_tokens, stats.output_tokens = estimate_usage(
+                        messages, content or ""
+                    )
                     stats.estimated = True
                 stats.cache_read_tokens, stats.cache_write_tokens = self._last_cache_usage
                 from ..observability.cost import annotate_stats_with_cost

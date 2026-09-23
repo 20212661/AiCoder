@@ -127,7 +127,10 @@ def run_task(task: BenchmarkTask, model_name: str | None = None) -> TaskResult:
             result.detail = detail
 
             events_file = os.path.join(
-                tmp, ".aicoder", "events", f"{coder.session_id}.jsonl"
+                tmp, ".aicoder", "events",
+                # Coder created without explicit session id registers under
+                # "default" (see AgentAppRunner) — match that key for stats
+                f"{coder.session_id or 'default'}.jsonl",
             )
             result.__dict__.update(collect_task_metrics(events_file))
         except Exception as exc:  # harness must never crash the batch
@@ -185,6 +188,13 @@ def run_benchmark_cli(
         for t in ALL_TASKS:
             print(f"{t.id:<20} [{t.mode}] {t.description}  ({', '.join(t.tags)})")
         return 0
+
+    # The benchmark subcommand returns from main() before the general config
+    # load — apply settings.env (API keys) here so ~/.aicoder/settings.json
+    # works for benchmark runs too.
+    from ..config import apply_env_vars, load_settings
+
+    apply_env_vars(load_settings())
 
     if task_id and get_task(task_id) is None:
         print(f"Unknown task: {task_id}. Use --list to see available tasks.")
