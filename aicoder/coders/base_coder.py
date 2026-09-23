@@ -40,9 +40,11 @@ class Coder:
         self._session_token_in = 0
         self._session_token_out = 0
         self._approval = None  # Set by main.py after loading settings
-        self.runtime = "legacy"  # Overridden by main.py if --runtime langchain
         self._cached_system_messages = None
         self._cached_system_key = None  # (model_name, mode) tuple
+        from ..context.working_set import WorkingSet
+        self.working_set = WorkingSet(root=self.root)
+        self._symbol_index = None  # Lazily built by find_symbol/find_references handlers
         self._init_tool_system()
         for fname in fnames:
             fname = Path(fname)
@@ -66,6 +68,8 @@ class Coder:
         from ..tools.tools.search_files import SEARCH_FILES_SPEC
         from ..tools.tools.list_files import LIST_FILES_SPEC
         from ..tools.tools.list_code_defs import LIST_CODE_DEFS_SPEC
+        from ..tools.tools.find_symbol import FIND_SYMBOL_SPEC
+        from ..tools.tools.find_references import FIND_REFERENCES_SPEC
         # 内置工具 handler
         from ..tools.handlers.edit_file_handler import EditFileHandler
         from ..tools.handlers.write_file_handler import WriteFileHandler
@@ -74,6 +78,8 @@ class Coder:
         from ..tools.handlers.search_files_handler import SearchFilesHandler
         from ..tools.handlers.list_files_handler import ListFilesHandler
         from ..tools.handlers.list_code_defs_handler import ListCodeDefsHandler
+        from ..tools.handlers.find_symbol_handler import FindSymbolHandler
+        from ..tools.handlers.find_references_handler import FindReferencesHandler
 
         # 1. 加载用户插件（自动发现 ~/.aicoder/plugins/）
         from ..plugins import plugin_registry
@@ -86,7 +92,8 @@ class Coder:
         # 2. 注册内置工具 spec
         self.tool_registry = ToolRegistry()
         builtin_specs = [EDIT_FILE_SPEC, WRITE_FILE_SPEC, RUN_SHELL_SPEC, READ_FILE_SPEC,
-                         SEARCH_FILES_SPEC, LIST_FILES_SPEC, LIST_CODE_DEFS_SPEC]
+                         SEARCH_FILES_SPEC, LIST_FILES_SPEC, LIST_CODE_DEFS_SPEC,
+                         FIND_SYMBOL_SPEC, FIND_REFERENCES_SPEC]
         for spec in builtin_specs:
             self.tool_registry.register(spec)
 
@@ -98,7 +105,8 @@ class Coder:
         self._system_prompt = SystemPrompt()
         self.tool_coordinator = ToolCoordinator()
         builtin_handlers = [EditFileHandler(), WriteFileHandler(), RunShellHandler(),
-                            ReadFileHandler(), SearchFilesHandler(), ListFilesHandler(), ListCodeDefsHandler()]
+                            ReadFileHandler(), SearchFilesHandler(), ListFilesHandler(), ListCodeDefsHandler(),
+                            FindSymbolHandler(), FindReferencesHandler()]
         for h in builtin_handlers:
             self.tool_coordinator.register(h)
 
@@ -290,24 +298,8 @@ class Coder:
         return None
 
     def run(self, with_message: str | None = None) -> str | None:
-        """Sole entry point for user turns — delegates to AgentRuntime.
-
-        When runtime == "langchain", uses the experimental LangChain agent.
-        Otherwise delegates to the existing AgentRuntime + LangGraph pipeline.
-        """
+        """Sole entry point for user turns — delegates to AgentRuntime + LangGraph."""
         self.show_announcements()
-
-        # Experimental LangChain runtime bypass
-        if getattr(self, "runtime", "legacy") == "langchain":
-            if not with_message:
-                from ..langchain_runtime.interactive import run_langchain_interactive
-                return run_langchain_interactive(self)
-            from ..langchain_runtime.agent import run_langchain_agent
-            text = run_langchain_agent(self, with_message)
-            self.io.print_assistant_output(text)
-            from ..langchain_runtime.session import persist_langchain_turn
-            persist_langchain_turn(self, with_message, text)
-            return text
 
         try:
             if with_message:

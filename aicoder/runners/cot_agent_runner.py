@@ -44,6 +44,7 @@ class CotAgentRunner(BaseAgentRunner):
 
         # Call LLM (same logic as graph/nodes._call_llm)
         response_text = self._call_llm(messages)
+        self._record_model_call(iteration)
 
         # Parse output via XML parser
         parser_events = self._parser.parse(response_text, self.tool_registry)
@@ -97,20 +98,33 @@ class CotAgentRunner(BaseAgentRunner):
 
     def _call_llm(self, messages: list[dict]) -> str:
         """Call the LLM with retry, mirroring graph/nodes._call_llm."""
+        from ..observability.usage import (
+            ModelCallStats,
+            estimate_usage,
+            extract_usage,
+        )
+
         io = self.coder.io
         text = ""
+        stats = ModelCallStats(model=self.model.name)
+        usage: tuple[int, int] | None = None
+        start = time.monotonic()
         for attempt in range(3):
             try:
                 if self.coder.stream:
                     resp = self.model.send_completion(messages, stream=True)
                     chunks: list[str] = []
+                    last_chunk = None
                     for chunk in resp:
                         if chunk.choices and chunk.choices[0].delta:
                             c = chunk.choices[0].delta.content
                             if c:
                                 chunks.append(c)
                                 io.print_streaming(c)
+                        last_chunk = chunk
                     text = "".join(chunks)
+                    # Some providers attach usage to the final stream chunk
+                    usage = extract_usage(last_chunk)
                 else:
                     text = self.model.simple_send(messages) or ""
                     if text:
@@ -126,4 +140,11 @@ class CotAgentRunner(BaseAgentRunner):
                     time.sleep(delay)
                 else:
                     raise LLMError(self.model.name, str(err))
+        stats.duration_ms = int((time.monotonic() - start) * 1000)
+        if usage is not None:
+            stats.input_tokens, stats.output_tokens = usage
+        else:
+            stats.input_tokens, stats.output_tokens = estimate_usage(messages, text)
+            stats.estimated = True
+        self._last_model_stats = stats
         return text

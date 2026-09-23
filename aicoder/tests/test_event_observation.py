@@ -19,7 +19,7 @@ from aicoder.graph.nodes import (
     observe_tool_result,
     permission_node,
 )
-from aicoder.graph.state import register_coder, unregister_coder
+from aicoder.graph.state import register_coder, unregister_coder, ToolObservation
 from aicoder.tools.result import ToolResult, ToolCall, ExecutionState
 from aicoder.tools.executor import ToolExecutor, ToolCoordinator
 from aicoder.tools.handlers.base import ToolHandler

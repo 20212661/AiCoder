@@ -1,4 +1,6 @@
 """Tests for ContextPacker and context budget policies (Phase 3)."""
+from pathlib import Path
+
 import pytest
 from unittest.mock import MagicMock, patch
 

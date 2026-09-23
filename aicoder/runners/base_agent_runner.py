@@ -143,6 +143,24 @@ class BaseAgentRunner(ABC):
 
     # -- Helpers ------------------------------------------------------------
 
+    def _record_model_call(self, iteration: int) -> None:
+        """Record the stats stashed by the last LLM call as a model_call event.
+
+        Runners stash ``self._last_model_stats`` inside their LLM call methods
+        (with real usage when the API reports it, estimation otherwise); this
+        appends the event once the enclosing run_step knows the iteration.
+        """
+        stats = getattr(self, "_last_model_stats", None)
+        if stats is None:
+            return
+        from ..observability.usage import record_model_call
+
+        record_model_call(
+            self.step_store.event_store if self.step_store else None,
+            iteration=iteration,
+            stats=stats,
+        )
+
     def _should_disable_tools(self, iteration: int, max_iterations: int) -> bool:
         """Per §14.3: disable tools on the last iteration to force a final answer."""
         return iteration >= max_iterations - 1

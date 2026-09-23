@@ -54,6 +54,7 @@ class FunctionCallingAgentRunner(BaseAgentRunner):
 
         # Call LLM with tools
         content, raw_tool_calls = self._call_llm_with_tools(messages, tools)
+        self._record_model_call(iteration)
 
         # Parse response
         parser_events = self._parser.parse_response(content, raw_tool_calls)
@@ -141,7 +142,11 @@ class FunctionCallingAgentRunner(BaseAgentRunner):
         tools: list[dict] | None,
     ) -> tuple[str | None, list[dict] | None]:
         """Call LLM with optional tools. Returns (content, tool_calls)."""
+        from ..observability.usage import ModelCallStats, extract_usage
+
         io = self.coder.io
+        stats = ModelCallStats(model=self.model.name)
+        start = time.monotonic()
 
         for attempt in range(3):
             try:
@@ -156,6 +161,13 @@ class FunctionCallingAgentRunner(BaseAgentRunner):
                     kwargs["tools"] = tools
 
                 response = litellm.completion(**kwargs)
+                stats.duration_ms = int((time.monotonic() - start) * 1000)
+                usage = extract_usage(response)
+                if usage is not None:
+                    stats.input_tokens, stats.output_tokens = usage
+                else:
+                    stats.estimated = True
+                self._last_model_stats = stats
                 message = response.choices[0].message
                 content = message.content or ""
                 raw_tool_calls = None

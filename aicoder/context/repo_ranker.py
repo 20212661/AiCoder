@@ -5,10 +5,11 @@ Scoring is simple and deterministic (no ML / PageRank in v1.3).
 
 Priority tiers (higher = more important):
 1. focused      — user explicitly added / current context files
-2. recently_edited — files with git modifications (if repo available)
-3. search_hit   — files mentioned in recent tool calls / observations
-4. important_root_file — README, pyproject.toml, package.json, etc.
-5. shallow_match — files in top-level directories matching task keywords
+2. working_set  — files touched by recent agent activity (WorkingSet)
+3. recently_edited — files with git modifications (if repo available)
+4. search_hit   — files mentioned in recent tool calls / observations
+5. important_root_file — README, pyproject.toml, package.json, etc.
+6. shallow_match — files in top-level directories matching task keywords
 """
 from __future__ import annotations
 
@@ -86,12 +87,13 @@ def rank_repo_files(
     hints: list[RepoFileHint] = []
 
     focused = _get_focused_set(coder)
+    working = _get_working_set_scores(coder)
     recently_edited = _get_recently_edited(coder)
     search_hits = _get_search_hits(coder)
 
     for rel_path in candidates:
         score, reason = _score_file(
-            rel_path, focused, recently_edited, search_hits, mode,
+            rel_path, focused, working, recently_edited, search_hits, mode,
         )
         hints.append(RepoFileHint(path=rel_path, reason=reason, score=score))
 
@@ -106,6 +108,7 @@ def rank_repo_files(
 def _score_file(
     path: str,
     focused: set[str],
+    working: dict[str, float],
     recently_edited: set[str],
     search_hits: set[str],
     mode: str,
@@ -115,6 +118,12 @@ def _score_file(
 
     if path in focused:
         return _SCORE_FOCUSED, "focused"
+
+    ws_strength = working.get(path)
+    if ws_strength is not None and ws_strength > 0:
+        # Working set slots between focused (1.0) and git-edited (0.8);
+        # strength is the decayed WorkingSet score normalized to 0..1.
+        return 0.8 + 0.2 * min(ws_strength, 1.0), "working_set"
 
     if path in recently_edited:
         return _SCORE_RECENTLY_EDITED, "recently_edited"
@@ -142,6 +151,19 @@ def _get_focused_set(coder: "Coder") -> set[str]:
         rel = _to_rel(abs_path, coder.root)
         if rel:
             result.add(rel)
+    return result
+
+
+def _get_working_set_scores(coder: "Coder") -> dict[str, float]:
+    """WorkingSet activity scores as {rel_path: normalized 0..1 strength}."""
+    ws = getattr(coder, "working_set", None)
+    if ws is None:
+        return {}
+    result: dict[str, float] = {}
+    for entry in ws.top(n=100):
+        rel = _to_rel(entry.path, coder.root) if os.path.isabs(entry.path) else entry.path
+        if rel:
+            result[rel] = min(entry.score / 100.0, 1.0)
     return result
 
 

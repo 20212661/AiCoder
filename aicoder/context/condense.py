@@ -16,7 +16,7 @@ from typing import Any, TYPE_CHECKING, Union
 from aicoder.events.types import AgentEventRecord
 
 if TYPE_CHECKING:
-    pass
+    from aicoder.context.summary_types import SummaryBlock
 
 
 # Legacy type — retained for backward compatibility with existing consumers.

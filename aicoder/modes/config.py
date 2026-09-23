@@ -44,11 +44,13 @@ class ModeConfig:
 
 ALL_TOOLS = frozenset({
     "read_file", "search_files", "list_files", "list_code_defs",
+    "find_symbol", "find_references",
     "run_shell", "edit_file", "write_file",
 })
 
 READ_ONLY_TOOLS = frozenset({
     "read_file", "search_files", "list_files", "list_code_defs",
+    "find_symbol", "find_references",
 })
 
 FILE_EDIT_TOOLS = frozenset({"edit_file", "write_file"})

@@ -170,6 +170,26 @@ class TestPermissionNodeUserApproval:
         assert len(rejected) == 1
         assert rejected[0]["tool_name"] == "run_shell"
 
+    def test_user_rejection_sets_turn_state_not_execution_state(self):
+        """Rejection must be recorded as turn-scoped graph state, not on
+        ExecutionState.did_reject_tool (model_node resets ExecutionState each
+        loop iteration, and the executor-level flag turns sibling approved
+        calls into fake 'Skipped' failures)."""
+        coder = make_graph_coder(responses=[], confirm_answers=[False], mode="default")
+        register_coder("test-session", coder)
+        state: AgentGraphState = {
+            "session_id": "test-session",
+            "pending_tool_calls": [
+                {"name": "run_shell", "params": {"command": "python --version"}},
+            ],
+            "mode": "default",
+            "tool_observations": [],
+        }
+
+        result = permission_node(state)
+        assert result["user_rejected_tool"] is True
+        assert coder.tool_exec_state.did_reject_tool is False
+
 
 class TestCanUseToolInMode:
     def test_plan_mode_deny_edit(self):

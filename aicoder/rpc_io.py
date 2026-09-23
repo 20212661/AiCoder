@@ -33,6 +33,14 @@ class JsonRpcIO(InputOutput):
         self._reader_thread: threading.Thread | None = None
         self._running = False
         self._current_model_name = "unknown"
+        # Stack pairing tool_call_started/tool_call_finished notifications.
+        # Tool execution is strictly sequential (one started->finished pair at
+        # a time), so a LIFO stack pairs ids correctly even without threading
+        # ids through ToolCall/ToolResult.
+        self._active_tool_calls: list[str] = []
+        # Current user-turn id, injected into turn-scoped notifications so the
+        # TUI can group stream/tool events per turn. None while idle.
+        self._turn_id: str | None = None
 
     def start(self):
         """启动后台 reader 线程"""
@@ -174,10 +182,14 @@ class JsonRpcIO(InputOutput):
 
     def _notify(self, method: str, params: dict | None = None):
         """发送 JSON-RPC notification（无需响应）"""
+        if params is None:
+            params = {}
+        if self._turn_id is not None and "turn_id" not in params:
+            params["turn_id"] = self._turn_id
         msg = json.dumps({
             "jsonrpc": "2.0",
             "method": method,
-            "params": params or {},
+            "params": params,
         })
         with self._lock:
             self.writer.write(msg + "\n")
@@ -272,32 +284,42 @@ class JsonRpcIO(InputOutput):
 
     def tool_call_started(self, tool_name: str, params: dict):
         """通知 TUI 工具调用开始（结构化 IO）"""
-        self._notify("tool/call_started", {"tool": tool_name, "args": params})
+        call_id = str(uuid.uuid4())
+        self._active_tool_calls.append(call_id)
+        self._notify("tool/call_started", {
+            "tool": tool_name,
+            "args": params,
+            "call_id": call_id,
+        })
 
     def tool_call_finished(self, result, params: dict | None = None):
         """通知 TUI 工具调用结束（结构化 IO）"""
         from .tools.result import ToolResult
+        call_id = self._active_tool_calls.pop() if self._active_tool_calls else None
         if isinstance(result, ToolResult):
             self._notify("tool/call_finished", {
                 "tool": result.tool_name,
                 "result": result.output or result.error or "",
                 "success": result.success,
+                "call_id": call_id,
             })
         else:
             self._notify("tool/call_finished", {
                 "tool": "",
                 "result": str(result),
                 "success": True,
+                "call_id": call_id,
             })
 
     def _build_status(self, coder, phase="idle") -> dict:
-        """构建统一的状态广播 payload（model / mode / planMode / yolo / phase）"""
+        """构建统一的状态广播 payload（model / mode / planMode / yolo / phase / session_id）"""
         return {
             "model": coder.main_model.name if coder.main_model else "unknown",
             "planMode": coder.tool_exec_state.is_plan_mode,
             "mode": coder.tool_exec_state.mode,
             "yolo": bool(getattr(coder, "_approval", None) and coder._approval.settings.yolo),
             "phase": phase,
+            "session_id": coder.session_id,
         }
 
     def serve(self, coder):
@@ -312,6 +334,9 @@ class JsonRpcIO(InputOutput):
 
             while self._running:
                 try:
+                    # Idle until input arrives — input/request must not carry
+                    # the previous turn's id.
+                    self._turn_id = None
                     commands = coder.commands.get_commands() if coder.commands else []
                     user_input = self.get_input(
                         coder.root,
@@ -322,6 +347,11 @@ class JsonRpcIO(InputOutput):
                     )
                     if user_input is None:
                         break
+
+                    # One turn id per user input (slash command or message);
+                    # covers everything emitted while handling it, including
+                    # the trailing idle status/update and error paths.
+                    self._turn_id = str(uuid.uuid4())
 
                     # 处理斜杠命令
                     if user_input.startswith("/"):

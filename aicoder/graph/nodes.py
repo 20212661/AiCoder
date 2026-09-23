@@ -496,7 +496,6 @@ def permission_node(state: AgentGraphState) -> dict[str, Any]:
             if ok:
                 approved.append(tc)
             else:
-                coder.tool_exec_state.did_reject_tool = True
                 new_obs.append({
                     "tool_name": tc["name"],
                     "params": tc.get("params", {}),
@@ -512,6 +511,12 @@ def permission_node(state: AgentGraphState) -> dict[str, Any]:
     result: dict[str, Any] = {
         "pending_tool_calls": approved,
     }
+    # Record rejection as turn-scoped graph state. Do NOT set
+    # tool_exec_state.did_reject_tool here: model_node resets ExecutionState
+    # each loop iteration, and the executor-level flag would turn sibling
+    # approved calls in this round into fake "Skipped" failures.
+    if any(o.get("rejected") for o in new_obs):
+        result["user_rejected_tool"] = True
     if new_obs:
         result["tool_observations"] = list(state.get("tool_observations", [])) + new_obs
 
@@ -610,6 +615,13 @@ def execute_tool_node(state: AgentGraphState) -> dict[str, Any]:
         if tc.get("tool_call_id"):
             obs["tool_call_id"] = tc["tool_call_id"]
         observations.append(obs)
+
+        # WorkingSet: translate the executed call into activity events so the
+        # context packer prefers files the current task actually touches.
+        ws = getattr(coder, "working_set", None)
+        if ws is not None:
+            from ..context.working_set import record_tool_event
+            record_tool_event(ws, tc_name, tc_params, obs.get("files", []))
 
         # Write result into coder messages.
         # For FC runners: store structured records in the step store (tool_results)
@@ -718,12 +730,13 @@ def verify_node(state: AgentGraphState) -> dict[str, Any]:
     if not changed_files:
         return {"phase": "verifying"}
 
-    from ..verification.policy import VerificationPolicy, select_verification_tasks, should_suppress_verification
+    from ..verification.policy import VerificationPolicy, should_suppress_verification
+    from ..verification.planner import plan_verification_tasks, format_failure_feedback
     from ..verification.runner import run_verification_tasks
 
     root = state.get("root", ".")
     policy = VerificationPolicy()
-    tasks = select_verification_tasks(mode, policy=policy, changed_files=changed_files)
+    tasks = plan_verification_tasks(changed_files, root=root, mode=mode, policy=policy)
 
     if not tasks:
         return {"phase": "verifying"}
@@ -790,6 +803,36 @@ def verify_node(state: AgentGraphState) -> dict[str, Any]:
                 kind="verification_result",
                 payload=vr.to_dict(),
             )
+
+    # Edit-Verify loop: surface the actual diagnostics to the model as a
+    # synthetic observation (consumed by observe_tool_result into messages)
+    # so the next round can repair the failures instead of guessing. Also
+    # mark the involved files in the working set.
+    if not round_.all_passed:
+        feedback = format_failure_feedback(round_dict)
+        if feedback:
+            obs = list(observations)
+            obs.append({
+                "tool_name": "verification",
+                "success": False,
+                "output": "",
+                "error": feedback,
+                "rejected": False,
+                "params": {},
+                "summary": (
+                    f"verification failed ({round_.fail_count} failed, "
+                    f"{round_.error_count} error)"
+                ),
+                "recommended_next": "Fix the reported issues, then verify again.",
+                "files": [],
+                "iteration": iteration,
+            })
+            result["tool_observations"] = obs
+
+        coder = _get_coder(state)
+        ws = getattr(coder, "working_set", None) if coder else None
+        if ws is not None:
+            ws.record_many(changed_files, "error")
 
     # Run recovery decisions for verification failures
     if not round_.all_passed:

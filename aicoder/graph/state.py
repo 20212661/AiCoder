@@ -80,6 +80,10 @@ class AgentGraphState(TypedDict, total=False):
     loop_count: int
     max_loops: int
     runner_type: str
+    # Turn-scoped: True once the user rejects any tool approval this turn.
+    # Lives in graph state (rebuilt per run_user_turn) rather than
+    # ExecutionState, which model_node resets every loop iteration.
+    user_rejected_tool: bool
     verification_results: list[dict[str, Any]]
     recovery_decisions: list[dict[str, Any]]
     last_recovery_route: dict[str, Any]

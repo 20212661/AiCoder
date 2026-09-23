@@ -46,6 +46,17 @@ def get_parser():
     config_init = config_sub.add_parser("init", help="生成配置文件模板")
     config_init.add_argument("--path", help="配置文件路径 (默认: ~/.aicoder/settings.json)")
 
+    # trace 子命令 — 渲染会话事件时间线（模型调用/工具/验证）
+    trace_parser = subparsers.add_parser("trace", help="查看会话执行轨迹（模型/工具/验证时间线）")
+    trace_parser.add_argument("session", nargs="?", default=None, help="会话 ID（默认：最新）")
+    trace_parser.add_argument("--json", action="store_true", help="输出 JSON 摘要而非文本时间线")
+
+    # benchmark 子命令 — Coding Benchmark（需要 API Key）
+    bench_parser = subparsers.add_parser("benchmark", help="运行 Coding Benchmark（需 API Key）")
+    bench_parser.add_argument("--task", default=None, help="只运行指定 ID 的任务")
+    bench_parser.add_argument("--json", default=None, help="将报告写入指定 JSON 文件")
+    bench_parser.add_argument("--list", action="store_true", help="列出可用任务")
+
     files_arg = parser.add_argument(
         "files",
         nargs="*",
@@ -149,12 +160,6 @@ def get_parser():
         action="store_true",
         help="以 JSON-RPC 服务模式启动（供外部 TUI 调用）",
     )
-    parser.add_argument(
-        "--runtime",
-        choices=["legacy", "langchain"],
-        default="legacy",
-        help="Agent runtime backend to use (default: legacy)",
-    )
 
     return parser
 
@@ -228,6 +233,24 @@ def main(argv=None):
             print(f"Error: {err}", file=sys.stderr)
             return 1
         return 0
+
+    # 处理 trace 子命令 — 无需 API Key，读事件文件即可
+    if args.subcommand == "trace":
+        from .observability.trace import run_trace
+        return run_trace(
+            getattr(args, "session", None),
+            root=os.getcwd(),
+            as_json=getattr(args, "json", False),
+        )
+
+    # 处理 benchmark 子命令 — 需要 API Key 才能实际运行
+    if args.subcommand == "benchmark":
+        from .benchmark.runner import run_benchmark_cli
+        return run_benchmark_cli(
+            task_id=getattr(args, "task", None),
+            json_path=getattr(args, "json", None),
+            list_only=getattr(args, "list", False),
+        )
 
     # 【会话查询】处理 --list-sessions 命令
     if args.list_sessions:
@@ -363,9 +386,6 @@ def main(argv=None):
 
     # 关联审批控制器到 Coder
     coder._approval = ApprovalController(approval_settings)
-
-    # 设置 runtime 后端
-    coder.runtime = args.runtime
 
     # 【启动】RPC 服务模式、CLI 模式
     if args.serve:

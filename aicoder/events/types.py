@@ -10,6 +10,7 @@ EventKind = Literal[
     "user_message",
     "assistant_text",
     "assistant_thought",
+    "model_call",
     "tool_call",
     "tool_result",
     "tool_error",

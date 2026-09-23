@@ -1,0 +1,85 @@
+"""Model usage capture — record per-call token/duration as model_call events.
+
+Hooks sit in the agent runners (CotAgentRunner / FunctionCallingAgentRunner):
+each LLM call stashes its stats on the runner, and run_step appends one
+``model_call`` event per call via the step store's event store. Estimation
+fallbacks (4 chars/token) are flagged ``estimated: true``.
+"""
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from ..events.store import AgentEventStore
+
+
+@dataclass
+class ModelCallStats:
+    """Stats for one LLM invocation."""
+
+    model: str = ""
+    duration_ms: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    estimated: bool = False
+
+
+def extract_usage(response: Any) -> tuple[int, int] | None:
+    """Best-effort (prompt_tokens, completion_tokens) from a litellm response.
+
+    Works for regular responses and final stream chunks that carry usage.
+    Returns None when the object exposes no usage.
+    """
+    usage = getattr(response, "usage", None)
+    if usage is None:
+        return None
+    prompt = getattr(usage, "prompt_tokens", 0) or 0
+    completion = getattr(usage, "completion_tokens", 0) or 0
+    if prompt or completion:
+        return int(prompt), int(completion)
+    return None
+
+
+def estimate_usage(messages: list[dict], output_text: str) -> tuple[int, int]:
+    """Rough token estimate (4 chars per token) when the API reports no usage."""
+    input_chars = sum(len(str(m.get("content", ""))) for m in messages if isinstance(m, dict))
+    return max(1, input_chars // 4), max(0, len(output_text or "") // 4)
+
+
+def record_model_call(
+    event_store: "AgentEventStore | None",
+    *,
+    iteration: int,
+    stats: ModelCallStats,
+) -> None:
+    """Append one model_call event. Never raises — tracing must not break runs."""
+    if event_store is None:
+        return
+    try:
+        event_store.append(
+            iteration=iteration,
+            kind="model_call",
+            payload={
+                "model": stats.model,
+                "input_tokens": stats.input_tokens,
+                "output_tokens": stats.output_tokens,
+                "duration_ms": stats.duration_ms,
+                "estimated": stats.estimated,
+            },
+        )
+    except Exception:
+        pass
+
+
+def timed_call_stats(model_name: str) -> tuple[ModelCallStats, Any]:
+    """Create a stats object and a stop() callable that fills duration_ms."""
+    stats = ModelCallStats(model=model_name)
+    start = time.monotonic()
+
+    def stop() -> ModelCallStats:
+        stats.duration_ms = int((time.monotonic() - start) * 1000)
+        return stats
+
+    return stats, stop
