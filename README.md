@@ -129,6 +129,26 @@ aicoder benchmark --task fix_import_error --json report.json
 
 每次模型调用的 token 用量与时长会记录为 `model_call` 事件（API 未上报时按 4 字符/token 估算并标记 `estimated`），事件持久化到 `.aicoder/events/<session-id>.jsonl`。
 
+### 多模型路由 / 沙箱 / 分发
+
+```jsonc
+// ~/.aicoder/settings.json 可选配置
+{
+  "routing": {  // 便宜任务走 fast 模型（默认关闭）
+    "enabled": true, "fast_model": "deepseek/deepseek-chat",
+    "fast_modes": ["sniff"], "fast_threshold_tokens": 3000
+  },
+  "sandbox": {  // shell 子进程资源上限 + 写路径白名单告警（默认关闭）
+    "enabled": true, "max_memory_mb": 2048,
+    "max_processes": 100, "cpu_seconds": 600, "write_allowlist": []
+  }
+}
+```
+
+沙箱范围如实说明：资源限制（Windows Job Object / POSIX rlimits）与越界写入告警是硬约束+知情同意，**不含文件系统隔离**（需平台级沙箱，规划中）。
+
+安装：`pip install aicoder`（tag 推送后由 publish workflow 自动发布到 PyPI）；TUI 仍需本仓库 `aicoder-tui/` 下 `npm install && npm run start`。
+
 ## 运行模式
 
 ### 三种执行模式

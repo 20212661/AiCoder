@@ -33,8 +33,9 @@ class FunctionCallingAgentRunner(BaseAgentRunner):
         mode: str,
         tool_registry: "ToolRegistry",
         step_store: "AgentStepStore",
+        model: "object | None" = None,
     ) -> None:
-        super().__init__(coder, session_id, mode, tool_registry, step_store)
+        super().__init__(coder, session_id, mode, tool_registry, step_store, model=model)
         self._parser = FunctionCallParser()
 
     def run_step(

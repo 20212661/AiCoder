@@ -3,6 +3,7 @@ import { Box, Text } from "ink";
 import type { MessageBlock as MessageBlockType } from "../../stores/chatStore.js";
 import { ToolCallCard } from "./ToolCallCard.js";
 import { PlanBlock, isPlanContent } from "./PlanBlock.js";
+import { Markdown } from "./Markdown.js";
 
 interface MessageBlockProps {
   block: MessageBlockType;
@@ -15,7 +16,7 @@ export function MessageBlock({ block }: MessageBlockProps) {
       if (isPlanContent(block.content)) {
         return <PlanBlock content={block.content} />;
       }
-      return <Text>{block.content}</Text>;
+      return <Markdown text={block.content} />;
     }
 
     case "thinking":

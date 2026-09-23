@@ -92,6 +92,28 @@ class RunShellHandler(ToolHandler):
             if not extra:
                 return ToolResult.create_rejected(self.name)
 
+        # ── 写路径分析（sandbox 白名单，提示层不阻断）──
+        if requires_approval:
+            try:
+                from ..sandbox import (
+                    default_write_allowlist,
+                    detect_writes_outside,
+                    load_sandbox_config,
+                )
+                _cfg = load_sandbox_config()
+                _allow = _cfg.write_allowlist or default_write_allowlist(coder.root)
+                _writes = detect_writes_outside(command, _allow)
+                if _writes:
+                    extra = coder.io.confirm_ask(
+                        "[SANDBOX] This command may write outside the allowlist:\n"
+                        + "\n".join("  - " + w for w in _writes)
+                        + f"\n  Command: {command[:200]}\n  Execute anyway?"
+                    )
+                    if not extra:
+                        return ToolResult.create_rejected(self.name)
+            except Exception:
+                pass
+
         # ── 安全检查（通过 approval controller）──
         if hasattr(coder, "_approval") and coder._approval is not None:
             is_dangerous, warning = coder._approval.is_command_dangerous(command)

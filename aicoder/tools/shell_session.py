@@ -150,6 +150,14 @@ def _run_argv(
         # Session cwd vanished (deleted directory) — restart at the root.
         session.cwd = fallback_cwd
         proc = _spawn(script, timeout, fallback_cwd)
+
+    # Sandbox-lite: Windows Job Object caps (memory/processes/kill-on-close)
+    if sys.platform == "win32":
+        try:
+            from .sandbox import attach_windows_job, load_sandbox_config
+            attach_windows_job(proc, load_sandbox_config())
+        except Exception:
+            pass
     output, exit_code, _cwd = session.capture(proc.stdout or "")
     if exit_code is None:
         # Marker missing — the shell itself died (OOM / hard kill).
@@ -187,6 +195,12 @@ def _spawn(script: str, timeout: float, cwd: str):
         "timeout": timeout,
         "env": sanitize_env(),
     }
+    # Sandbox-lite: POSIX rlimits applied in the child before exec
+    from .sandbox import load_sandbox_config, make_posix_preexec
+
+    _preexec = make_posix_preexec(load_sandbox_config())
+    if _preexec is not None:
+        kwargs["preexec_fn"] = _preexec
     if sys.platform == "win32":
         kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
         # User commands may contain double quotes, which Windows argv

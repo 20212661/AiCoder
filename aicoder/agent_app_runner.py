@@ -40,8 +40,10 @@ class AgentAppRunner:
         step_store = AgentStepStore.for_session(
             session_id, persist=bool(root), root=root,
         )
-        runner = self._create_runner(coder, session_id, mode, step_store)
-
+        # Per-turn model routing (cheap/fast work can go to a fast model)
+        from .routing import route_model_for_turn
+        routed_model = route_model_for_turn(coder, mode, user_input)
+        runner = self._create_runner(coder, session_id, mode, step_store, model=routed_model)
         # Register runner so graph nodes can access it
         register_runner(session_id, runner)
 
@@ -97,8 +99,8 @@ class AgentAppRunner:
             unregister_runner(session_id)
             unregister_guard(session_id)
 
-    def _create_runner(self, coder, session_id, mode, step_store):
-        model = coder.main_model
+    def _create_runner(self, coder, session_id, mode, step_store, model=None):
+        model = model or coder.main_model
         if (
             model.capabilities.supports_tools
             and not self._is_reasoner_model(model.name)
@@ -109,6 +111,7 @@ class AgentAppRunner:
                 mode=mode,
                 tool_registry=coder.tool_registry,
                 step_store=step_store,
+                model=model,
             )
         return CotAgentRunner(
             coder=coder,
@@ -116,6 +119,7 @@ class AgentAppRunner:
             mode=mode,
             tool_registry=coder.tool_registry,
             step_store=step_store,
+            model=model,
         )
 
     @staticmethod

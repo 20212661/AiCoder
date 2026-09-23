@@ -46,11 +46,13 @@ class BaseAgentRunner(ABC):
         mode: str,
         tool_registry: "ToolRegistry",
         step_store: AgentStepStore,
+        model: "object | None" = None,
     ) -> None:
         self.coder = coder
         self.session_id = session_id
         self.mode = mode
-        self.model = coder.main_model
+        # Per-turn routed model (aicoder.routing) wins; default is the coder's
+        self.model = model or coder.main_model
         self.tool_registry = tool_registry
         self.tool_executor = coder.tool_executor
         self.step_store = step_store

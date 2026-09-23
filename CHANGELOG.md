@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.10.0] — 2026-09-23
 
 ### Added
 
@@ -23,31 +23,42 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   maintains a live checklist: injected into the packed context so the model
   stays oriented across condensation, pushed to the TUI via `plan/update`
   notification and rendered as a Plan panel (○/◐/✓/✗ with progress count)
-
-### Added
-
-- **Project instruction loading** — `AGENTS.md` / `CLAUDE.md` (project) and
-  `~/.aicoder/AGENTS.md` (global) are now loaded into the packed system section,
-  placed BEFORE volatile runtime state so the cache-friendly prefix stays stable;
-  content is mtime-cached and defensively truncated
 - **Prompt caching** — Anthropic models get explicit ephemeral
-  `cache_control` breakpoints (last system block + final message) via
-  `aicoder/cache_control.py`; OpenAI/DeepSeek benefit automatically from the
-  stabilized message prefix. Cache hit/miss tokens (Anthropic
-  `cache_read_input_tokens` / DeepSeek `prompt_cache_hit_tokens`) are captured
-  into `model_call` events and shown by `aicoder trace` ("cache hit N")
-- **Persistent shell session** — `run_shell` now keeps its working directory
+  `cache_control` breakpoints (last system block + final message); OpenAI/
+  DeepSeek benefit automatically from the stabilized prefix (instructions
+  before volatile runtime state). Cache hit/miss tokens captured into
+  `model_call` events and shown by `aicoder trace`
+- **Persistent shell session** — `run_shell` keeps its working directory
   across calls (marker-protocol state capture, no long-lived shell process).
-  Side effect of running through the real shell: compound commands (`&&`),
-  pipes, redirects, and `cd` itself now work — the previous shlex-split
-  no-shell execution silently broke all of them. Windows notes: child output
-  forced to UTF-8 (`chcp 65001`, fixes GBK mojibake), user commands run via a
-  temp `.cmd` file so embedded double quotes survive argv passing, real exit
-  codes propagate; the child env is scrubbed of secret-looking variables
-- **FC runner streaming** — function-calling calls now stream when enabled:
-  content, native reasoning content (`reasoning_content`), and OpenAI-style
-  tool-call fragments are accumulated across chunks; usage (incl. cache
-  fields) is taken from whichever chunk reports it
+  Running through the real shell fixes compound commands (`&&`), pipes,
+  redirects and `cd` itself, which the previous shlex-split no-shell
+  execution silently broke. Windows: UTF-8 forced (chcp 65001), commands run
+  via a temp `.cmd` file so embedded double quotes survive argv passing,
+  real exit codes propagate; secret-looking env vars scrubbed from children
+- **Project instruction loading** — `AGENTS.md` / `CLAUDE.md` (project) and
+  `~/.aicoder/AGENTS.md` (global) load into the packed system section
+  before volatile state (cache-friendly prefix), mtime-cached
+- **FC runner streaming** — content / reasoning_content / tool-call deltas
+  accumulated across chunks; usage (incl. cache fields) from whichever
+  chunk reports it; CoT runner also streams `reasoning_content`
+- **Multi-model routing** (`aicoder/routing.py`) — deterministic rules
+  (fast modes like sniff; small contexts without active plan steps) route
+  to a fast model configured in settings.json; disabled by default, main
+  model everywhere otherwise; router decisions visible in output and trace
+- **Sandbox-lite for shell children** (`aicoder/tools/sandbox.py`) —
+  resource caps (Windows Job Object with memory/process limits +
+  kill-on-close via ctypes; POSIX rlimits RLIMIT_AS/NPROC/CPU via preexec)
+  plus a write-path guard: redirections and package-manager installs
+  targeting paths outside the allowlist (workspace + temp dir by default)
+  trigger an explicit extra approval. Honest scope: resource enforcement +
+  informed consent, NOT filesystem isolation
+- **TUI markdown + syntax highlighting** — zero-dependency markdown parser
+  (code fences, headings, lists, quotes, inline bold/italic/code/links)
+  and a generic regex tokenizer (keywords/strings/comments/numbers/
+  decorators) render assistant messages and code blocks in color
+- **PyPI publishing** — `publish.yml` workflow (build → twine check →
+  trusted-publishing upload on `v*` tags); wheel verified to ship queries,
+  mcp package and test fixtures
 
 ### Fixed
 
