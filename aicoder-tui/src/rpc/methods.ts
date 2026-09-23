@@ -1,4 +1,5 @@
 import type { RpcClient } from "./client.js";
+import type { SessionSummary } from "./protocol.js";
 
 export interface ModelListResponse {
   models: string[];
@@ -28,9 +29,7 @@ export function createBackendApi(rpc: RpcClient) {
     },
 
     listSessions() {
-      return rpc.request<{ id: string; title: string; created: string }[]>(
-        "session/list",
-      );
+      return rpc.request<SessionSummary[]>("session/list", {});
     },
 
     resumeSession(id: string) {

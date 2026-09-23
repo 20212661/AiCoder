@@ -22,6 +22,8 @@ export interface ToolCallBlock {
   args: Record<string, unknown>;
   status: "running" | "done" | "error";
   result?: string;
+  /** Backend-assigned id for exact started/finished pairing (see RPC call_id). */
+  callId?: string;
 }
 
 export interface ToolOutputBlock {
@@ -53,8 +55,13 @@ interface ChatState {
   startAssistantMessage: () => string;
   appendStreamToken: (token: string) => void;
   finalizeStream: (fullText: string, isIntermediate?: boolean) => void;
-  addToolCall: (tool: string, args: Record<string, unknown>) => void;
-  updateToolResult: (tool: string, result: string, success: boolean) => void;
+  addToolCall: (tool: string, args: Record<string, unknown>, callId?: string) => void;
+  updateToolResult: (
+    tool: string,
+    result: string,
+    success: boolean,
+    callId?: string,
+  ) => void;
   addToolOutput: (message: string) => void;
   addErrorMessage: (message: string) => void;
   clearChat: () => void;
@@ -155,7 +162,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     }
   },
 
-  addToolCall(tool, args) {
+  addToolCall(tool, args, callId) {
     const { currentAssistantId, messages } = get();
     const targetId = currentAssistantId ?? messages.at(-1)?.id;
     if (!targetId) return;
@@ -172,6 +179,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
                   tool,
                   args,
                   status: "running" as const,
+                  callId,
                 },
               ],
             }
@@ -180,15 +188,26 @@ export const useChatStore = create<ChatState>((set, get) => ({
     });
   },
 
-  updateToolResult(tool, result, success) {
+  updateToolResult(tool, result, success, callId) {
+    // Exact pairing when the backend provided a call_id; fallback (older
+    // backends) targets only the first running block with a matching tool
+    // name instead of updating every concurrent same-name call at once.
+    let fallbackUsed = false;
     set((s) => ({
       messages: s.messages.map((m) => ({
         ...m,
-        blocks: m.blocks.map((b) =>
-          b.type === "tool_call" && b.tool === tool && b.status === "running"
-            ? { ...b, result, status: success ? ("done" as const) : ("error" as const) }
-            : b,
-        ),
+        blocks: m.blocks.map((b) => {
+          if (b.type !== "tool_call") return b;
+          const finalize = { ...b, result, status: success ? ("done" as const) : ("error" as const) };
+          if (callId) {
+            return b.callId === callId ? finalize : b;
+          }
+          if (!fallbackUsed && b.tool === tool && b.status === "running") {
+            fallbackUsed = true;
+            return finalize;
+          }
+          return b;
+        }),
       })),
     }));
   },

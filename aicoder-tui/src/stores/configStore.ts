@@ -20,6 +20,7 @@ export interface AppConfig {
   availableModels: string[];
   workspaceRoot?: string;
   phase: string;
+  sessionId?: string;
 }
 
 interface ConfigState extends AppConfig {
@@ -84,6 +85,7 @@ export const useConfigStore = create<ConfigState>((set) => ({
     }
     if (typeof params.yolo === "boolean") updates.yolo = params.yolo;
     if (typeof params.phase === "string") updates.phase = params.phase;
+    if (typeof params.session_id === "string") updates.sessionId = params.session_id;
     set(updates);
   },
 }));

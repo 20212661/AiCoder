@@ -6,6 +6,7 @@ import { useConfigStore } from "../../stores/configStore.js";
 import { getBackendApi } from "../../hooks/useBackend.js";
 import { SlashCommandMenu, filterCommands } from "./SlashCommandMenu.js";
 import { ModelPicker } from "./ModelPicker.js";
+import { SessionPicker } from "./SessionPicker.js";
 import { theme } from "../theme.js";
 
 interface InputBoxProps {
@@ -21,6 +22,7 @@ export function InputBox({ disabled = false }: InputBoxProps) {
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [showMenu, setShowMenu] = useState(false);
   const [showModelPicker, setShowModelPicker] = useState(false);
+  const [showSessionPicker, setShowSessionPicker] = useState(false);
   const isStreaming = useChatStore((s) => s.isStreaming);
   const commands = useConfigStore((s) => s.commands);
 
@@ -40,6 +42,9 @@ export function InputBox({ disabled = false }: InputBoxProps) {
       switch (lower) {
         case "/model":
           setShowModelPicker(true);
+          return true;
+        case "/sessions":
+          setShowSessionPicker(true);
           return true;
         case "/clear":
           useChatStore.getState().clearChat();
@@ -68,6 +73,7 @@ export function InputBox({ disabled = false }: InputBoxProps) {
               "  /act     - Execute changes (full tool access)",
               "  /model   - Change AI model",
               "  /clear   - Clear chat history",
+              "  /sessions - Resume a previous session",
               "  /compact - Compact conversation context",
               "  /yolo    - Toggle auto-approve mode",
               "",
@@ -103,17 +109,12 @@ export function InputBox({ disabled = false }: InputBoxProps) {
   );
 
   useInput((ch, key) => {
-    // Model picker takes priority when visible
-    if (showModelPicker) return;
+    // Pickers take priority when visible
+    if (showModelPicker || showSessionPicker) return;
 
-    if (disabled || isStreaming) {
-      // Allow Escape to cancel during streaming
-      if (isStreaming && key.escape) {
-        getBackendApi()?.cancelGeneration();
-        useChatStore.getState().finalizeStream("");
-      }
-      return;
-    }
+    // Esc / Ctrl+C during streaming are handled solely by App.tsx's global
+    // handler — handling them here too would send duplicate cancel RPCs.
+    if (disabled || isStreaming) return;
 
     // When approval panel is active, skip input processing
     const pendingApproval = useApprovalStore.getState().pending;
@@ -238,6 +239,12 @@ export function InputBox({ disabled = false }: InputBoxProps) {
       <ModelPicker
         visible={showModelPicker}
         onClose={() => setShowModelPicker(false)}
+      />
+
+      {/* Session picker */}
+      <SessionPicker
+        visible={showSessionPicker}
+        onClose={() => setShowSessionPicker(false)}
       />
 
       {/* Input line */}

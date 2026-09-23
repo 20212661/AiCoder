@@ -20,8 +20,8 @@ export function useBackend() {
     apiInstance = createBackendApi(rpc);
     apiRef.current = apiInstance;
 
-    // Wire backend notifications to stores
-    rpc.on("stream/token", (params: { text: string }) => {
+    // Wire backend notifications to stores (types come from protocol.ts)
+    rpc.onNotification("stream/token", (params) => {
       const store = useChatStore.getState();
       if (!store.isStreaming) {
         store.startAssistantMessage();
@@ -29,41 +29,43 @@ export function useBackend() {
       store.appendStreamToken(params.text);
     });
 
-    rpc.on("stream/finalize", (params: { text: string; is_intermediate?: boolean }) => {
+    rpc.onNotification("stream/finalize", (params) => {
       useChatStore.getState().finalizeStream(params.text, params.is_intermediate ?? false);
     });
 
-    rpc.on("assistant/output", (params: { text: string }) => {
+    rpc.onNotification("assistant/output", (params) => {
       const store = useChatStore.getState();
       store.startAssistantMessage();
       store.finalizeStream(params.text);
     });
 
-    rpc.on("tool/call_started", (params: { tool: string; args: Record<string, unknown> }) => {
+    rpc.onNotification("tool/call_started", (params) => {
       const store = useChatStore.getState();
       if (store.isStreaming && store.streamingText) {
         useChatStore.setState({ streamingText: "" });
       }
-      store.addToolCall(params.tool, params.args);
+      store.addToolCall(params.tool, params.args, params.call_id ?? undefined);
     });
 
-    rpc.on("tool/call_finished", (params: { tool: string; result: string; success: boolean }) => {
-      useChatStore.getState().updateToolResult(params.tool, params.result, params.success);
+    rpc.onNotification("tool/call_finished", (params) => {
+      useChatStore
+        .getState()
+        .updateToolResult(params.tool, params.result, params.success, params.call_id ?? undefined);
     });
 
-    rpc.on("approval/request", (params: { id: string; question: string; diff?: string }) => {
+    rpc.onNotification("approval/request", (params) => {
       useApprovalStore.getState().addRequest(params);
     });
 
-    rpc.on("status/update", (params: Record<string, unknown>) => {
+    rpc.onNotification("status/update", (params) => {
       useConfigStore.getState().updateFromBackend(params);
     });
 
-    rpc.on("ready", (params: Record<string, unknown>) => {
+    rpc.onNotification("ready", (params) => {
       useConfigStore.getState().updateFromBackend(params);
     });
 
-    rpc.on("input/request", (params: { commands?: string[]; root?: string }) => {
+    rpc.onNotification("input/request", (params) => {
       const config = useConfigStore.getState();
       if (Array.isArray(params.commands)) {
         config.setCommands(params.commands);
@@ -73,7 +75,7 @@ export function useBackend() {
       }
     });
 
-    rpc.on("error", (params: { message: string }) => {
+    rpc.onNotification("error", (params) => {
       const store = useChatStore.getState();
       if (store.isStreaming) {
         store.finalizeStream("");
@@ -81,18 +83,17 @@ export function useBackend() {
       store.addErrorMessage(params.message);
     });
 
-    rpc.on("tool/error", (params: { message: string }) => {
+    rpc.onNotification("tool/error", (params) => {
       useChatStore.getState().addErrorMessage(params.message);
     });
 
-    rpc.on("tool/output", (params: { message: string; bold?: boolean }) => {
-      const store = useChatStore.getState();
+    rpc.onNotification("tool/output", (params) => {
       if (params.message) {
-        store.addToolOutput(params.message);
+        useChatStore.getState().addToolOutput(params.message);
       }
     });
 
-    rpc.on("tool/warning", (params: { message: string }) => {
+    rpc.onNotification("tool/warning", (params) => {
       if (params.message) {
         useChatStore.getState().addToolOutput(params.message);
       }

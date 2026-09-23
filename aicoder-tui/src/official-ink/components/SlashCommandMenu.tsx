@@ -49,6 +49,7 @@ export const KNOWN_COMMANDS: CommandItem[] = [
   { name: "/act", description: "Switch to act mode (execute)" },
   { name: "/model", description: "Change AI model" },
   { name: "/clear", description: "Clear chat history" },
+  { name: "/sessions", description: "Resume a previous session" },
   { name: "/compact", description: "Compact conversation context" },
   { name: "/yolo", description: "Toggle auto-approve mode" },
   { name: "/help", description: "Show available commands" },

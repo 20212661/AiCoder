@@ -26,6 +26,14 @@ export interface JsonRpcError {
   data?: unknown;
 }
 
+/**
+ * Envelope fields the backend injects into turn-scoped notifications.
+ * `turn_id` identifies the current user turn; `session_id` the session.
+ */
+export interface TurnEnvelope {
+  turn_id?: string;
+}
+
 // Backend → TUI notifications
 export interface BackendNotifications {
   "ready": {
@@ -34,22 +42,33 @@ export interface BackendNotifications {
     mode?: "sniff" | "plan" | "act";
     yolo?: boolean;
     phase?: string;
+    session_id?: string;
   };
-  "stream/token": { text: string };
-  "stream/finalize": { text: string };
-  "assistant/output": { text: string };
-  "tool/call_started": { tool: string; args: Record<string, unknown> };
-  "tool/call_finished": { tool: string; result: string; success: boolean };
-  "tool/output": { message: string };
-  "tool/error": { message: string };
-  "approval/request": { id: string; question: string; diff?: string };
-  "confirm/ask": { id: string; question: string; default?: string };
   "input/request": {
     root: string;
     commands?: string[];
     inchat_files?: string[];
     addable_files?: string[];
   };
+  "stream/token": { text: string } & TurnEnvelope;
+  "stream/finalize": { text: string; is_intermediate?: boolean } & TurnEnvelope;
+  "assistant/output": { text: string } & TurnEnvelope;
+  "tool/call_started": {
+    tool: string;
+    args: Record<string, unknown>;
+    call_id?: string | null;
+  } & TurnEnvelope;
+  "tool/call_finished": {
+    tool: string;
+    result: string;
+    success: boolean;
+    call_id?: string | null;
+  } & TurnEnvelope;
+  "tool/output": { message: string; bold?: boolean } & TurnEnvelope;
+  "tool/error": { message: string } & TurnEnvelope;
+  "tool/warning": { message: string } & TurnEnvelope;
+  "approval/request": { id: string; question: string; diff?: string } & TurnEnvelope;
+  "confirm/ask": { id: string; question: string; default?: string } & TurnEnvelope;
   "status/update": {
     model?: string;
     tokens?: number;
@@ -58,7 +77,13 @@ export interface BackendNotifications {
     mode?: "sniff" | "plan" | "act";
     yolo?: boolean;
     phase?: string;
+    session_id?: string;
   };
+  "generation_cancelled": Record<string, never>;
+  "parse_error": { raw: string };
+  "error": { message: string };
+  "shutdown": Record<string, never>;
+  "user_input": { message: string };
 }
 
 // TUI → Backend requests
@@ -66,12 +91,27 @@ export interface BackendRequests {
   "approval/respond": { id: string; approved: boolean };
   "confirm/respond": { id: string; confirmed: boolean };
   "input/submit": { text: string };
-  "cancel/generation": {};
-  "model/list": {};
-  "session/list": {};
+  "cancel/generation": Record<string, never>;
+  "model/list": Record<string, never>;
+  "model/switch": { model: string };
+  "session/list": Record<string, never>;
   "session/resume": { id: string };
-  "session/new": {};
+  "session/new": Record<string, never>;
 }
 
 export type NotificationMethod = keyof BackendNotifications;
 export type RequestMethod = keyof BackendRequests;
+
+/** Session index entry returned by `session/list` (SessionMeta.to_dict()). */
+export interface SessionSummary {
+  session_id: string;
+  created_at: number;
+  updated_at: number;
+  first_message: string;
+  model_name: string;
+  edit_format: string;
+  token_in?: number;
+  token_out?: number;
+  message_count?: number;
+  root?: string;
+}

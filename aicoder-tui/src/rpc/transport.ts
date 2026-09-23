@@ -1,12 +1,41 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { EventEmitter } from "node:events";
-import { resolve, dirname } from "node:path";
+import { existsSync } from "node:fs";
+import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { JsonRpcResponse, JsonRpcNotification } from "./protocol.js";
 
-// src/rpc/transport.ts → aicoder-tui/src/rpc/ → aicoder-tui/ → aiCoder/ (project root with aicoder/ Python package)
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const projectRoot = resolve(__dirname, "..", "..", "..");
+
+/**
+ * Resolve the directory containing the Python `aicoder` package.
+ *
+ * Priority:
+ *  1. AICODER_BACKEND_PATH env var (explicit override for global installs)
+ *  2. Bundled layout: aicoder-tui/dist/index.js        -> two levels up
+ *  3. Source layout:  aicoder-tui/src/rpc/transport.ts  -> three levels up
+ *
+ * Candidates are validated by the presence of aicoder/__init__.py so the
+ * layout is detected instead of assumed.
+ */
+function resolveBackendRoot(): string {
+  const explicit = process.env.AICODER_BACKEND_PATH;
+  if (explicit) return resolve(explicit);
+
+  const candidates = [
+    resolve(__dirname, "..", ".."), // bundled: aicoder-tui/dist/
+    resolve(__dirname, "..", "..", ".."), // source: aicoder-tui/src/rpc/
+  ];
+  for (const candidate of candidates) {
+    if (existsSync(join(candidate, "aicoder", "__init__.py"))) {
+      return candidate;
+    }
+  }
+  // Fallback: source layout (previous dev behavior)
+  return candidates[1];
+}
+
+const projectRoot = resolveBackendRoot();
 
 export class StdioTransport extends EventEmitter {
   private proc: ChildProcess | null = null;

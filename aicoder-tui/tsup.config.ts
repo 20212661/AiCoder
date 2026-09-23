@@ -9,6 +9,6 @@ export default defineConfig({
   splitting: false,
   sourcemap: true,
   dts: true,
-  external: ["react", "react-reconciler", "react/jsx-runtime"],
+  external: ["react", "react/jsx-runtime"],
   tsconfig: "./tsconfig.json",
 });
