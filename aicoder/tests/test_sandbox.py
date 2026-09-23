@@ -72,8 +72,9 @@ class TestResourceCaps:
         else:
             assert make_posix_preexec(SandboxConfig(enabled=False)) is None
             fn = make_posix_preexec(SandboxConfig(enabled=True))
-            assert callable(fn)  # applying it must not raise
-            fn()
+            # callable but NOT invoked: setrlimit(RLIMIT_AS) in the pytest
+            # main process would cap every subsequent test's memory
+            assert callable(fn)
 
     def test_windows_attach_disabled_returns_false(self):
         proc = MagicMock()
