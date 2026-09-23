@@ -1,6 +1,6 @@
 """Tests for aicoder.sniffing.recon_summary."""
-import os
 import tempfile
+from pathlib import Path
 from types import SimpleNamespace
 
 from aicoder.sniffing.recon_summary import build_sniff_recon_summary
@@ -14,35 +14,16 @@ def _make_coder_with_tree(root: str):
 
 
 def _make_repo(tmp: str):
-    """Create a minimal repo structure inside *tmp*."""
-    # Root dirs
-    for d in ("src", "tests", "aicoder", "docs"):
-        os.makedirs(os.path.join(tmp, d), exist_ok=True)
-    # Config files
-    for f in ("pyproject.toml", "package.json", "pytest.ini"):
-        with open(os.path.join(tmp, f), "w") as fh:
-            fh.write("")
-    # Entry files
-    with open(os.path.join(tmp, "main.py"), "w") as fh:
-        fh.write("")
-    with open(os.path.join(tmp, "aicoder", "__main__.py"), "w") as fh:
-        fh.write("")
-    with open(os.path.join(tmp, "aicoder", "commands.py"), "w") as fh:
-        fh.write("")
-    with open(os.path.join(tmp, "aicoder", "state.py"), "w") as fh:
-        fh.write("")
-    # Test files
-    with open(os.path.join(tmp, "tests", "test_main.py"), "w") as fh:
-        fh.write("")
-    # Legacy signal
-    os.makedirs(os.path.join(tmp, "old_backup"), exist_ok=True)
-    with open(os.path.join(tmp, "deprecated_utils.py"), "w") as fh:
-        fh.write("")
-    # Doc + code dual path
-    with open(os.path.join(tmp, "README.md"), "w") as fh:
-        fh.write("")
-    with open(os.path.join(tmp, "docs", "guide.md"), "w") as fh:
-        fh.write("")
+    """Create a minimal repo structure inside *tmp* (pathlib staging)."""
+    root = Path(tmp)
+    for d in ("src", "tests", "aicoder", "docs", "old_backup"):
+        (root / d).mkdir(exist_ok=True)
+    for f in ("pyproject.toml", "package.json", "pytest.ini",
+              "main.py", "deprecated_utils.py", "README.md"):
+        (root / f).write_text("", encoding="utf-8")
+    for f in ("aicoder/__main__.py", "aicoder/commands.py", "aicoder/state.py",
+              "tests/test_main.py", "docs/guide.md"):
+        (root / f).write_text("", encoding="utf-8")
 
 
 # ── Basic structure tests ──

@@ -75,10 +75,11 @@ jobs:
           aicoder/tests/test_agent_step_store.py
           aicoder/tests/test_condense.py
           aicoder/tests/test_context_packer.py
+          aicoder/tests/test_sniffing_recon.py
           -q
-        # NOTE: test_sniffing_recon is a known pre-existing failure
-        # (encoding issue on Windows). Tracked separately. Do NOT add
-        # to this gate.
+        # test_sniffing_recon was previously excluded for a Windows encoding
+        # issue; verified passing on Windows (GBK console) and CI (ubuntu) —
+        # re-added to the gate.
 
   tui:
     runs-on: ubuntu-latest

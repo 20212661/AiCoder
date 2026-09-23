@@ -2,6 +2,7 @@
 import json
 import os
 import tempfile
+from pathlib import Path
 
 import pytest
 
@@ -142,26 +143,24 @@ class TestMultipleSnapshots:
 class TestCorruptedFileFallback:
     def test_corrupted_file_returns_none(self):
         root = tempfile.mkdtemp()
-        dest = os.path.join(root, ".aicoder", "summaries", "corrupt-1")
-        os.makedirs(dest, exist_ok=True)
+        dest = Path(root) / ".aicoder" / "summaries" / "corrupt-1"
+        dest.mkdir(parents=True, exist_ok=True)
 
-        with open(os.path.join(dest, "snap-bad.json"), "w") as f:
-            f.write("not json at all")
+        (dest / "snap-bad.json").write_text("not json at all", encoding="utf-8")
 
         result = load_snapshot("snap-bad", "corrupt-1", root)
         assert result is None
 
     def test_corrupted_file_skipped_in_list(self):
         root = tempfile.mkdtemp()
-        dest = os.path.join(root, ".aicoder", "summaries", "corrupt-2")
-        os.makedirs(dest, exist_ok=True)
+        dest = Path(root) / ".aicoder" / "summaries" / "corrupt-2"
+        dest.mkdir(parents=True, exist_ok=True)
 
         # Write one valid and one corrupted
         s1 = _make_snapshot(session_id="corrupt-2", snapshot_id="snap-ok")
         save_snapshot(s1, root)
 
-        with open(os.path.join(dest, "snap-bad.json"), "w") as f:
-            f.write("broken{")
+        (dest / "snap-bad.json").write_text("broken{", encoding="utf-8")
 
         snaps = list_snapshots("corrupt-2", root)
         assert len(snaps) == 1
@@ -169,28 +168,25 @@ class TestCorruptedFileFallback:
 
     def test_latest_snapshot_all_corrupted(self):
         root = tempfile.mkdtemp()
-        dest = os.path.join(root, ".aicoder", "summaries", "corrupt-3")
-        os.makedirs(dest, exist_ok=True)
+        dest = Path(root) / ".aicoder" / "summaries" / "corrupt-3"
+        dest.mkdir(parents=True, exist_ok=True)
 
-        with open(os.path.join(dest, "snap-a.json"), "w") as f:
-            f.write("bad")
-        with open(os.path.join(dest, "snap-b.json"), "w") as f:
-            f.write("also bad")
+        (dest / "snap-a.json").write_text("bad", encoding="utf-8")
+        (dest / "snap-b.json").write_text("also bad", encoding="utf-8")
 
         result = load_latest_snapshot("corrupt-3", root)
         assert result is None
 
     def test_non_json_file_ignored(self):
         root = tempfile.mkdtemp()
-        dest = os.path.join(root, ".aicoder", "summaries", "mixed-1")
-        os.makedirs(dest, exist_ok=True)
+        dest = Path(root) / ".aicoder" / "summaries" / "mixed-1"
+        dest.mkdir(parents=True, exist_ok=True)
 
         s1 = _make_snapshot(session_id="mixed-1", snapshot_id="snap-ok")
         save_snapshot(s1, root)
 
         # Write a non-JSON file
-        with open(os.path.join(dest, "notes.txt"), "w") as f:
-            f.write("these are notes")
+        (dest / "notes.txt").write_text("these are notes", encoding="utf-8")
 
         snaps = list_snapshots("mixed-1", root)
         assert len(snaps) == 1

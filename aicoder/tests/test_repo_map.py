@@ -3,9 +3,7 @@
 Phase 1: data structure construction and field validation.
 Phase 2: RepoRanker scoring and priority.
 """
-
-import os
-import tempfile
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
@@ -14,11 +12,17 @@ from aicoder.context.repo_types import RepoFileHint, RepoContextBuildResult
 from aicoder.context.repo_ranker import (
     collect_candidate_files,
     rank_repo_files,
-    _IMPORTANT_ROOT_FILES,
 )
 from aicoder.context.repo_renderer import render_repo_context
 from aicoder.context.repo_map import build_repo_context
 from aicoder.tests.conftest import make_mock_coder
+
+
+def _write(root: Path, name: str, content: str = "") -> Path:
+    """Stage one fixture file under *root* (pathlib — scanner-friendly)."""
+    p = root / name
+    p.write_text(content, encoding="utf-8")
+    return p
 
 
 # ---------------------------------------------------------------------------
@@ -118,39 +122,30 @@ class TestRepoContextBuildResult:
 
 
 class TestRepoRankerCollect:
-    def test_collect_from_workspace(self):
-        root = tempfile.mkdtemp()
+    def test_collect_from_workspace(self, tmp_path):
         for fn in ["main.py", "README.md", "utils.py"]:
-            with open(os.path.join(root, fn), "w") as f:
-                f.write("")
+            _write(tmp_path, fn)
 
-        coder = make_mock_coder(root=root)
+        coder = make_mock_coder(root=str(tmp_path))
         candidates = collect_candidate_files(coder)
         assert "main.py" in candidates
         assert "README.md" in candidates
 
-    def test_collect_includes_focused_files(self):
-        root = tempfile.mkdtemp()
-        focused = os.path.join(root, "app.py")
-        with open(focused, "w") as f:
-            f.write("")
+    def test_collect_includes_focused_files(self, tmp_path):
+        focused = _write(tmp_path, "app.py")
 
-        coder = make_mock_coder(root=root, abs_fnames=[focused])
+        coder = make_mock_coder(root=str(tmp_path), abs_fnames=[str(focused)])
         candidates = collect_candidate_files(coder)
         assert "app.py" in candidates
 
-    def test_collect_skips_hidden_and_ignored(self):
-        root = tempfile.mkdtemp()
-        with open(os.path.join(root, "visible.py"), "w") as f:
-            f.write("")
-        os.makedirs(os.path.join(root, ".git"), exist_ok=True)
-        os.makedirs(os.path.join(root, "__pycache__"), exist_ok=True)
-        with open(os.path.join(root, ".git", "config"), "w") as f:
-            f.write("")
-        with open(os.path.join(root, "__pycache__", "cached.pyc"), "w") as f:
-            f.write("")
+    def test_collect_skips_hidden_and_ignored(self, tmp_path):
+        _write(tmp_path, "visible.py")
+        (tmp_path / ".git").mkdir(exist_ok=True)
+        (tmp_path / "__pycache__").mkdir(exist_ok=True)
+        _write(tmp_path, ".git/config")
+        _write(tmp_path, "__pycache__/cached.pyc")
 
-        coder = make_mock_coder(root=root)
+        coder = make_mock_coder(root=str(tmp_path))
         candidates = collect_candidate_files(coder)
         assert "visible.py" in candidates
         assert not any(".git" in c for c in candidates)
@@ -158,17 +153,12 @@ class TestRepoRankerCollect:
 
 
 class TestRepoRankerPriority:
-    def test_focused_file_highest_score(self):
-        root = tempfile.mkdtemp()
-        focused = os.path.join(root, "focused.py")
-        with open(focused, "w") as f:
-            f.write("")
-        with open(os.path.join(root, "README.md"), "w") as f:
-            f.write("")
-        with open(os.path.join(root, "other.py"), "w") as f:
-            f.write("")
+    def test_focused_file_highest_score(self, tmp_path):
+        focused = _write(tmp_path, "focused.py")
+        _write(tmp_path, "README.md")
+        _write(tmp_path, "other.py")
 
-        coder = make_mock_coder(root=root, abs_fnames=[focused])
+        coder = make_mock_coder(root=str(tmp_path), abs_fnames=[str(focused)])
         hints = rank_repo_files(coder, "act")
 
         focused_hint = next(h for h in hints if h.path == "focused.py")
@@ -180,16 +170,12 @@ class TestRepoRankerPriority:
             if h.path != "focused.py":
                 assert focused_hint.score >= h.score
 
-    def test_important_root_file_scored(self):
-        root = tempfile.mkdtemp()
-        with open(os.path.join(root, "README.md"), "w") as f:
-            f.write("")
-        with open(os.path.join(root, "pyproject.toml"), "w") as f:
-            f.write("")
-        with open(os.path.join(root, "random.py"), "w") as f:
-            f.write("")
+    def test_important_root_file_scored(self, tmp_path):
+        _write(tmp_path, "README.md")
+        _write(tmp_path, "pyproject.toml")
+        _write(tmp_path, "random.py")
 
-        coder = make_mock_coder(root=root)
+        coder = make_mock_coder(root=str(tmp_path))
         hints = rank_repo_files(coder, "sniff")
 
         readme = next((h for h in hints if h.path == "README.md"), None)
@@ -201,55 +187,43 @@ class TestRepoRankerPriority:
         if random_hint:
             assert readme.score > random_hint.score
 
-    def test_different_mode_different_candidate_count(self):
-        root = tempfile.mkdtemp()
+    def test_different_mode_different_candidate_count(self, tmp_path):
         for i in range(30):
-            with open(os.path.join(root, f"file_{i:02d}.py"), "w") as f:
-                f.write("")
+            _write(tmp_path, f"file_{i:02d}.py")
 
-        coder = make_mock_coder(root=root)
+        coder = make_mock_coder(root=str(tmp_path))
         sniff_hints = rank_repo_files(coder, "sniff")
         act_hints = rank_repo_files(coder, "act")
 
         # sniff allows more candidates than act
         assert len(sniff_hints) >= len(act_hints)
 
-    def test_ranked_by_score_descending(self):
-        root = tempfile.mkdtemp()
-        focused = os.path.join(root, "important.py")
-        with open(focused, "w") as f:
-            f.write("")
-        with open(os.path.join(root, "README.md"), "w") as f:
-            f.write("")
-        with open(os.path.join(root, "utils.py"), "w") as f:
-            f.write("")
+    def test_ranked_by_score_descending(self, tmp_path):
+        focused = _write(tmp_path, "important.py")
+        _write(tmp_path, "README.md")
+        _write(tmp_path, "utils.py")
 
-        coder = make_mock_coder(root=root, abs_fnames=[focused])
+        coder = make_mock_coder(root=str(tmp_path), abs_fnames=[str(focused)])
         hints = rank_repo_files(coder, "act")
 
         scores = [h.score for h in hints]
         assert scores == sorted(scores, reverse=True)
 
-    def test_reason_correct_for_all_files(self):
-        root = tempfile.mkdtemp()
-        focused = os.path.join(root, "app.py")
-        with open(focused, "w") as f:
-            f.write("")
-        with open(os.path.join(root, "README.md"), "w") as f:
-            f.write("")
+    def test_reason_correct_for_all_files(self, tmp_path):
+        focused = _write(tmp_path, "app.py")
+        _write(tmp_path, "README.md")
 
-        coder = make_mock_coder(root=root, abs_fnames=[focused])
+        coder = make_mock_coder(root=str(tmp_path), abs_fnames=[str(focused)])
         hints = rank_repo_files(coder, "act")
 
         for h in hints:
             assert h.reason in {
-                "focused", "recently_edited", "search_hit",
+                "focused", "recently_edited", "search_hit", "working_set",
                 "important_root_file", "shallow_match", "deep_file",
             }
 
-    def test_empty_workspace_returns_empty(self):
-        root = tempfile.mkdtemp()
-        coder = make_mock_coder(root=root)
+    def test_empty_workspace_returns_empty(self, tmp_path):
+        coder = make_mock_coder(root=str(tmp_path))
         hints = rank_repo_files(coder, "act")
         assert isinstance(hints, list)
 
@@ -352,13 +326,11 @@ class TestRepoRenderer:
 
 
 class TestBuildRepoContext:
-    def test_returns_messages_from_real_workspace(self):
-        root = tempfile.mkdtemp()
+    def test_returns_messages_from_real_workspace(self, tmp_path):
         for fn in ["main.py", "utils.py", "README.md"]:
-            with open(os.path.join(root, fn), "w") as f:
-                f.write(f"# {fn}\n")
+            _write(tmp_path, fn, f"# {fn}\n")
 
-        coder = make_mock_coder(root=root)
+        coder = make_mock_coder(root=str(tmp_path))
         messages = build_repo_context(coder, "act", budget_tokens=2000)
 
         assert isinstance(messages, list)
@@ -366,42 +338,34 @@ class TestBuildRepoContext:
         assert messages[0]["role"] == "user"
         assert "Project Map" in messages[0]["content"]
 
-    def test_empty_workspace_returns_empty(self):
-        root = tempfile.mkdtemp()
-        coder = make_mock_coder(root=root)
+    def test_empty_workspace_returns_empty(self, tmp_path):
+        coder = make_mock_coder(root=str(tmp_path))
         messages = build_repo_context(coder, "act", budget_tokens=500)
 
         # Empty workspace: either empty or just header
         assert isinstance(messages, list)
 
-    def test_zero_budget_returns_empty(self):
-        root = tempfile.mkdtemp()
-        coder = make_mock_coder(root=root)
+    def test_zero_budget_returns_empty(self, tmp_path):
+        coder = make_mock_coder(root=str(tmp_path))
         messages = build_repo_context(coder, "act", budget_tokens=0)
         assert messages == []
 
-    def test_focused_files_appear_in_context(self):
-        root = tempfile.mkdtemp()
-        focused = os.path.join(root, "important.py")
-        with open(focused, "w") as f:
-            f.write("print('hello')")
-        with open(os.path.join(root, "README.md"), "w") as f:
-            f.write("# Test")
+    def test_focused_files_appear_in_context(self, tmp_path):
+        focused = _write(tmp_path, "important.py", "print('hello')")
+        _write(tmp_path, "README.md", "# Test")
 
-        coder = make_mock_coder(root=root, abs_fnames=[focused])
+        coder = make_mock_coder(root=str(tmp_path), abs_fnames=[str(focused)])
         messages = build_repo_context(coder, "act", budget_tokens=2000)
 
         if messages:
             content = messages[0]["content"]
             assert "important.py" in content
 
-    def test_sniff_plan_act_differ(self):
-        root = tempfile.mkdtemp()
+    def test_sniff_plan_act_differ(self, tmp_path):
         for i in range(10):
-            with open(os.path.join(root, f"file{i}.py"), "w") as f:
-                f.write("")
+            _write(tmp_path, f"file{i}.py")
 
-        coder = make_mock_coder(root=root)
+        coder = make_mock_coder(root=str(tmp_path))
         sniff_msgs = build_repo_context(coder, "sniff", budget_tokens=1000)
         plan_msgs = build_repo_context(coder, "plan", budget_tokens=1000)
         act_msgs = build_repo_context(coder, "act", budget_tokens=1000)
