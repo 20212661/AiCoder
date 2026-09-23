@@ -47,6 +47,7 @@ class SandboxConfig:
     max_processes: int = 100
     cpu_seconds: int = 600
     write_allowlist: list[str] = field(default_factory=list)
+    filesystem: bool = False  # opt-in: real FS sandbox where the platform provides one
 
     @classmethod
     def from_dict(cls, data: dict) -> "SandboxConfig":
@@ -58,6 +59,7 @@ class SandboxConfig:
             max_processes=int(data.get("max_processes", 100)),
             cpu_seconds=int(data.get("cpu_seconds", 600)),
             write_allowlist=[str(p) for p in data.get("write_allowlist", [])],
+            filesystem=bool(data.get("filesystem", False)),
         )
 
 

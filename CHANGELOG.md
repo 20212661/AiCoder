@@ -4,6 +4,40 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- **Subagents** (`spawn_agent` tool, `aicoder/subagent.py`) — 1-5 parallel
+  read-only investigation tasks, each in its own Coder/session (fresh
+  context, own WorkingSet, own event file — visible in `aicoder trace` as
+  `sub-*` sessions), silent IO, bounded parallelism (3), 300s timeouts.
+  Read-only modes only (sniff/plan): unattended act-mode subagents are
+  deliberately future work pending an auto-approval policy decision
+- **Dependency-graph navigation** — `find_definition` resolves symbols
+  through the import chain (from_file → imported module → repo file →
+  definition line); `find_importers` lists a module's importers for blast
+  radius; editing a file now bumps its importers in the WorkingSet via
+  the `dep` weight, keeping context on the affected files
+- **Cost accounting** (`aicoder/observability/cost.py`) — per-call USD
+  estimates from litellm's local price map (unknown models honestly
+  omitted); `model_call` events carry `cost_usd`, `aicoder trace` shows
+  session totals
+- **Benchmark expanded to 20 tasks** — 15 new fixtures (loop bounds,
+  string concat typing, exception scope, mutable defaults, dict.get
+  semantics, slice bounds, inverted conditionals, keyword args, f-strings,
+  missing returns, order-preserving dedupe, class vs instance attributes,
+  strip charsets, max/min swap, reversed ranges); harness hardened:
+  validators clear+disable `__pycache__` (a size-neutral fix on the same
+  mtime tick would otherwise validate the OLD bytecode) and treat
+  validator timeouts as failures
+- **Filesystem sandbox providers** (`aicoder/tools/fs_sandbox.py`) —
+  opt-in (`sandbox.filesystem: true`) real write isolation where the
+  platform provides it: bubblewrap on Linux, sandbox-exec profiles on
+  macOS; Windows reports unavailable (AppContainer is the planned path —
+  Job Object caps + write guard remain); wrappers fail closed on unknown
+  argv prefixes
+
 ## [0.10.0] — 2026-09-23
 
 ### Added

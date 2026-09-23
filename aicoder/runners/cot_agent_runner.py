@@ -156,5 +156,7 @@ class CotAgentRunner(BaseAgentRunner):
         else:
             stats.input_tokens, stats.output_tokens = estimate_usage(messages, text)
             stats.estimated = True
+        from ..observability.cost import annotate_stats_with_cost
+        annotate_stats_with_cost(stats)
         self._last_model_stats = stats
         return text

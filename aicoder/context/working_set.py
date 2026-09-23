@@ -148,6 +148,31 @@ class WorkingSet:
         self._events = dict(scored[:MAX_TRACKED_FILES])
 
 
+def record_dependency_event(working_set, coder, edited_path: str) -> None:
+    """After editing a module, bump its importers in the working set.
+
+    The importers are exactly the files whose behavior a change to
+    *edited_path* may affect — pulling them into context keeps the model
+    oriented on the blast radius (uses the 'dep' weight, 20).
+    """
+    if working_set is None:
+        return
+    try:
+        rel = _normalize(edited_path, getattr(coder, "root", "") or "")
+        module = str(rel or edited_path).replace("/", ".").removesuffix(".__init__").removesuffix(".py")
+        if not module:
+            return
+        index = getattr(coder, "_symbol_index", None)
+        if index is None:
+            from .symbol_index import SymbolIndex
+            index = SymbolIndex(root=getattr(coder, "root", "") or ".")
+            coder._symbol_index = index
+        for importer in index.find_importers(module):
+            working_set.record(importer, "dep")
+    except Exception:
+        pass  # context enrichment must never break the tool loop
+
+
 def record_tool_event(
     working_set: "WorkingSet | None",
     tool_name: str,

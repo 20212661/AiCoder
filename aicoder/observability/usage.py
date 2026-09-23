@@ -26,6 +26,7 @@ class ModelCallStats:
     estimated: bool = False
     cache_read_tokens: int = 0
     cache_write_tokens: int = 0
+    cost_usd: float | None = None  # None when the model lacks a local price entry
 
 
 def extract_usage(response: Any) -> tuple[int, int] | None:
@@ -83,18 +84,21 @@ def record_model_call(
     if event_store is None:
         return
     try:
+        payload = {
+            "model": stats.model,
+            "input_tokens": stats.input_tokens,
+            "output_tokens": stats.output_tokens,
+            "duration_ms": stats.duration_ms,
+            "estimated": stats.estimated,
+            "cache_read_tokens": stats.cache_read_tokens,
+            "cache_write_tokens": stats.cache_write_tokens,
+        }
+        if stats.cost_usd is not None:
+            payload["cost_usd"] = stats.cost_usd
         event_store.append(
             iteration=iteration,
             kind="model_call",
-            payload={
-                "model": stats.model,
-                "input_tokens": stats.input_tokens,
-                "output_tokens": stats.output_tokens,
-                "duration_ms": stats.duration_ms,
-                "estimated": stats.estimated,
-                "cache_read_tokens": stats.cache_read_tokens,
-                "cache_write_tokens": stats.cache_write_tokens,
-            },
+            payload=payload,
         )
     except Exception:
         pass

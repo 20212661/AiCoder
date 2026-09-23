@@ -28,6 +28,12 @@ class TestTaskFixtures:
             ok_solved, detail = task.validate(root)
             assert ok_solved, f"{task.id}: validator failed on solved fixture: {detail}"
 
+    def test_registry_shape(self):
+        ids = [t.id for t in ALL_TASKS]
+        assert len(ids) == len(set(ids)), "task ids must be unique"
+        assert len(ids) >= 20, f"expected >=20 tasks, got {len(ids)}"
+        assert all(t.setup is not None and t.validate is not None for t in ALL_TASKS)
+
     def test_fix_import_error(self):
         def solve(root):
             (root / "utils.py").write_text(
@@ -84,10 +90,43 @@ class TestTaskFixtures:
 
         self._check(get_task("write_new_module"), solve)
 
-    def test_registry_shape(self):
-        ids = [t.id for t in ALL_TASKS]
-        assert len(ids) == len(set(ids)), "task ids must be unique"
-        assert all(t.setup is not None and t.validate is not None for t in ALL_TASKS)
+    # -- v0.10 expansion: id -> solved fixture writer -----------------------
+
+    SOLUTIONS = {
+        "fix_loop_bound": ("counter.py", "def count_up(n):\n    out = []\n    i = 1\n    while i <= n:\n        out.append(i)\n        i += 1\n    return out\n"),
+        "fix_string_concat": ("label.py", "def make_label(name, count):\n    return name + ' x ' + str(count)\n"),
+        "fix_exception_type": ("safe_div.py", "def divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return None\n"),
+        "fix_mutable_default": ("bag.py", "def add_item(item, items=None):\n    if items is None:\n        items = []\n    items.append(item)\n    return items\n"),
+        "fix_dict_get": ("settings.py", "DEFAULTS = {'host': 'localhost'}\n\ndef get_port(key, raise_if_missing=False):\n    if key not in DEFAULTS:\n        if raise_if_missing:\n            raise KeyError(key)\n        return 8000\n    return DEFAULTS[key]\n"),
+        "fix_slice_bound": ("pager.py", "def first_page(items):\n    return items[:10]\n"),
+        "fix_conditional": ("gate.py", "def is_adult(age):\n    return age >= 18\n"),
+        "add_keyword_arg": ("shout.py", "def shout(text, suffix='!'):\n    return text.upper() + suffix\n"),
+        "fix_fstring": ("fmt.py", "def greet(name):\n    return f'Hello, {name}!'\n"),
+        "fix_missing_return": ("calc.py", "def double(x):\n    return x * 2\n"),
+        "dedupe_list": ("dedupe.py", "def dedupe(items):\n    seen = set()\n    out = []\n    for it in items:\n        if it not in seen:\n            seen.add(it)\n            out.append(it)\n    return out\n"),
+        "fix_class_attribute": ("counter2.py", "class Counter:\n    def __init__(self):\n        self.count = 0\n\n    def increment(self):\n        self.count += 1\n        return self.count\n"),
+        "fix_strip": ("clean.py", "def clean(s):\n    return s.strip(' 0')\n"),
+        "fix_max_min": ("scores.py", "def best(scores):\n    return max(scores)\n\n\ndef worst(scores):\n    return min(scores)\n"),
+        "countdown_range": ("seq.py", "def countdown(n):\n    return list(range(n, 0, -1))\n"),
+    }
+
+    def test_expanded_task_fixtures(self):
+        import tempfile
+        from pathlib import Path
+
+        for task in ALL_TASKS:
+            solution = self.SOLUTIONS.get(task.id)
+            if solution is None:
+                continue  # covered by dedicated tests above
+            fname, solved_source = solution
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                task.setup(root)
+                ok_broken, _ = task.validate(root)
+                assert not ok_broken, f"{task.id}: validator passed on broken fixture"
+                (root / fname).write_text(solved_source, encoding="utf-8")
+                ok_solved, detail = task.validate(root)
+                assert ok_solved, f"{task.id}: validator failed on solved fixture: {detail}"
 
 
 class TestMetrics:

@@ -66,6 +66,7 @@ class TraceSummary:
     model_ms: int = 0
     estimated_model_calls: int = 0
     cache_read_tokens: int = 0
+    total_cost_usd: float | None = None
     tool_calls: int = 0
     tool_failures: int = 0
     verification_failed: int = 0
@@ -92,6 +93,10 @@ def summarize(events: list[dict]) -> TraceSummary:
             s.output_tokens += int(payload.get("output_tokens", 0) or 0)
             s.model_ms += int(payload.get("duration_ms", 0) or 0)
             s.cache_read_tokens += int(payload.get("cache_read_tokens", 0) or 0)
+            if payload.get("cost_usd") is not None:
+                s.total_cost_usd = round(
+                    (s.total_cost_usd or 0.0) + float(payload["cost_usd"]), 6
+                )
             if payload.get("estimated"):
                 s.estimated_model_calls += 1
         elif kind == "tool_call":
@@ -130,10 +135,15 @@ def render_trace(events: list[dict], session_id: str) -> str:
         if summary.cache_read_tokens
         else ""
     )
+    cost_note = (
+        f" · ${summary.total_cost_usd:.4f}"
+        if summary.total_cost_usd is not None
+        else ""
+    )
     lines.append(
         f"  iterations {summary.iterations} · model calls {summary.model_calls} "
         f"· tokens in {_fmt_tokens(summary.input_tokens)} / out {_fmt_tokens(summary.output_tokens)}"
-        f"{cache_note} · tools {summary.tool_calls} ({summary.tool_failures} failed)"
+        f"{cache_note}{cost_note} · tools {summary.tool_calls} ({summary.tool_failures} failed)"
     )
     lines.append("")
 

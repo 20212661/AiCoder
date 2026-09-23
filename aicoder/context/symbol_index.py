@@ -11,6 +11,7 @@ Built lazily on first use; never built at agent startup.
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -78,6 +79,58 @@ class SymbolIndex:
         """Locate definitions matching *name* (exact by default)."""
         self._refresh()
         return self._collect("def", name, substring)
+
+    def find_definition(self, name: str, from_file: str = "") -> list[SymbolHit]:
+        """Resolve where *name* is defined, walking imports when given a source file.
+
+        Resolution order:
+          1. definitions inside *from_file* itself
+          2. ``from <module> import <name>`` / ``import <module>`` in
+             *from_file*, resolved to a repo file (pkg.mod → pkg/mod.py or
+             pkg/mod/__init__.py), then definitions inside that file
+          3. whole-repo find_symbol fallback
+        """
+        self._refresh()
+        if from_file:
+            local = [h for h in self._collect("def", name, False) if h.file == from_file.replace("\\", "/")]
+            if local:
+                return local
+            module = self._imported_module_for(from_file, name)
+            if module:
+                target = self.module_to_file(module)
+                if target:
+                    hits = [h for h in self._collect("def", name, False) if h.file == target]
+                    if hits:
+                        return hits
+        return self._collect("def", name, False)
+
+    def _imported_module_for(self, from_file: str, name: str) -> str | None:
+        """Module from which *name* is imported in *from_file* (text scan)."""
+        text = self._read_text(os.path.join(self._root, from_file.replace("\\", "/")))
+        if not text:
+            return None
+        for line in text.splitlines():
+            stripped = line.strip()
+            if stripped.startswith("from "):
+                # from pkg.mod import a, b
+                m = re.match(r"from\s+([\w.]+)\s+import\s+(.+)$", stripped)
+                if m:
+                    imported = [p.strip().split(" as ")[0].strip() for p in m.group(2).split(",")]
+                    if name in imported or f"{m.group(1).split('.')[-1]}" == name:
+                        return m.group(1)
+            elif stripped.startswith("import "):
+                m = re.match(r"import\s+([\w.]+)(?:\s+as\s+\w+)?$", stripped)
+                if m and m.group(1).split(".")[-1] == name:
+                    return m.group(1)
+        return None
+
+    def module_to_file(self, module: str) -> str | None:
+        """Repo-relative file path for a dotted module name, or None."""
+        rel = module.replace(".", "/")
+        for candidate in (rel + ".py", rel + "/__init__.py"):
+            if candidate.replace("\\", "/") in self._file_tags:
+                return candidate
+        return None
 
     def find_references(self, name: str, substring: bool = False) -> list[SymbolHit]:
         """Locate reference sites (usages) matching *name*, excluding definitions."""

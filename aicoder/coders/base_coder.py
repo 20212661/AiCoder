@@ -73,7 +73,10 @@ class Coder:
         from ..tools.tools.list_code_defs import LIST_CODE_DEFS_SPEC
         from ..tools.tools.find_symbol import FIND_SYMBOL_SPEC
         from ..tools.tools.find_references import FIND_REFERENCES_SPEC
+        from ..tools.tools.find_definition import FIND_DEFINITION_SPEC
+        from ..tools.tools.find_importers import FIND_IMPORTERS_SPEC
         from ..tools.tools.update_plan import UPDATE_PLAN_SPEC
+        from ..tools.tools.spawn_agent import SPAWN_AGENT_SPEC
         # 内置工具 handler
         from ..tools.handlers.edit_file_handler import EditFileHandler
         from ..tools.handlers.write_file_handler import WriteFileHandler
@@ -84,7 +87,12 @@ class Coder:
         from ..tools.handlers.list_code_defs_handler import ListCodeDefsHandler
         from ..tools.handlers.find_symbol_handler import FindSymbolHandler
         from ..tools.handlers.find_references_handler import FindReferencesHandler
+        from ..tools.handlers.dep_tools_handler import (
+            FindDefinitionHandler,
+            FindImportersHandler,
+        )
         from ..tools.handlers.update_plan_handler import UpdatePlanHandler
+        from ..tools.handlers.spawn_agent_handler import SpawnAgentHandler
 
         # 1. 加载用户插件（自动发现 ~/.aicoder/plugins/）
         from ..plugins import plugin_registry
@@ -98,7 +106,9 @@ class Coder:
         self.tool_registry = ToolRegistry()
         builtin_specs = [EDIT_FILE_SPEC, WRITE_FILE_SPEC, RUN_SHELL_SPEC, READ_FILE_SPEC,
                          SEARCH_FILES_SPEC, LIST_FILES_SPEC, LIST_CODE_DEFS_SPEC,
-                         FIND_SYMBOL_SPEC, FIND_REFERENCES_SPEC, UPDATE_PLAN_SPEC]
+                         FIND_SYMBOL_SPEC, FIND_REFERENCES_SPEC,
+                         FIND_DEFINITION_SPEC, FIND_IMPORTERS_SPEC,
+                         UPDATE_PLAN_SPEC, SPAWN_AGENT_SPEC]
         for spec in builtin_specs:
             self.tool_registry.register(spec)
 
@@ -111,7 +121,9 @@ class Coder:
         self.tool_coordinator = ToolCoordinator()
         builtin_handlers = [EditFileHandler(), WriteFileHandler(), RunShellHandler(),
                             ReadFileHandler(), SearchFilesHandler(), ListFilesHandler(), ListCodeDefsHandler(),
-                            FindSymbolHandler(), FindReferencesHandler(), UpdatePlanHandler()]
+                            FindSymbolHandler(), FindReferencesHandler(),
+                            FindDefinitionHandler(), FindImportersHandler(),
+                            UpdatePlanHandler(), SpawnAgentHandler()]
         for h in builtin_handlers:
             self.tool_coordinator.register(h)
 

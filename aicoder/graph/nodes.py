@@ -622,6 +622,11 @@ def execute_tool_node(state: AgentGraphState) -> dict[str, Any]:
         if ws is not None:
             from ..context.working_set import record_tool_event
             record_tool_event(ws, tc_name, tc_params, obs.get("files", []))
+            if tc_name in ("edit_file", "write_file") and result.success:
+                from ..context.working_set import record_dependency_event
+                path = tc_params.get("path", "")
+                if path:
+                    record_dependency_event(ws, coder, path)
 
         # Write result into coder messages.
         # For FC runners: store structured records in the step store (tool_results)

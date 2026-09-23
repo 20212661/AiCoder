@@ -201,6 +201,8 @@ class FunctionCallingAgentRunner(BaseAgentRunner):
                 if not self._last_usage:
                     stats.estimated = True
                 stats.cache_read_tokens, stats.cache_write_tokens = self._last_cache_usage
+                from ..observability.cost import annotate_stats_with_cost
+                annotate_stats_with_cost(stats)
                 self._last_model_stats = stats
 
                 # Present text to IO (streaming path already printed it)

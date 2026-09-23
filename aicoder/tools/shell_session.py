@@ -144,12 +144,42 @@ def _run_argv(
     fallback_cwd: str,
 ) -> SessionCommandResult:
     """Run a prepared shell script and decode the session state marker."""
+    # Opt-in filesystem sandbox (bwrap / sandbox-exec where available)
+    argv = None
+    cleanup = None
+    if sys.platform != "win32":
+        try:
+            from .fs_sandbox import wrap_for_platform
+            from .sandbox import default_write_allowlist, load_sandbox_config
+
+            _cfg = load_sandbox_config()
+            if _cfg.enabled and _cfg.filesystem:
+                wrapped = wrap_for_platform(
+                    script, _cfg,
+                    _cfg.write_allowlist or default_write_allowlist(fallback_cwd),
+                )
+                if wrapped is not None:
+                    argv, cleanup = wrapped
+        except Exception:
+            pass  # sandbox detection must never break command execution
     try:
-        proc = _spawn(script, timeout, session.cwd)
+        if argv is not None:
+            proc = _spawn_wrapped(argv, timeout, session.cwd)
+        else:
+            proc = _spawn(script, timeout, session.cwd)
     except (FileNotFoundError, NotADirectoryError, OSError):
         # Session cwd vanished (deleted directory) — restart at the root.
         session.cwd = fallback_cwd
-        proc = _spawn(script, timeout, fallback_cwd)
+        if argv is not None:
+            proc = _spawn_wrapped(argv, timeout, fallback_cwd)
+        else:
+            proc = _spawn(script, timeout, fallback_cwd)
+    finally:
+        if cleanup is not None:
+            try:
+                cleanup()
+            except Exception:
+                pass
 
     # Sandbox-lite: Windows Job Object caps (memory/processes/kill-on-close)
     if sys.platform == "win32":
@@ -223,3 +253,28 @@ def _spawn(script: str, timeout: float, cwd: str):
                 pass
     kwargs["start_new_session"] = True
     return subprocess.run(["/bin/sh", "-c", script], **kwargs)
+
+
+def _spawn_wrapped(argv: list[str], timeout: float, cwd: str):
+    """Run a pre-built sandbox argv (bwrap / sandbox-exec wrappers).
+
+    Only the two known wrapper prefixes are executed; anything else fails
+    closed rather than running an unvalidated argv.
+    """
+    import subprocess
+
+    kwargs = {
+        "capture_output": True,
+        "text": True,
+        "encoding": "utf-8",
+        "errors": "replace",
+        "cwd": cwd,
+        "timeout": timeout,
+        "env": sanitize_env(),
+        "start_new_session": True,
+    }
+    if argv[:1] == ["bwrap"]:
+        return subprocess.run(["bwrap", *argv[1:]], **kwargs)
+    if argv[:1] == ["/usr/bin/sandbox-exec"]:
+        return subprocess.run(["/usr/bin/sandbox-exec", *argv[1:]], **kwargs)
+    raise ValueError(f"refusing to run unknown sandbox wrapper: {argv[:1]}")
