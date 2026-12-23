@@ -51,8 +51,8 @@ export function App() {
 
   if (state === "connecting") {
     return (
-      <Box flexDirection="column" paddingY={1}>
-        <Text color="cyan" bold>
+      <Box flexDirection="column" paddingY={1} paddingX={1}>
+        <Text color="#d97757" bold>
           AiCoder
         </Text>
         <Text dimColor>Connecting...</Text>
@@ -62,7 +62,7 @@ export function App() {
 
   if (state === "error") {
     return (
-      <Box flexDirection="column" paddingY={1}>
+      <Box flexDirection="column" paddingY={1} paddingX={1}>
         <Text color="red">Error: {errorMsg}</Text>
         <Text dimColor>python -m aicoder --serve</Text>
       </Box>

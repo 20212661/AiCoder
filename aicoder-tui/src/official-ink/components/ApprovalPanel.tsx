@@ -2,10 +2,17 @@ import React from "react";
 import { Box, Text, useInput } from "ink";
 import { useApprovalStore } from "../../stores/approvalStore.js";
 import { getBackendApi } from "../../hooks/useBackend.js";
+import { theme } from "../theme.js";
 
+/**
+ * A question the run is waiting for, right above the input box: what it
+ * wants, then the choices. `y` approves, `n` or Escape rejects — the keys
+ * are what they always were.
+ */
 export function ApprovalPanel() {
   const pending = useApprovalStore((s) => s.pending);
   const respond = useApprovalStore((s) => s.respond);
+  const palette = theme.colors;
 
   useInput((ch, key) => {
     if (!pending) return;
@@ -21,19 +28,22 @@ export function ApprovalPanel() {
 
   if (!pending) return null;
 
+  const [first, ...rest] = pending.question.split("\n");
+
   return (
-    <Box
-      flexDirection="column"
-      borderStyle="round"
-      borderColor="yellow"
-      paddingX={1}
-    >
-      <Text color="yellow" bold>
-        ⚠ Approval Required
-      </Text>
-      <Text>{pending.question}</Text>
+    <Box flexDirection="column" flexShrink={0} paddingX={1} marginTop={1}>
+      <Box>
+        <Text color={palette.warning}>⚠ </Text>
+        <Text bold>{first}</Text>
+      </Box>
+      {rest.map((line, i) => (
+        <Text key={i} color="gray">
+          {"    "}
+          {line.trim()}
+        </Text>
+      ))}
       {pending.diff && (
-        <Box flexDirection="column" marginTop={1}>
+        <Box flexDirection="column" paddingLeft={2}>
           <Text color="gray">
             {pending.diff.length > 300
               ? `${pending.diff.slice(0, 300)}...`
@@ -41,13 +51,19 @@ export function ApprovalPanel() {
           </Text>
         </Box>
       )}
-      <Box marginTop={1}>
-        <Text color="green">[y]</Text>
-        <Text> approve </Text>
-        <Text color="red">[n]</Text>
-        <Text> reject </Text>
-        <Text color="gray">[esc] reject</Text>
+      <Box paddingLeft={2} flexDirection="column">
+        <Box>
+          <Text color={palette.accent}>❯ 1. </Text>
+          <Text>Yes </Text>
+          <Text color="gray">(y)</Text>
+        </Box>
+        <Box>
+          <Text color="gray">  2. </Text>
+          <Text>No </Text>
+          <Text color="gray">(n)</Text>
+        </Box>
       </Box>
+      <Text dimColor>    Esc rejects</Text>
     </Box>
   );
 }

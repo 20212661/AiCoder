@@ -4,6 +4,7 @@ import type { MessageBlock as MessageBlockType } from "../../stores/chatStore.js
 import { ToolCallCard } from "./ToolCallCard.js";
 import { PlanBlock, isPlanContent } from "./PlanBlock.js";
 import { Markdown } from "./Markdown.js";
+import { theme } from "../theme.js";
 
 interface MessageBlockProps {
   block: MessageBlockType;
@@ -30,7 +31,7 @@ export function MessageBlock({ block }: MessageBlockProps) {
 
     case "code":
       return (
-        <Box flexDirection="column" paddingLeft={1}>
+        <Box flexDirection="column" paddingLeft={2}>
           <Text color="gray">```{block.language}</Text>
           <Text>{block.content}</Text>
           <Text color="gray">```</Text>
@@ -48,6 +49,7 @@ export function MessageBlock({ block }: MessageBlockProps) {
       );
 
     case "tool_output": {
+      // what a tool or the backend said outside a call: grey, a few lines
       const lines = block.content.split("\n");
       const truncated = lines.length > 4;
       const display = truncated
@@ -69,7 +71,7 @@ export function MessageBlock({ block }: MessageBlockProps) {
     case "error":
       return (
         <Box paddingLeft={1}>
-          <Text color="red">✗ {block.content}</Text>
+          <Text color={theme.colors.error}>✗ {block.content}</Text>
         </Box>
       );
 

@@ -26,8 +26,8 @@ export function SlashCommandMenu({
     <Box flexDirection="column" paddingLeft={2} marginBottom={0}>
       {commands.slice(0, 8).map((cmd, i) => (
         <Box key={cmd.name}>
-          <Text color={i === selectedIndex ? palette.primary : palette.dim}>
-            {i === selectedIndex ? "▸ " : "  "}
+          <Text color={i === selectedIndex ? palette.accent : palette.dim}>
+            {i === selectedIndex ? "❯ " : "  "}
             {cmd.name}
           </Text>
           {cmd.description && (

@@ -1,20 +1,19 @@
 import React from "react";
 import { Box, Text } from "ink";
+import { theme } from "../theme.js";
 
 interface PlanBlockProps {
   content: string;
 }
 
+/** A plan or a findings report inside the conversation: headings in the
+ * read-only modes' colour, the rest plain — no frame. */
 export function PlanBlock({ content }: PlanBlockProps) {
   const lines = content.split("\n");
+  const palette = theme.colors;
 
   return (
-    <Box
-      flexDirection="column"
-      borderStyle="round"
-      borderColor="magenta"
-      paddingX={1}
-    >
+    <Box flexDirection="column">
       {lines.map((line, i) => {
         const trimmed = line.trim();
         if (!trimmed) return null;
@@ -25,7 +24,7 @@ export function PlanBlock({ content }: PlanBlockProps) {
           trimmed.startsWith("Next step:");
 
         return (
-          <Text key={i} color={isHeading ? "magenta" : "white"} bold={isHeading}>
+          <Text key={i} color={isHeading ? palette.plan : undefined} bold={isHeading}>
             {trimmed}
           </Text>
         );

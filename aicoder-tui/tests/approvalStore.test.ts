@@ -41,4 +41,26 @@ describe("approvalStore", () => {
     expect(state.pending).toMatchObject({ id: "a" });
     expect(state.queue.map((r) => r.id)).toEqual(["b"]);
   });
+
+  it("expire retires the pending panel and dequeues the next", () => {
+    const store = useApprovalStore.getState();
+    store.addRequest({ id: "a", question: "npm install?" });
+    store.addRequest({ id: "b", question: "second?" });
+
+    store.expire("a");
+    const state = useApprovalStore.getState();
+    expect(state.pending).toMatchObject({ id: "b" });
+    expect(state.queue).toEqual([]);
+
+    store.expire("b");
+    expect(useApprovalStore.getState().pending).toBeNull();
+  });
+
+  it("expire for a non-pending id is a no-op", () => {
+    const store = useApprovalStore.getState();
+    store.addRequest({ id: "a", question: "first?" });
+
+    store.expire("stale-id");
+    expect(useApprovalStore.getState().pending).toMatchObject({ id: "a" });
+  });
 });

@@ -2,14 +2,19 @@ import { useRef, useCallback } from "react";
 import { RpcClient } from "../rpc/client.js";
 import { createBackendApi } from "../rpc/methods.js";
 import { useChatStore } from "../stores/chatStore.js";
-import { useApprovalStore } from "../stores/approvalStore.js";
 import { useConfigStore } from "../stores/configStore.js";
-import { usePlanStore } from "../stores/planStore.js";
+import { useRunStore } from "../stores/runStore.js";
+import { applyNotification, NOTIFICATION_METHODS } from "./notifications.js";
 import type { BackendApi } from "../rpc/methods.js";
 
 let rpcInstance: RpcClient | null = null;
 let apiInstance: BackendApi | null = null;
 
+/**
+ * Connects the RPC client to the backend and wires what comes back to the
+ * stores. What each notification does is `notifications.ts` — plain
+ * functions, tested without this hook; here only the transport is bound.
+ */
 export function useBackend() {
   const rpcRef = useRef<RpcClient | null>(null);
   const apiRef = useRef<BackendApi | null>(null);
@@ -21,91 +26,10 @@ export function useBackend() {
     apiInstance = createBackendApi(rpc);
     apiRef.current = apiInstance;
 
-    // Wire backend notifications to stores (types come from protocol.ts)
-    rpc.onNotification("stream/token", (params) => {
-      const store = useChatStore.getState();
-      if (!store.isStreaming) {
-        store.startAssistantMessage();
-      }
-      store.appendStreamToken(params.text);
-    });
-
-    rpc.onNotification("stream/finalize", (params) => {
-      useChatStore.getState().finalizeStream(params.text, params.is_intermediate ?? false);
-    });
-
-    rpc.onNotification("assistant/output", (params) => {
-      const store = useChatStore.getState();
-      store.startAssistantMessage();
-      store.finalizeStream(params.text);
-    });
-
-    rpc.onNotification("tool/call_started", (params) => {
-      const store = useChatStore.getState();
-      if (store.isStreaming && store.streamingText) {
-        useChatStore.setState({ streamingText: "" });
-      }
-      store.addToolCall(params.tool, params.args, params.call_id ?? undefined);
-    });
-
-    rpc.onNotification("tool/call_finished", (params) => {
-      useChatStore
-        .getState()
-        .updateToolResult(params.tool, params.result, params.success, params.call_id ?? undefined);
-    });
-
-    rpc.onNotification("approval/request", (params) => {
-      useApprovalStore.getState().addRequest(params);
-    });
-
-    rpc.onNotification("status/update", (params) => {
-      useConfigStore.getState().updateFromBackend(params);
-    });
-
-    rpc.onNotification("ready", (params) => {
-      useConfigStore.getState().updateFromBackend(params);
-    });
-
-    rpc.onNotification("input/request", (params) => {
-      const config = useConfigStore.getState();
-      if (Array.isArray(params.commands)) {
-        config.setCommands(params.commands);
-      }
-      if (typeof params.root === "string") {
-        config.setWorkspaceRoot(params.root);
-      }
-    });
-
-    rpc.onNotification("error", (params) => {
-      const store = useChatStore.getState();
-      if (store.isStreaming) {
-        store.finalizeStream("");
-      }
-      store.addErrorMessage(params.message);
-    });
-
-    rpc.onNotification("tool/error", (params) => {
-      useChatStore.getState().addErrorMessage(params.message);
-    });
-
-    rpc.onNotification("tool/output", (params) => {
-      if (params.message) {
-        useChatStore.getState().addToolOutput(params.message);
-      }
-    });
-
-    rpc.onNotification("tool/warning", (params) => {
-      if (params.message) {
-        useChatStore.getState().addToolOutput(params.message);
-      }
-    });
-
-    rpc.onNotification("plan/update", (params) => {
-      const { setPlan } = usePlanStore.getState();
-      if (Array.isArray(params.steps)) {
-        setPlan(params.steps);
-      }
-    });
+    // Backend notifications -> stores (types come from protocol.ts)
+    for (const method of NOTIFICATION_METHODS) {
+      rpc.onNotification(method, (params) => applyNotification(method, params));
+    }
 
     rpc.on("stderr", (data: string) => {
       const line = data.trim();
@@ -129,7 +53,7 @@ export function useBackend() {
 
     rpc.on("close", (_code: number, intentional: boolean) => {
       // Intentional disconnect (user quit) — clean up silently.
-      // Unexpected close (backend crash) — surface error to user.
+      // Unexpected close (backend crash) — surface error to user
       if (intentional) {
         rpcRef.current = null;
         rpcInstance = null;
@@ -143,6 +67,9 @@ export function useBackend() {
       }
       store.addErrorMessage("Backend process exited unexpectedly. Restart to continue.");
       useConfigStore.getState().updateFromBackend({ phase: "disconnected" });
+      // A run that was still going did not end — it was cut off.  Say so;
+      // never let an unfinished run look finished (W4 / H12).
+      useRunStore.getState().onBackendLost();
       rpcRef.current = null;
       rpcInstance = null;
       apiRef.current = null;

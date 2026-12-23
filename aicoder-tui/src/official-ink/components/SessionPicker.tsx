@@ -3,6 +3,7 @@ import { Box, Text, useInput } from "ink";
 import { getBackendApi } from "../../hooks/useBackend.js";
 import { useChatStore } from "../../stores/chatStore.js";
 import type { SessionSummary } from "../../rpc/protocol.js";
+import { theme } from "../theme.js";
 
 interface SessionPickerProps {
   visible: boolean;
@@ -104,8 +105,8 @@ export function SessionPicker({ visible, onClose }: SessionPickerProps) {
   if (!visible) return null;
 
   return (
-    <Box flexDirection="column" borderStyle="round" borderColor="magenta" paddingX={1}>
-      <Text bold color="magenta">
+    <Box flexDirection="column" borderStyle="round" borderColor={theme.colors.accent} paddingX={1}>
+      <Text bold color={theme.colors.accent}>
         Resume Session
       </Text>
       {loading ? (
@@ -117,8 +118,8 @@ export function SessionPicker({ visible, onClose }: SessionPickerProps) {
       ) : (
         sessions.slice(0, MAX_SHOWN).map((s, i) => (
           <Box key={s.session_id}>
-            <Text color={i === selectedIdx ? "magenta" : "white"}>
-              {i === selectedIdx ? "▸ " : "  "}
+            <Text color={i === selectedIdx ? theme.colors.accent : undefined}>
+              {i === selectedIdx ? "❯ " : "  "}
               {truncate(s.first_message || s.session_id, 44)}
             </Text>
             <Text dimColor>

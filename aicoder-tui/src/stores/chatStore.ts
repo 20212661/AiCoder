@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { shownText } from "./shownText.js";
 
 export interface TextBlock {
   type: "text";
@@ -124,17 +125,27 @@ export const useChatStore = create<ChatState>((set, get) => ({
   },
 
   finalizeStream(fullText, isIntermediate = false) {
-    // Flush any remaining buffered tokens
+    // Flush any remaining buffered tokens into the message before reading it
+    let buffered = tokenBuffer;
     if (flushTimer) {
       clearTimeout(flushTimer);
       flushTimer = null;
     }
     tokenBuffer = "";
+    if (buffered) {
+      set((s) => ({ streamingText: s.streamingText + buffered }));
+      buffered = "";
+    }
 
-    const { currentAssistantId, messages } = get();
+    const { currentAssistantId, messages, streamingText } = get();
     if (!currentAssistantId) return;
 
-    const trimmed = fullText.trim();
+    // The backend's text stands; when it has none (a turn that only called
+    // tools, or a stream cut off) what was streamed is kept rather than
+    // dropped — it was on screen a moment ago. Both go through `shownText`:
+    // a reply that was written to the judge is shown neither way — its
+    // marker comes with the last tokens, after the rest was on screen.
+    const trimmed = (shownText(fullText) || shownText(streamingText)).trim();
     // Only add a text block if there's actual content
     const newBlocks = trimmed
       ? [...(messages.find((m) => m.id === currentAssistantId)?.blocks || []), { type: "text" as const, content: trimmed }]

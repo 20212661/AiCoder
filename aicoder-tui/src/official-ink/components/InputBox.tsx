@@ -7,6 +7,7 @@ import { getBackendApi } from "../../hooks/useBackend.js";
 import { SlashCommandMenu, filterCommands } from "./SlashCommandMenu.js";
 import { ModelPicker } from "./ModelPicker.js";
 import { SessionPicker } from "./SessionPicker.js";
+import { Cursor } from "./WorkingLine.js";
 import { theme } from "../theme.js";
 
 interface InputBoxProps {
@@ -16,6 +17,9 @@ interface InputBoxProps {
 // Input history store (module-level)
 const history: string[] = [];
 let historyIdx = -1;
+
+/** Shift+Tab walks the modes in this order. */
+const MODE_CYCLE: Record<string, "plan" | "sniff" | "act"> = { act: "plan", plan: "sniff", sniff: "act" };
 
 export function InputBox({ disabled = false }: InputBoxProps) {
   const [input, setInput] = useState("");
@@ -119,6 +123,13 @@ export function InputBox({ disabled = false }: InputBoxProps) {
     // When approval panel is active, skip input processing
     const pendingApproval = useApprovalStore.getState().pending;
     if (pendingApproval) return;
+
+    // Shift+Tab: cycle the mode (act → plan → sniff → act), exactly as
+    // typing the command would — the hint line under the box says so
+    if (key.shift && key.tab) {
+      handleSlashCommand(`/${MODE_CYCLE[useConfigStore.getState().mode] ?? "act"}`);
+      return;
+    }
 
     // Tab: autocomplete with selected command
     if (key.tab && menuVisible) {
@@ -227,7 +238,7 @@ export function InputBox({ disabled = false }: InputBoxProps) {
   const palette = theme.colors;
 
   return (
-    <Box flexDirection="column">
+    <Box flexDirection="column" flexShrink={0}>
       {/* Slash command menu */}
       <SlashCommandMenu
         commands={filteredCommands}
@@ -247,20 +258,21 @@ export function InputBox({ disabled = false }: InputBoxProps) {
         onClose={() => setShowSessionPicker(false)}
       />
 
-      {/* Input line */}
-      <Box borderStyle="single" borderColor={pendingApproval ? palette.warning : palette.dim} paddingX={1}>
+      {/* The one frame on the screen: the input box, rounded, in the accent
+          colour (yellow while a question is waiting above it) */}
+      <Box borderStyle="round" borderColor={pendingApproval ? palette.warning : palette.primary} paddingX={1}>
         <Text color={palette.primary} bold>
-          {">"}
+          ❯
         </Text>
         <Text> </Text>
         {pendingApproval ? (
-          <Text color={palette.warning}>waiting for approval...</Text>
+          <Text color="gray">waiting for your answer…</Text>
         ) : isStreaming ? (
-          <Text color={palette.warning}>◐ streaming... (Esc to cancel)</Text>
+          <Text color="gray">◐ streaming… (Esc to cancel)</Text>
         ) : (
           <Text>{input}</Text>
         )}
-        {!isDisabled && <Text color={palette.dim}>▎</Text>}
+        {!isDisabled && <Cursor blink={input.length === 0} />}
       </Box>
     </Box>
   );

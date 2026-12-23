@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Box, Text, useInput } from "ink";
 import { useConfigStore } from "../../stores/configStore.js";
 import { getBackendApi } from "../../hooks/useBackend.js";
+import { theme } from "../theme.js";
 
 interface ModelPickerProps {
   visible: boolean;
@@ -96,10 +97,10 @@ export function ModelPicker({ visible, onClose }: ModelPickerProps) {
     <Box
       flexDirection="column"
       borderStyle="round"
-      borderColor="cyan"
+      borderColor={theme.colors.accent}
       paddingX={1}
     >
-      <Text bold color="cyan">
+      <Text bold color={theme.colors.accent}>
         Select Model
       </Text>
       {loading ? (
@@ -112,16 +113,10 @@ export function ModelPicker({ visible, onClose }: ModelPickerProps) {
         availableModels.map((model, i) => (
           <Text
             key={model}
-            color={
-              i === selectedIdx
-                ? "cyan"
-                : model === currentModel
-                  ? "green"
-                  : "white"
-            }
+            color={i === selectedIdx ? theme.colors.accent : undefined}
             bold={model === currentModel}
           >
-            {i === selectedIdx ? "▸ " : "  "}
+            {i === selectedIdx ? "❯ " : "  "}
             {model}
             {model === currentModel ? " (current)" : ""}
           </Text>

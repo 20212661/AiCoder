@@ -69,6 +69,11 @@ export interface BackendNotifications {
   "tool/warning": { message: string } & TurnEnvelope;
   "plan/update": { steps: PlanStepPayload[] } & TurnEnvelope;
   "approval/request": { id: string; question: string; diff?: string } & TurnEnvelope;
+  "approval/expired": {
+    id: string;
+    question: string;
+    reason: "expired" | "cancelled";
+  } & TurnEnvelope;
   "confirm/ask": { id: string; question: string; default?: string } & TurnEnvelope;
   "status/update": {
     model?: string;
@@ -85,6 +90,13 @@ export interface BackendNotifications {
   "error": { message: string };
   "shutdown": Record<string, never>;
   "user_input": { message: string };
+  // W4 / H12 — the run as the backend sees it.  Every one carries `run_id`
+  // and `seq` (the event's number in the run): the same pair seen again is
+  // a replay, a different `run_id` is a late arrival from another run.
+  "run/started": RunStartedParams & TurnEnvelope;
+  "run/progress": RunProgressParams & TurnEnvelope;
+  "verification/result": VerificationResultParams & TurnEnvelope;
+  "run/finished": RunFinishedParams & TurnEnvelope;
 }
 
 // TUI → Backend requests
@@ -122,4 +134,137 @@ export interface SessionSummary {
   token_out?: number;
   message_count?: number;
   root?: string;
+}
+
+// ---------------------------------------------------------------------------
+// W4 / H12 — run notifications
+// ---------------------------------------------------------------------------
+
+export type RunStatus =
+  | "running"
+  | "succeeded"
+  | "failed"
+  | "blocked"
+  | "unverified"
+  | "budget_exhausted"
+  | "cancelled";
+
+/** One run's budget: what it may use, what it used, what stopped it. */
+export interface BudgetPayload {
+  max_model_calls?: number;
+  max_tool_calls?: number;
+  max_repairs?: number;
+  max_seconds?: number;
+  max_stall_repeats?: number;
+  stall_warn_at?: number;
+  limits?: {
+    max_model_calls?: number;
+    max_tool_calls?: number;
+    max_repairs?: number;
+    max_seconds?: number;
+    max_stall_repeats?: number;
+    stall_warn_at?: number;
+  };
+  used?: { model_calls?: number; tool_calls?: number; repairs?: number; seconds?: number };
+  remaining?: { model_calls?: number; tool_calls?: number; seconds?: number };
+  /** "" while the budget holds; else model_calls | tool_calls | time | stalled */
+  stopped?: string;
+  stop_detail?: string;
+  stall?: { repeats?: number; action?: string; limit?: number; warn_at?: number };
+}
+
+/** Token figures say where they come from.  `input_tokens` is null when
+ * nothing is known — a missing figure is never a real 0. */
+export interface UsagePayload {
+  model_calls?: number;
+  tool_calls?: number;
+  input_tokens?: number | null;
+  output_tokens?: number | null;
+  cost_usd?: number | null;
+  /** measured | estimated | unknown (absent in records written before W4) */
+  token_quality?: string;
+  estimated?: boolean;
+  model_attempts?: number;
+  unknown_calls?: number;
+}
+
+/** One verification result, bounded (see aicoder/harness/progress.py). */
+export interface CheckView {
+  task_id: string;
+  status: string;
+  required?: boolean;
+  exit_code?: number | null;
+  reason?: string;
+  error_message?: string;
+  files?: Record<string, string>;
+  project?: string;
+  duration_ms?: number | null;
+  reused?: boolean;
+  failures?: { test?: string; kind?: string; message?: string; location?: string }[];
+  output_preview?: string;
+}
+
+/** The terminal record of a run (aicoder.harness.result.RunResult.to_dict()). */
+export interface RunResultPayload {
+  run_id: string;
+  status: RunStatus;
+  finish_reason: string;
+  final_response?: string;
+  reason?: string;
+  session_id?: string;
+  task_id?: string;
+  changed_files?: Record<string, string>;
+  unresolved_changes?: number;
+  checks?: CheckView[];
+  unmet?: string[];
+  rejected?: { tool_name?: string; reason?: string; by?: string }[];
+  usage?: UsagePayload;
+  commit?: string;
+  commit_skipped?: string;
+  repair_rounds?: number;
+  budget?: BudgetPayload;
+  error?: string;
+  duration_ms?: number;
+}
+
+export interface RunStartedParams {
+  run_id: string;
+  seq: number;
+  session_id?: string;
+  task_id?: string;
+  turn_id?: string;
+  goal?: string;
+  expect_change?: boolean | null;
+  required_checks?: string[];
+  budget?: BudgetPayload;
+  started_at?: number;
+}
+
+export interface RunProgressParams {
+  run_id: string;
+  seq: number;
+  session_id?: string;
+  /** thinking | model | tool | verifying | recovery | budget | context */
+  step: string;
+  iteration?: number;
+  detail?: string;
+  model_calls?: number;
+  tool_calls?: number;
+  changed_files?: string[];
+  changes?: Record<string, string>;
+  checks?: CheckView[];
+  usage?: UsagePayload;
+  budget?: BudgetPayload;
+}
+
+export interface VerificationResultParams {
+  run_id: string;
+  seq: number;
+  check: CheckView;
+}
+
+export interface RunFinishedParams {
+  run_id: string;
+  seq: number;
+  result: RunResultPayload;
 }

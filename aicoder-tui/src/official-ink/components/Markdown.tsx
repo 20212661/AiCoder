@@ -5,12 +5,14 @@ import { tokenize } from "../highlight.js";
 import type { InlineSpan, MdBlock } from "../markdown.js";
 import { looksLikeMarkdown, parseMarkdown } from "../markdown.js";
 
+// Syntax colours are the quiet kind: grey comments, green strings, blue
+// keywords. The accent is reserved for structure (headings, inline code).
 const TOKEN_COLORS = {
   plain: undefined,
   comment: theme.colors.dim,
   string: theme.colors.success,
   number: theme.colors.warning,
-  keyword: theme.colors.primary,
+  keyword: theme.colors.info,
   decorator: theme.colors.error,
 } as const;
 
@@ -28,9 +30,10 @@ function HighlightedLine({ line }: { line: string }) {
   );
 }
 
+/** A fenced block: indented, no frame — the way a transcript sets code off. */
 export function CodeBlockView({ lang, lines }: { lang: string; lines: string[] }) {
   return (
-    <Box flexDirection="column" borderStyle="round" borderColor={theme.colors.dim} paddingX={1}>
+    <Box flexDirection="column" paddingLeft={2}>
       {lang ? (
         <Text dimColor>{lang}</Text>
       ) : null}
@@ -51,9 +54,9 @@ function SpanView({ span }: { span: InlineSpan }) {
     case "italic":
       return <Text italic>{span.text}</Text>;
     case "code":
-      return <Text color={theme.colors.success} backgroundColor="gray">{span.text}</Text>;
+      return <Text color={theme.colors.accent}>{span.text}</Text>;
     case "link":
-      return <Text color={theme.colors.primary}>{span.text}</Text>;
+      return <Text color={theme.colors.accent}>{span.text}</Text>;
     default:
       return <Text>{span.text}</Text>;
   }
@@ -64,7 +67,7 @@ function BlockView({ block }: { block: MdBlock }) {
     case "code":
       return <CodeBlockView lang={block.lang} lines={block.lines} />;
     case "heading": {
-      const color = block.level <= 2 ? theme.colors.primary : theme.colors.warning;
+      const color = block.level <= 2 ? theme.colors.accent : undefined;
       return (
         <Text bold color={color}>
           {block.spans.map((s, i) => (
