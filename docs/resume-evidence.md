@@ -55,7 +55,7 @@ W8 复测（2026-12-22，干净目录、新建虚拟环境，脚本模型）：
 
 2026-12-23～24 做了 TUI 外观改版的第二步（欢迎框、转轮和计时、改动的红绿显示、三行结果、`shift+tab`、输入框贴底），界面预览在 `docs/images/tui-*.png`（静态渲染，不是终端截图）。之后重跑：后端全量 2291 passed、0 skipped（`steps/backend-after-tui-restyle2.txt`），TUI 107 个测试、typecheck、build 通过（`steps/tui-after-restyle2-*.txt`），Java 38 个（`steps/java-after-tui-restyle2.txt`）。
 
-2026-12-24 推送到 GitHub 后，CI 在 Ubuntu 上第一次跑后端全量，暴露 9 个只在 Linux 上出现的失败（其中三处是实际缺陷：没有 ripgrep 时搜索会搜到运行自己的事件日志、停滞检测因此失效；Linux 上 Shell 会话的 `cd` 不保留；Git 没有身份时自动提交失败而不写原因），已修复并补了用例。之后后端全量在 Ubuntu 24.04 上 2285 passed、0 failed，在 Windows 11 上 2298 passed、0 skipped（`steps/backend-ubuntu-after-ci-fix.txt`、`backend-windows-after-ci-fix.txt`）。
+2026-12-24 推送到 GitHub 后，CI 在 Ubuntu 上第一次跑后端全量，暴露 9 个只在 Linux 上出现的失败（其中三处是实际缺陷：没有 ripgrep 时搜索会搜到运行自己的事件日志、停滞检测因此失效；Linux 上 Shell 会话的 `cd` 不保留；Git 没有身份时自动提交失败而不写原因），已修复并补了用例。之后后端全量在 Ubuntu 24.04 上 2285 passed、0 failed，在 Windows 11 上 2298 passed、0 skipped（`steps/backend-ubuntu-after-ci-fix.txt`、`backend-windows-after-ci-fix.txt`）。推送后 CI 在 GitHub 的 Ubuntu 上四个任务全部通过（`steps/ci-second-run-after-fixes.txt`）。
 
 **关于旧的 20/20**：仓库根目录的 `benchmark_report.json` 是 2026 年 9 月用真实模型跑旧题集得到的 20/20，Token 记为 0。它只代表那 20 道单文件小题在那一次的表现，不能与新题集比较，也不作为任何结论的依据。
 

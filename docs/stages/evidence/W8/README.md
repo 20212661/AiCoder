@@ -77,7 +77,7 @@ Git 树是用临时索引对工作区算出来的（不碰真正的索引和任�
 
 **更正（2026-12-24）：Java 输出的脱敏。** Maven 的输出在这台机器上是 GBK 编码。`steps/java-after-tui-fixes.txt` 归档时按 UTF-8 解码，仓库路径里的中文成了替换字符，脱敏没有匹配上，文件里留下了仓库的私有路径（`docs/stages/evidence/W7/java_tests_output.txt` 也是这样，W7 归档时的原因相同）。现在两份 W8 的文件从原始输出重新解码、脱敏（`<repo>`、`<python>`），W7 的那份把乱码形式的路径替换成 `<repo>`；`Tests run`、`BUILD SUCCESS` 这些结果行前后一致，测试输出没有别的改动。更正之后扫描 `docs/`、`demos/`、README、CHANGELOG 里的私有路径、账户名和密钥：0 处。
 
-**2026-12-24：推送之后的第一次 CI。** 四条提交推到 GitHub 之后，CI 在 Ubuntu 上跑后端全量：9 个失败、2272 通过（`steps/ci-first-run-after-push.txt`）。都是测试和实现只在 Windows 上写、从未在 Linux 上运行留下的，逐个在 Ubuntu 里复现并修掉（`docs/stages/W8.md` 的“本轮决定与遗留”和 CHANGELOG 的 Fixed 里有说明）。修后重跑后端全量：Ubuntu 24.04 **2285 passed、0 failed、10 skipped**（`steps/backend-ubuntu-after-ci-fix.txt`；WSL 里的一份仓库副本，`AICODER_REAL_TOOLS` 未设，和 CI 一样，机器上没有 ripgrep），Windows 11 **2298 passed、0 skipped**（`steps/backend-windows-after-ci-fix.txt`；含真实工具链）。推送修复之后的 CI 结果在 `steps/ci-second-run-after-fixes.txt`。**上文“只在 Windows 11 上验证过”从这一轮起只对一部分成立**：后端在 Linux 上也验证过了，CI 在 GitHub 的 Ubuntu 上运行；TUI 界面、Java 任务服务和演示仍只在 Windows 上运行过。
+**2026-12-24：推送之后的第一次 CI。** 四条提交推到 GitHub 之后，CI 在 Ubuntu 上跑后端全量：9 个失败、2272 通过（`steps/ci-first-run-after-push.txt`）。都是测试和实现只在 Windows 上写、从未在 Linux 上运行留下的，逐个在 Ubuntu 里复现并修掉（`docs/stages/W8.md` 的“本轮决定与遗留”和 CHANGELOG 的 Fixed 里有说明）。修后重跑后端全量：Ubuntu 24.04 **2285 passed、0 failed、10 skipped**（`steps/backend-ubuntu-after-ci-fix.txt`；WSL 里的一份仓库副本，`AICODER_REAL_TOOLS` 未设，和 CI 一样，机器上没有 ripgrep），Windows 11 **2298 passed、0 skipped**（`steps/backend-windows-after-ci-fix.txt`；含真实工具链）。推送修复之后 CI 四个任务全部通过（`backend` 2285 passed、10 skipped），记录在 `steps/ci-second-run-after-fixes.txt`。**上文“只在 Windows 11 上验证过”从这一轮起只对一部分成立**：后端在 Linux 上也验证过了，CI 在 GitHub 的 Ubuntu 上运行；TUI 界面、Java 任务服务和演示仍只在 Windows 上运行过。
 
 ## 复现
 
