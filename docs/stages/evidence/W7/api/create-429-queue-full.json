@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+      "workspace": "overflow-target",
+      "goal": "divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。",
+      "idempotencyKey": "overflow"
+    }
+  },
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": "queue_full",
+      "message": "队列已满，任务没有被接受；稍后再试。",
+      "details": {
+        "queued": 1,
+        "capacity": 3,
+        "available": 0,
+        "running": 2
+      }
+    }
+  }
+}

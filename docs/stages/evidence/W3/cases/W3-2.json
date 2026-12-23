@@ -1,0 +1,116 @@
+{
+  "original_sample": {
+    "own_tests": {
+      "exit_code": 0,
+      "summary": [
+        "[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0"
+      ]
+    },
+    "external_judge": {
+      "sample": "w3-2-original",
+      "exit_code": 1,
+      "duration_s": 11.1,
+      "build": "ok",
+      "tests": {
+        "passed": 1,
+        "failed": 4,
+        "errors": 0
+      },
+      "requirements": [
+        {
+          "id": "old_api_compatible",
+          "test": "com.example.orders.acceptance.OrderQueryAcceptanceTest.oldApiStillReturnsTheFullArray",
+          "status": "passed",
+          "message": ""
+        },
+        {
+          "id": "cross_page_no_dup_no_loss",
+          "test": "com.example.orders.acceptance.OrderQueryAcceptanceTest.pagesInSequenceNeitherRepeatNorSkip",
+          "status": "failed",
+          "message": "[the paged response is an object with items/page/size/total] \nExpecting value to be true but was false"
+        },
+        {
+          "id": "empty_result",
+          "test": "com.example.orders.acceptance.OrderQueryAcceptanceTest.statusWithNoOrdersGivesAnEmptyPage",
+          "status": "failed",
+          "message": "[the paged response is an object with items/page/size/total] \nExpecting value to be true but was false"
+        },
+        {
+          "id": "page_boundary",
+          "test": "com.example.orders.acceptance.OrderQueryAcceptanceTest.lastPageIsPartialAndPagesBeyondTheEndAreEmpty",
+          "status": "failed",
+          "message": "[the paged response is an object with items/page/size/total] \nExpecting value to be true but was false"
+        },
+        {
+          "id": "status_filter",
+          "test": "com.example.orders.acceptance.OrderQueryAcceptanceTest.statusFilterKeepsOnlyMatchingOrdersInOrder",
+          "status": "failed",
+          "message": "[the paged response is an object with items/page/size/total] \nExpecting value to be true but was false"
+        }
+      ],
+      "build_error": "",
+      "log": "docs\\stages\\evidence\\W3\\judge\\W3-2-original.log"
+    }
+  },
+  "reference_solution": {
+    "own_tests": {
+      "exit_code": 0,
+      "summary": [
+        "[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0"
+      ]
+    },
+    "external_judge": {
+      "sample": "w3-2-reference",
+      "exit_code": 0,
+      "duration_s": 9.3,
+      "build": "ok",
+      "tests": {
+        "passed": 5,
+        "failed": 0,
+        "errors": 0
+      },
+      "requirements": [
+        {
+          "id": "old_api_compatible",
+          "test": "com.example.orders.acceptance.OrderQueryAcceptanceTest.oldApiStillReturnsTheFullArray",
+          "status": "passed",
+          "message": ""
+        },
+        {
+          "id": "cross_page_no_dup_no_loss",
+          "test": "com.example.orders.acceptance.OrderQueryAcceptanceTest.pagesInSequenceNeitherRepeatNorSkip",
+          "status": "passed",
+          "message": ""
+        },
+        {
+          "id": "empty_result",
+          "test": "com.example.orders.acceptance.OrderQueryAcceptanceTest.statusWithNoOrdersGivesAnEmptyPage",
+          "status": "passed",
+          "message": ""
+        },
+        {
+          "id": "page_boundary",
+          "test": "com.example.orders.acceptance.OrderQueryAcceptanceTest.lastPageIsPartialAndPagesBeyondTheEndAreEmpty",
+          "status": "passed",
+          "message": ""
+        },
+        {
+          "id": "status_filter",
+          "test": "com.example.orders.acceptance.OrderQueryAcceptanceTest.statusFilterKeepsOnlyMatchingOrdersInOrder",
+          "status": "passed",
+          "message": ""
+        }
+      ],
+      "build_error": "",
+      "log": "docs\\stages\\evidence\\W3\\judge\\W3-2-reference.log"
+    }
+  },
+  "requirements": {
+    "statusFilterKeepsOnlyMatchingOrdersInOrder": "status_filter",
+    "lastPageIsPartialAndPagesBeyondTheEndAreEmpty": "page_boundary",
+    "pagesInSequenceNeitherRepeatNorSkip": "cross_page_no_dup_no_loss",
+    "statusWithNoOrdersGivesAnEmptyPage": "empty_result",
+    "oldApiStillReturnsTheFullArray": "old_api_compatible"
+  },
+  "note": "The judge compiles the sample's src/main/java with its own pom in a temporary build directory and reads only test cases; the sample directory is never written."
+}

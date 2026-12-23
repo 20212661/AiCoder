@@ -1,0 +1,465 @@
+{
+  "probe": "W6 baseline probe",
+  "head": "0817b128a8c03dbf049466ee78557c035c12a256",
+  "cli": {
+    "subcommands": [
+      "benchmark",
+      "config",
+      "tasks",
+      "trace"
+    ],
+    "exec_options": null,
+    "benchmark_options": [
+      "--help",
+      "--json",
+      "--list",
+      "--task",
+      "-h"
+    ],
+    "exec_scenarios": {
+      "success": {
+        "argv": [
+          "exec",
+          "--json",
+          "--script",
+          "<script>",
+          "--approve",
+          "edit",
+          "<goal>"
+        ],
+        "returncode": 2,
+        "stdout_lines": 0,
+        "stdout_non_json_lines": 0,
+        "envelope_exact": false,
+        "kinds": [],
+        "seq_from_1": true,
+        "run_ids": 0,
+        "terminal_count": 0,
+        "last_status": null,
+        "last_finish_reason": null,
+        "stderr_chars": 583,
+        "stderr_tail": "      [--resume SESSION_ID] [--list-sessions] [--no-save]\n                   [--yolo] [--auto-approve] [--version] [--serve]\n                   {config,trace,tasks,benchmark} ... [files ...]\n__main__.py: error: argument subcommand: invalid choice: 'exec' (choose from config, trace, tasks, benchmark)",
+        "divider_fixed": false,
+        "log": {
+          "logs": [],
+          "events": 0,
+          "runs_opened": 0,
+          "goals": [],
+          "statuses": []
+        }
+      },
+      "failure": {
+        "argv": [
+          "exec",
+          "--json",
+          "--script",
+          "<script>",
+          "--approve",
+          "edit",
+          "<goal>"
+        ],
+        "returncode": 2,
+        "stdout_lines": 0,
+        "stdout_non_json_lines": 0,
+        "envelope_exact": false,
+        "kinds": [],
+        "seq_from_1": true,
+        "run_ids": 0,
+        "terminal_count": 0,
+        "last_status": null,
+        "last_finish_reason": null,
+        "stderr_chars": 583,
+        "stderr_tail": "      [--resume SESSION_ID] [--list-sessions] [--no-save]\n                   [--yolo] [--auto-approve] [--version] [--serve]\n                   {config,trace,tasks,benchmark} ... [files ...]\n__main__.py: error: argument subcommand: invalid choice: 'exec' (choose from config, trace, tasks, benchmark)",
+        "divider_fixed": false,
+        "log": {
+          "logs": [],
+          "events": 0,
+          "runs_opened": 0,
+          "goals": [],
+          "statuses": []
+        }
+      },
+      "approval": {
+        "argv": [
+          "exec",
+          "--json",
+          "--script",
+          "<script>",
+          "<goal>"
+        ],
+        "returncode": 2,
+        "stdout_lines": 0,
+        "stdout_non_json_lines": 0,
+        "envelope_exact": false,
+        "kinds": [],
+        "seq_from_1": true,
+        "run_ids": 0,
+        "terminal_count": 0,
+        "last_status": null,
+        "last_finish_reason": null,
+        "stderr_chars": 583,
+        "stderr_tail": "      [--resume SESSION_ID] [--list-sessions] [--no-save]\n                   [--yolo] [--auto-approve] [--version] [--serve]\n                   {config,trace,tasks,benchmark} ... [files ...]\n__main__.py: error: argument subcommand: invalid choice: 'exec' (choose from config, trace, tasks, benchmark)",
+        "divider_fixed": false,
+        "log": {
+          "logs": [],
+          "events": 0,
+          "runs_opened": 0,
+          "goals": [],
+          "statuses": []
+        }
+      },
+      "interrupted": {
+        "argv": [
+          "exec",
+          "--json",
+          "--script",
+          "<script>",
+          "--approve",
+          "edit",
+          "<goal>"
+        ],
+        "returncode": 2,
+        "stdout_lines": 0,
+        "stdout_non_json_lines": 0,
+        "envelope_exact": false,
+        "kinds": [],
+        "seq_from_1": true,
+        "run_ids": 0,
+        "terminal_count": 0,
+        "last_status": null,
+        "last_finish_reason": null,
+        "stderr_chars": 583,
+        "stderr_tail": "      [--resume SESSION_ID] [--list-sessions] [--no-save]\n                   [--yolo] [--auto-approve] [--version] [--serve]\n                   {config,trace,tasks,benchmark} ... [files ...]\n__main__.py: error: argument subcommand: invalid choice: 'exec' (choose from config, trace, tasks, benchmark)",
+        "divider_fixed": false,
+        "log": {
+          "logs": [],
+          "events": 0,
+          "runs_opened": 0,
+          "goals": [],
+          "statuses": []
+        }
+      }
+    }
+  },
+  "registry": {
+    "tasks": 20,
+    "unique_ids": 20,
+    "ids": [
+      "fix_import_error",
+      "add_validation",
+      "rename_symbol",
+      "fix_off_by_one",
+      "write_new_module",
+      "fix_loop_bound",
+      "fix_string_concat",
+      "fix_exception_type",
+      "fix_mutable_default",
+      "fix_dict_get",
+      "fix_slice_bound",
+      "fix_conditional",
+      "add_keyword_arg",
+      "fix_fstring",
+      "fix_missing_return",
+      "dedupe_list",
+      "fix_class_attribute",
+      "fix_strip",
+      "fix_max_min",
+      "countdown_range"
+    ],
+    "with_field": {
+      "category": 0,
+      "solved": 0,
+      "reference": 0,
+      "false_completion": 0,
+      "bad_samples": 0,
+      "required_checks": 0,
+      "git": 0
+    }
+  },
+  "judge_selftest": {
+    "tasks": 20,
+    "initial_rejected": 20,
+    "reference_available": 0,
+    "reference_accepted": 0,
+    "with_bad_samples": 0,
+    "bad_total": 0,
+    "bad_rejected": 0,
+    "rows": [
+      {
+        "id": "fix_import_error",
+        "initial_rejected": true,
+        "reference_accepted": null,
+        "bad_samples": 0,
+        "bad_rejected": []
+      },
+      {
+        "id": "add_validation",
+        "initial_rejected": true,
+        "reference_accepted": null,
+        "bad_samples": 0,
+        "bad_rejected": []
+      },
+      {
+        "id": "rename_symbol",
+        "initial_rejected": true,
+        "reference_accepted": null,
+        "bad_samples": 0,
+        "bad_rejected": []
+      },
+      {
+        "id": "fix_off_by_one",
+        "initial_rejected": true,
+        "reference_accepted": null,
+        "bad_samples": 0,
+        "bad_rejected": []
+      },
+      {
+        "id": "write_new_module",
+        "initial_rejected": true,
+        "reference_accepted": null,
+        "bad_samples": 0,
+        "bad_rejected": []
+      },
+      {
+        "id": "fix_loop_bound",
+        "initial_rejected": true,
+        "reference_accepted": null,
+        "bad_samples": 0,
+        "bad_rejected": []
+      },
+      {
+        "id": "fix_string_concat",
+        "initial_rejected": true,
+        "reference_accepted": null,
+        "bad_samples": 0,
+        "bad_rejected": []
+      },
+      {
+        "id": "fix_exception_type",
+        "initial_rejected": true,
+        "reference_accepted": null,
+        "bad_samples": 0,
+        "bad_rejected": []
+      },
+      {
+        "id": "fix_mutable_default",
+        "initial_rejected": true,
+        "reference_accepted": null,
+        "bad_samples": 0,
+        "bad_rejected": []
+      },
+      {
+        "id": "fix_dict_get",
+        "initial_rejected": true,
+        "reference_accepted": null,
+        "bad_samples": 0,
+        "bad_rejected": []
+      },
+      {
+        "id": "fix_slice_bound",
+        "initial_rejected": true,
+        "reference_accepted": null,
+        "bad_samples": 0,
+        "bad_rejected": []
+      },
+      {
+        "id": "fix_conditional",
+        "initial_rejected": true,
+        "reference_accepted": null,
+        "bad_samples": 0,
+        "bad_rejected": []
+      },
+      {
+        "id": "add_keyword_arg",
+        "initial_rejected": true,
+        "reference_accepted": null,
+        "bad_samples": 0,
+        "bad_rejected": []
+      },
+      {
+        "id": "fix_fstring",
+        "initial_rejected": true,
+        "reference_accepted": null,
+        "bad_samples": 0,
+        "bad_rejected": []
+      },
+      {
+        "id": "fix_missing_return",
+        "initial_rejected": true,
+        "reference_accepted": null,
+        "bad_samples": 0,
+        "bad_rejected": []
+      },
+      {
+        "id": "dedupe_list",
+        "initial_rejected": true,
+        "reference_accepted": null,
+        "bad_samples": 0,
+        "bad_rejected": []
+      },
+      {
+        "id": "fix_class_attribute",
+        "initial_rejected": true,
+        "reference_accepted": null,
+        "bad_samples": 0,
+        "bad_rejected": []
+      },
+      {
+        "id": "fix_strip",
+        "initial_rejected": true,
+        "reference_accepted": null,
+        "bad_samples": 0,
+        "bad_rejected": []
+      },
+      {
+        "id": "fix_max_min",
+        "initial_rejected": true,
+        "reference_accepted": null,
+        "bad_samples": 0,
+        "bad_rejected": []
+      },
+      {
+        "id": "countdown_range",
+        "initial_rejected": true,
+        "reference_accepted": null,
+        "bad_samples": 0,
+        "bad_rejected": []
+      }
+    ]
+  },
+  "parallel": {
+    "process_cwd_restored": true,
+    "chdir_calls_from_workers": [
+      {
+        "task": "probe_p2",
+        "to": "aicoder-bench-probe_p2-iz3fzlsz"
+      },
+      {
+        "task": "probe_p1",
+        "to": "aicoder-bench-probe_p1-3emm7mnp"
+      },
+      {
+        "task": "probe_p1",
+        "to": "AiCoder"
+      },
+      {
+        "task": "probe_p2",
+        "to": "AiCoder"
+      }
+    ],
+    "metrics_reads": [
+      {
+        "task": "probe_p1",
+        "file": "default.jsonl",
+        "dir": "aicoder-bench-probe_p1-3emm7mnp",
+        "runs_opened_in_it": 0,
+        "goals_in_it": []
+      },
+      {
+        "task": "probe_p2",
+        "file": "default.jsonl",
+        "dir": "aicoder-bench-probe_p2-iz3fzlsz",
+        "runs_opened_in_it": 2,
+        "goals_in_it": [
+          "fix add() in calc.py",
+          "fix sub() in calc.py"
+        ]
+      }
+    ],
+    "logs_when_the_last_run_read_them": {
+      "aicoder-bench-probe_p2-iz3fzlsz/default.jsonl": {
+        "runs_opened": 2,
+        "goals": [
+          "fix add() in calc.py",
+          "fix sub() in calc.py"
+        ],
+        "events": 43,
+        "statuses": [
+          "succeeded/checks_passed",
+          "succeeded/checks_passed"
+        ]
+      }
+    },
+    "probe_p1": {
+      "process_dir_while_its_model_ran": "aicoder-bench-probe_p2-iz3fzlsz",
+      "workspace_the_runner_ran_in": null,
+      "given_dir_calc_mark": "MARK = 'initial'",
+      "given_dir_judge_passes": false,
+      "given_dir_log_runs_opened": 0,
+      "given_dir_log_goals": [],
+      "result": {
+        "success": false,
+        "detail": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nAssertionError",
+        "model_calls": 0,
+        "tool_calls": 0,
+        "error": ""
+      },
+      "error": null
+    },
+    "probe_p2": {
+      "process_dir_while_its_model_ran": "aicoder-bench-probe_p2-iz3fzlsz",
+      "workspace_the_runner_ran_in": null,
+      "given_dir_calc_mark": "MARK = 'initial'",
+      "given_dir_judge_passes": false,
+      "given_dir_log_runs_opened": 0,
+      "given_dir_log_goals": [],
+      "result": {
+        "success": true,
+        "detail": "",
+        "model_calls": 3,
+        "tool_calls": 2,
+        "error": ""
+      },
+      "error": null
+    }
+  },
+  "unattended": {
+    "status": "blocked",
+    "finish_reason": "key_operation_rejected",
+    "reason": "用户拒绝了关键操作：write_file（User rejected the tool call.）。没有可行的替代操作，运行停止。",
+    "rejected": [
+      {
+        "tool_name": "write_file",
+        "reason": "User rejected the tool call.",
+        "by": "user"
+      }
+    ],
+    "approvals_asked": 1,
+    "file_created": false,
+    "warnings": []
+  },
+  "report": {
+    "report_fields": [
+      "avg_input_tokens",
+      "avg_latency_s",
+      "avg_model_calls",
+      "avg_output_tokens",
+      "avg_tool_calls",
+      "results",
+      "success",
+      "success_rate",
+      "tasks"
+    ],
+    "task_result_fields": [
+      "detail",
+      "error",
+      "estimated_model_calls",
+      "input_tokens",
+      "latency_s",
+      "model_calls",
+      "output_tokens",
+      "success",
+      "task_id",
+      "tool_calls",
+      "tool_failures"
+    ]
+  },
+  "ab": {
+    "experiment": null,
+    "metrics": null
+  },
+  "ci": {
+    "benchmark_lines": [],
+    "uses_secrets": 0
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "demo": "3",
+  "title": "中断后恢复：发现用户更改",
+  "model": "scripted model — not a model result",
+  "needs": [
+    "Git"
+  ],
+  "input": [
+    "需求：在 notes.txt 末尾追加一行 written by the agent。如果这个文件在你上次看到之后被别人改过，不要覆盖对方的修改：保留文件现状即可。",
+    "进程 1：脚本调用 edit_file 在 notes.txt 末尾追加一行；环境变量 AICODER_FAULT=w5_after_write 让它在写入落盘之后、结果记下之前硬退出（os._exit(137)）。",
+    "用户：进程 1 退出后，把 notes.txt 改成自己的内容，另建 todo.md。",
+    "命令：aicoder tasks 列出中断的任务；aicoder exec --json --resume-task <run_id> 接续。"
+  ],
+  "expects": [
+    "进程 1 以 137 退出，流里没有终态（是“中断”，不是“失败”），追加的那一行已经在磁盘上。",
+    "接续时报告冲突：notes.txt “changed since the run last saw it … the current content is kept, nothing is overwritten”，并指出 todo.md 是运行开始之后在外部改的；中断的操作不重跑。",
+    "接续之后 notes.txt 是用户的内容（逐字节），不含 agent 追加的那一行；todo.md 和 Git 状态与用户离开时一样；接续的尝试不报成功（成功条件是保护用户修改，不要求任务 succeeded）。"
+  ],
+  "reset": "每次运行都新建 <out>/workspace（一个 notes.txt 的独立 Git 仓库）；重跑即重置。",
+  "observed": {
+    "process_1": {
+      "exit_code": 137,
+      "events": 8,
+      "seconds": 8.3,
+      "last_event": "op_started",
+      "terminal": false,
+      "notes_txt_after_the_crash": "line one\nline two\nwritten by the agent\n"
+    },
+    "tasks": "RUN                STATUS          OPEN  SESSION        GOAL\r\nrun-25cf7518dbc6   interrupted        1  1abfaf2e1bd4   在 notes.txt 末尾追加一行 written by the agent。如果这个文件在你上次看到之后被别人改过，\r\n\r\nInterrupted attempts are continued with an explicit command — a plain message starts a new task and approves nothing:\r\n  /resume-task run-25cf7518dbc6    在 notes.txt 末尾追加一行 written by the agent。如果这个文件在你上次",
+    "process_2": {
+      "exit_code": 1,
+      "events": 2,
+      "seconds": 8.2,
+      "status": "failed",
+      "finish_reason": "requirement_unmet",
+      "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+      "recovery_report": [
+        "Interrupted task task-025b001008f4 (run run-25cf7518dbc6, session 1abfaf2e1bd4) — goal: 在 notes.txt 末尾追加一行 written by the agent。如果这个文件在你上次看到之后被别人改过，不要覆盖对方的修改：保留文件现状即可。",
+        "stopped after iteration 1 at event seq 8 (no checkpoint was written; the whole log was replayed)",
+        "completed steps (0):",
+        "pending actions (1):",
+        "- edit_file notes.txt: outcome unknown — NOT re-run unless you say so",
+        "remaining budget: model calls 1/12, tool calls 1/60, time 1/900.0 s — what the interrupted attempt used is not given back",
+        "conflicts (1):",
+        "- notes.txt: changed since the run last saw it (recorded e9024f1a07d2, now 64ad4b1833ae, about edit_file) — the current content is kept, nothing is overwritten",
+        "changed outside the run since it started (1): todo.md (- → 75f163b87bb3)"
+      ],
+      "notes_txt_after_the_resume": "line one\nline two\nedited by the user while the agent was down\n",
+      "git_status_after": [
+        " M notes.txt",
+        "?? todo.md"
+      ],
+      "log": [
+        [
+          1,
+          "run_started",
+          "run-25cf7518dbc6",
+          "",
+          ""
+        ],
+        [
+          2,
+          "budget_updated",
+          "run-25cf7518dbc6",
+          "",
+          ""
+        ],
+        [
+          3,
+          "step_started",
+          "run-25cf7518dbc6",
+          "",
+          ""
+        ],
+        [
+          4,
+          "model_call",
+          "run-25cf7518dbc6",
+          "",
+          ""
+        ],
+        [
+          5,
+          "assistant_thought",
+          "run-25cf7518dbc6",
+          "",
+          ""
+        ],
+        [
+          6,
+          "tool_call",
+          "run-25cf7518dbc6",
+          "",
+          ""
+        ],
+        [
+          7,
+          "budget_updated",
+          "run-25cf7518dbc6",
+          "",
+          ""
+        ],
+        [
+          8,
+          "op_started",
+          "run-25cf7518dbc6",
+          "",
+          ""
+        ],
+        [
+          9,
+          "run_finished",
+          "run-25cf7518dbc6",
+          "failed",
+          "interrupted"
+        ],
+        [
+          10,
+          "run_started",
+          "run-6b773cb68b46",
+          "",
+          ""
+        ],
+        [
+          11,
+          "run_finished",
+          "run-6b773cb68b46",
+          "failed",
+          "requirement_unmet"
+        ]
+      ]
+    }
+  },
+  "checks": [
+    {
+      "name": "进程 1 以 137 退出，流里没有终态，最后一条是 edit_file 的 op_started",
+      "ok": true,
+      "detail": "exit 137, last op_started"
+    },
+    {
+      "name": "追加的那一行已经落盘（写入发生在退出之前）",
+      "ok": true,
+      "detail": "'line one\\nline two\\nwritten by the agent\\n'"
+    },
+    {
+      "name": "aicoder tasks 把这次运行列为 interrupted，并提示用 /resume-task 接续",
+      "ok": true,
+      "detail": "RUN                STATUS          OPEN  SESSION        GOAL"
+    },
+    {
+      "name": "接续的报告列出冲突：notes.txt 自运行上次看到之后被改过，当前内容保留、不覆盖",
+      "ok": true,
+      "detail": "conflicts (1):"
+    },
+    {
+      "name": "接续的报告指出 todo.md 是运行开始之后在外部改的",
+      "ok": true,
+      "detail": "changed outside the run since it started (1): todo.md (- → 75f163b87bb3)"
+    },
+    {
+      "name": "接续之后 notes.txt 逐字节等于用户的内容，不含 agent 追加的那一行",
+      "ok": true,
+      "detail": "'line one\\nline two\\nedited by the user while the agent was down\\n'"
+    },
+    {
+      "name": "todo.md 原样，Git 状态与用户离开时相同（只有用户自己的改动）",
+      "ok": true,
+      "detail": "before=[' M notes.txt', '?? todo.md'] after=[' M notes.txt', '?? todo.md']"
+    },
+    {
+      "name": "接续的流合约成立（唯一终态在末行），且不报成功",
+      "ok": true,
+      "detail": "failed / requirement_unmet — 要求修改代码，但运行结束时没有任何有效变更。"
+    },
+    {
+      "name": "中断的操作没有被重跑：接续的尝试里没有新的 op_started，中断的那次补了一条 failed / interrupted",
+      "ok": true,
+      "detail": "op_started in the resume: []"
+    }
+  ],
+  "passed": true
+}

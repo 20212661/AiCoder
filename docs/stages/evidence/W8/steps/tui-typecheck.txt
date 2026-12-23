@@ -1,0 +1,6 @@
+
+> aicoder-tui@0.2.0 typecheck
+> tsc --noEmit
+
+
+exit=0 seconds=17.8

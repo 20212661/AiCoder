@@ -1,0 +1,9 @@
+{
+  "command": "<sys-python>\\python.exe -m venv <clean>\\.venv",
+  "cwd": "<clean>",
+  "exit_code": 0,
+  "seconds": 15.2,
+  "lines": 0,
+  "output": "steps/install-venv.txt",
+  "tail": []
+}

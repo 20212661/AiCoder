@@ -1,0 +1,48 @@
+$ npm --prefix aicoder-tui run typecheck
+
+> aicoder-tui@0.2.0 typecheck
+> tsc --noEmit
+
+typecheck exit 0
+$ npm --prefix aicoder-tui run test
+
+> aicoder-tui@0.2.0 test
+> vitest run
+
+
+ RUN  v3.2.7 <repo>/aicoder-tui
+
+ ✓ tests/markdown.test.ts (13 tests) 8ms
+ ✓ tests/rpcClient.test.ts (7 tests) 8ms
+ ✓ tests/planStore.test.ts (4 tests) 8ms
+ ✓ tests/approvalStore.test.ts (5 tests) 7ms
+ ✓ tests/chatStore.test.ts (7 tests) 17ms
+ ✓ tests/runStore.test.ts (19 tests) 18ms
+ ✓ tests/runFixtures.test.ts (15 tests) 107ms
+ ✓ tests/configStore.test.ts (6 tests) 4ms
+
+ Test Files  8 passed (8)
+      Tests  76 passed (76)
+   Start at  15:18:02
+   Duration  9.04s (transform 2.81s, setup 0ms, collect 11.27s, tests 178ms, environment 1ms, prepare 5.26s)
+
+test exit 0
+$ npm --prefix aicoder-tui run build
+
+> aicoder-tui@0.2.0 build
+> tsup
+
+CLI Building entry: src/index.tsx
+CLI Using tsconfig: tsconfig.json
+CLI tsup v8.5.1
+CLI Using tsup config: <repo>\aicoder-tui\tsup.config.ts
+CLI Target: node18
+CLI Cleaning output folder
+ESM Build start
+ESM dist\index.js     81.76 KB
+ESM dist\index.js.map 153.87 KB
+ESM ⚡️ Build success in 30ms
+DTS Build start
+DTS ⚡️ Build success in 1340ms
+DTS dist\index.d.ts 20.00 B
+build exit 0

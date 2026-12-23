@@ -1,0 +1,24 @@
+# TUI 检查（W2 未改动 TUI，按合并前检查清单执行）
+
+环境：Node v26.12.1
+
+## npm run typecheck
+~~~
+> aicoder-tui@0.2.0 typecheck
+> tsc --noEmit
+EXIT=0
+~~~
+
+## npm test
+~~~
+ Test Files  6 passed (6)
+      Tests  42 passed (42)
+EXIT=0
+~~~
+
+## npm run build
+~~~
+ESM ⚡️ Build success in 56ms
+DTS ⚡️ Build success in 2276ms
+EXIT=0
+~~~

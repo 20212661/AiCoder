@@ -1,0 +1,44 @@
+seq  kind               what
+------------------------------------------------------------------------------
+  1  run_started        
+  2  budget_updated     dimension=model_calls
+  3  step_started       
+  4  model_call         
+  5  assistant_thought  
+  6  tool_call          tool_name=write_file tool_call_id=call1_0
+  7  tool_call          tool_name=write_file tool_call_id=call1_1
+  8  tool_call          tool_name=write_file tool_call_id=call1_2
+  9  tool_call          tool_name=write_file tool_call_id=call1_3
+ 10  budget_updated     dimension=tool_calls
+ 11  baseline_result    check=project_tests status=passed
+ 12  op_started         op_id=call1_0
+ 13  tool_result        tool_call_id=call1_0
+ 14  run_checkpoint     
+ 15  budget_updated     dimension=tool_calls
+ 16  op_started         op_id=call1_1
+ 17  tool_result        tool_call_id=call1_1
+ 18  run_checkpoint     
+ 19  budget_updated     dimension=tool_calls
+ 20  op_started         op_id=call1_2
+ 21  tool_result        tool_call_id=call1_2
+ 22  run_checkpoint     
+ 23  budget_updated     dimension=tool_calls
+ 24  op_started         op_id=call1_3
+ 25  tool_result        tool_call_id=call1_3
+ 26  run_checkpoint     
+ 27  recovery_routed    reason=no_recovery_decisions
+ 28  budget_updated     dimension=model_calls
+ 29  step_started       
+ 30  model_call         
+ 31  step_finished      
+ 32  verification_started 
+ 33  verification_result check=project_tests status=failed failures=['statusWithoutOrdersHasAnEmptyFirstPage: IndexOutOfBoundsException: toIndex = 2', 'everyPageTogetherIsExactlyOneStatus: IndexOutOfBoundsException: toIndex = 6', 'lastPageMayBePartial: IndexOutOfBoundsException: toIndex = 6', 'pagesBeyondTheEndAreEmpty: IndexOutOfBoundsException: toIndex = 8']
+ 34  recovery_decision  reason=Retryable error 'verification_failed'. Attempt 1/3, 3 remaining.
+ 35  verification_finished 
+ 36  recovery_routed    reason=has_retry_or_fallback
+ 37  run_checkpoint     
+ 38  budget_updated     dimension=model_calls
+ 39  step_started       
+ 40  model_call         
+ 41  step_finished      
+ 42  run_finished       status=failed finish_reason=checks_failed

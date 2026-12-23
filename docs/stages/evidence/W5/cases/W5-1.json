@@ -1,0 +1,486 @@
+{
+  "single_write": {
+    "pass_conditions": {
+      "no_side_effect_after_the_interruption": true,
+      "the_authorization_was_still_valid": true,
+      "content_exactly_once": true,
+      "written_once_in_the_continuing_attempt": true
+    },
+    "events_when_the_process_ended": [
+      {
+        "run_id": "run-c7626faa22fd",
+        "resumed_from": "",
+        "seq": 1,
+        "kind": "run_started"
+      },
+      {
+        "dimension": "model_calls",
+        "seq": 2,
+        "kind": "budget_updated"
+      },
+      {
+        "seq": 3,
+        "kind": "step_started"
+      },
+      {
+        "seq": 4,
+        "kind": "model_call"
+      },
+      {
+        "tool": "edit_file",
+        "op": "tc_0_0",
+        "step_id": "2ff7cc39-0e02-4219-84ca-6b93da82c1d6",
+        "seq": 5,
+        "kind": "tool_call"
+      },
+      {
+        "dimension": "tool_calls",
+        "seq": 6,
+        "kind": "budget_updated"
+      },
+      {
+        "tool": "edit_file",
+        "op": "tc_0_0",
+        "verifiable": true,
+        "targets": [
+          {
+            "path": "log.py",
+            "before": "2f02d7e80400",
+            "content": "5003bd7c9453"
+          }
+        ],
+        "seq": 7,
+        "kind": "op_started"
+      }
+    ],
+    "disk_when_the_process_ended": {
+      "files": {
+        "log.py": "2f02d7e80400"
+      },
+      "index": {
+        "staged.txt": "-",
+        "unstaged.txt": "-",
+        "untracked.txt": "-"
+      },
+      "git_status": [],
+      "git_diff_stat": "",
+      "git_diff_cached_stat": ""
+    },
+    "report": [
+      "Interrupted task task-5fd51d534455 (run run-c7626faa22fd, session w5-ef93401d9a) — goal: add g() to log.py",
+      "  stopped after iteration 1 at event seq 7 (no checkpoint was written; the whole log was replayed)",
+      "  completed steps (0):",
+      "  pending actions (1):",
+      "    - edit_file log.py: authorized, nothing was written — runs once now",
+      "  remaining budget: model calls 1/12, tool calls 1/60, time 12/900.0 s — what the interrupted attempt used is not given back",
+      "  conflicts (0):",
+      "Executing: edit_file",
+      "  Updated log.py",
+      "Done.",
+      "[run] succeeded — 1 file(s) changed (所有必需检查在最终版本上通过。)",
+      "usage: 1 model call, 2 tool calls, ~149 in / ~1 out (estimated)"
+    ],
+    "events_after": [
+      {
+        "run_id": "run-c7626faa22fd",
+        "status": "failed/interrupted",
+        "seq": 8,
+        "kind": "run_finished"
+      },
+      {
+        "run_id": "run-7042efbc547c",
+        "resumed_from": "run-c7626faa22fd",
+        "seq": 9,
+        "kind": "run_started"
+      },
+      {
+        "dimension": "tool_calls",
+        "seq": 10,
+        "kind": "budget_updated"
+      },
+      {
+        "tool": "edit_file",
+        "op": "tc_0_0",
+        "verifiable": true,
+        "targets": [
+          {
+            "path": "log.py",
+            "before": "2f02d7e80400",
+            "content": "5003bd7c9453"
+          }
+        ],
+        "seq": 11,
+        "kind": "op_started"
+      },
+      {
+        "tool": "edit_file",
+        "op": "tc_0_0",
+        "effects": [
+          {
+            "action": "modified",
+            "path": "log.py",
+            "before": "2f02d7e80400",
+            "after": "04974a019433",
+            "tool": "edit_file"
+          }
+        ],
+        "seq": 12,
+        "kind": "tool_result"
+      },
+      {
+        "last_event_seq": 12,
+        "iteration": 1,
+        "seq": 13,
+        "kind": "run_checkpoint"
+      },
+      {
+        "seq": 14,
+        "kind": "verification_suppressed"
+      },
+      {
+        "seq": 15,
+        "kind": "verification_started"
+      },
+      {
+        "seq": 16,
+        "kind": "verification_result"
+      },
+      {
+        "seq": 17,
+        "kind": "verification_result"
+      },
+      {
+        "seq": 18,
+        "kind": "verification_finished"
+      },
+      {
+        "seq": 19,
+        "kind": "recovery_routed"
+      },
+      {
+        "last_event_seq": 19,
+        "iteration": 1,
+        "seq": 20,
+        "kind": "run_checkpoint"
+      },
+      {
+        "seq": 21,
+        "kind": "recovery_routed"
+      },
+      {
+        "dimension": "model_calls",
+        "seq": 22,
+        "kind": "budget_updated"
+      },
+      {
+        "seq": 23,
+        "kind": "step_started"
+      },
+      {
+        "seq": 24,
+        "kind": "model_call"
+      },
+      {
+        "seq": 25,
+        "kind": "step_finished"
+      },
+      {
+        "run_id": "run-7042efbc547c",
+        "status": "succeeded/checks_passed",
+        "seq": 26,
+        "kind": "run_finished"
+      }
+    ],
+    "disk_after": {
+      "files": {
+        "log.py": "04974a019433"
+      },
+      "index": {
+        "staged.txt": "-",
+        "unstaged.txt": "-",
+        "untracked.txt": "-"
+      },
+      "git_status": [
+        " M log.py"
+      ],
+      "git_diff_stat": " log.py | 4 ++++\n 1 file changed, 4 insertions(+)",
+      "git_diff_cached_stat": ""
+    },
+    "result": {
+      "run_id": "run-7042efbc547c",
+      "status": "succeeded",
+      "finish_reason": "checks_passed",
+      "reason": "所有必需检查在最终版本上通过。",
+      "changed_files": {
+        "log.py": "04974a0194333115216d07707d22a4c1a4ef12074220e9c273b7f8f503d33ea2"
+      },
+      "unresolved_changes": 0,
+      "resumed_from": "run-c7626faa22fd",
+      "budget_used": {
+        "model_calls": 2,
+        "tool_calls": 2,
+        "repairs": 0,
+        "seconds": 11.438
+      },
+      "tool_calls": 2
+    }
+  },
+  "second_of_three_writes": {
+    "files_when_the_process_ended": [
+      "A = 2\n",
+      "B = 1\n",
+      "C = 1\n"
+    ],
+    "files_after": [
+      "A = 2\n",
+      "B = 2\n",
+      "C = 2\n"
+    ],
+    "pass_conditions": {
+      "the_first_write_is_not_repeated": true,
+      "the_other_two_ran_once": true,
+      "two_results_recorded_the_first_was_recorded_before": true
+    },
+    "report": [
+      "Interrupted task task-acbad232b626 (run run-bb7be432bb31, session w5-9cb8cbd126) — goal: bump a, b and c",
+      "  stopped after iteration 1 at event seq 13 (checkpoint covers seq 11; 2 event(s) after it were applied)",
+      "  completed steps (1):",
+      "    - edit_file a.py — result recorded, as the run left it: a.py (09a334eabca6)",
+      "  pending actions (2):",
+      "    - edit_file: waiting for approval — it will be asked again",
+      "    - edit_file b.py: authorized, nothing was written — runs once now",
+      "  remaining budget: model calls 1/12, tool calls 2/60, time 12/900.0 s — what the interrupted attempt used is not given back",
+      "  conflicts (0):",
+      "Executing: edit_file",
+      "  Updated b.py",
+      "Executing: edit_file",
+      "  Updated c.py",
+      "Done.",
+      "[run] succeeded — 3 file(s) changed (所有必需检查在最终版本上通过。)",
+      "usage: 1 model call, 4 tool calls, ~189 in / ~1 out (estimated)"
+    ],
+    "result": {
+      "run_id": "run-05f63bf32438",
+      "status": "succeeded",
+      "finish_reason": "checks_passed",
+      "reason": "所有必需检查在最终版本上通过。",
+      "changed_files": {
+        "a.py": "09a334eabca6b83308d27074a93ebbfac1c5a1be63bd74ba02680694760720d2",
+        "b.py": "26824d37a2f3f1be0d615991c73447d2d506bc6a7bc8d5631b7f7942022160ba",
+        "c.py": "760c2cc95eb659b1a05eab3786b95ab62bde0f0663e5127a72a02c3284507d23"
+      },
+      "unresolved_changes": 0,
+      "resumed_from": "run-bb7be432bb31",
+      "budget_used": {
+        "model_calls": 2,
+        "tool_calls": 4,
+        "repairs": 0,
+        "seconds": 0.547
+      },
+      "tool_calls": 4
+    },
+    "events_after": [
+      {
+        "run_id": "run-bb7be432bb31",
+        "status": "failed/interrupted",
+        "seq": 14,
+        "kind": "run_finished"
+      },
+      {
+        "run_id": "run-05f63bf32438",
+        "resumed_from": "run-bb7be432bb31",
+        "seq": 15,
+        "kind": "run_started"
+      },
+      {
+        "dimension": "tool_calls",
+        "seq": 16,
+        "kind": "budget_updated"
+      },
+      {
+        "tool": "edit_file",
+        "op": "tc_0_1",
+        "verifiable": true,
+        "targets": [
+          {
+            "path": "b.py",
+            "before": "25a08da4d8f8",
+            "content": "37b8ba73b5c6"
+          }
+        ],
+        "seq": 17,
+        "kind": "op_started"
+      },
+      {
+        "tool": "edit_file",
+        "op": "tc_0_1",
+        "effects": [
+          {
+            "action": "modified",
+            "path": "b.py",
+            "before": "25a08da4d8f8",
+            "after": "26824d37a2f3",
+            "tool": "edit_file"
+          }
+        ],
+        "seq": 18,
+        "kind": "tool_result"
+      },
+      {
+        "last_event_seq": 18,
+        "iteration": 1,
+        "seq": 19,
+        "kind": "run_checkpoint"
+      },
+      {
+        "dimension": "tool_calls",
+        "seq": 20,
+        "kind": "budget_updated"
+      },
+      {
+        "tool": "edit_file",
+        "op": "tc_0_2",
+        "verifiable": true,
+        "targets": [
+          {
+            "path": "c.py",
+            "before": "23bc92a695f5",
+            "content": "7f77dee7b524"
+          }
+        ],
+        "seq": 21,
+        "kind": "op_started"
+      },
+      {
+        "tool": "edit_file",
+        "op": "tc_0_2",
+        "effects": [
+          {
+            "action": "modified",
+            "path": "c.py",
+            "before": "23bc92a695f5",
+            "after": "760c2cc95eb6",
+            "tool": "edit_file"
+          }
+        ],
+        "seq": 22,
+        "kind": "tool_result"
+      },
+      {
+        "last_event_seq": 22,
+        "iteration": 1,
+        "seq": 23,
+        "kind": "run_checkpoint"
+      },
+      {
+        "seq": 24,
+        "kind": "verification_suppressed"
+      },
+      {
+        "seq": 25,
+        "kind": "verification_started"
+      },
+      {
+        "seq": 26,
+        "kind": "verification_result"
+      },
+      {
+        "seq": 27,
+        "kind": "verification_result"
+      },
+      {
+        "seq": 28,
+        "kind": "verification_finished"
+      },
+      {
+        "seq": 29,
+        "kind": "recovery_routed"
+      },
+      {
+        "last_event_seq": 29,
+        "iteration": 1,
+        "seq": 30,
+        "kind": "run_checkpoint"
+      },
+      {
+        "seq": 31,
+        "kind": "recovery_routed"
+      },
+      {
+        "dimension": "model_calls",
+        "seq": 32,
+        "kind": "budget_updated"
+      },
+      {
+        "seq": 33,
+        "kind": "step_started"
+      },
+      {
+        "seq": 34,
+        "kind": "model_call"
+      },
+      {
+        "seq": 35,
+        "kind": "step_finished"
+      },
+      {
+        "seq": 36,
+        "kind": "verification_suppressed"
+      },
+      {
+        "seq": 37,
+        "kind": "verification_started"
+      },
+      {
+        "seq": 38,
+        "kind": "verification_result"
+      },
+      {
+        "seq": 39,
+        "kind": "verification_result"
+      },
+      {
+        "seq": 40,
+        "kind": "verification_finished"
+      },
+      {
+        "seq": 41,
+        "kind": "recovery_routed"
+      },
+      {
+        "last_event_seq": 41,
+        "iteration": 2,
+        "seq": 42,
+        "kind": "run_checkpoint"
+      },
+      {
+        "run_id": "run-05f63bf32438",
+        "status": "succeeded/checks_passed",
+        "seq": 43,
+        "kind": "run_finished"
+      }
+    ]
+  },
+  "function_calling_runner": {
+    "content_exactly_once": true,
+    "approvals_asked": 0,
+    "result": {
+      "run_id": "run-be58902da45f",
+      "status": "succeeded",
+      "finish_reason": "checks_passed",
+      "reason": "所有必需检查在最终版本上通过。",
+      "changed_files": {
+        "log.py": "04974a0194333115216d07707d22a4c1a4ef12074220e9c273b7f8f503d33ea2"
+      },
+      "unresolved_changes": 0,
+      "resumed_from": "run-5ee702ab7ead",
+      "budget_used": {
+        "model_calls": 2,
+        "tool_calls": 2,
+        "repairs": 0,
+        "seconds": 0.344
+      },
+      "tool_calls": 2
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/tasks/no-such-task"
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": "unknown_task",
+      "message": "没有这个任务：'no-such-task'。",
+      "details": null
+    }
+  }
+}

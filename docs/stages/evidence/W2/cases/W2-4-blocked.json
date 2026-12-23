@@ -1,0 +1,42 @@
+{
+  "status": "blocked",
+  "finish_reason": "key_operation_rejected",
+  "reason": "用户拒绝了关键操作：write_file（User rejected the tool call.）。没有可行的替代操作，运行停止。",
+  "final_response": "Writing.",
+  "changed_files": {},
+  "unresolved_changes": 0,
+  "checks": [],
+  "unmet": [
+    "要求修改代码，但没有任何有效变更"
+  ],
+  "rejected": [
+    {
+      "tool_name": "write_file",
+      "reason": "User rejected the tool call.",
+      "by": "user"
+    }
+  ],
+  "commit": "",
+  "commit_skipped": "",
+  "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 78,
+    "output_tokens": 19,
+    "cost_usd": null,
+    "estimated": true
+  },
+  "error": "",
+  "event_kinds": [
+    "run_started",
+    "step_started",
+    "model_call",
+    "tool_call",
+    "run_finished"
+  ],
+  "terminal_events": 1,
+  "cli_lines": [
+    "[run] blocked — missing: 要求修改代码，但没有任何有效变更 (用户拒绝了关键操作：write_file（User rejected the tool call.）。没有可行的替代操作，运行停止。)"
+  ],
+  "warnings": []
+}

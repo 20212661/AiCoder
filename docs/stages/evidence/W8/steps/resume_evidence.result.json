@@ -1,0 +1,14 @@
+{
+  "document": "docs/resume-evidence.md",
+  "paths_and_tests_checked": 155,
+  "missing": [],
+  "negative_case_section": true,
+  "negative_case_parts": {
+    "触发条件": true,
+    "系统响应": true,
+    "仍有的限制": true,
+    "下一步": true
+  },
+  "no_improvement_claim": true,
+  "claims": 13
+}

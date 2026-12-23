@@ -1,0 +1,25 @@
+
+> aicoder-tui@0.2.0 test
+> vitest run
+
+
+ RUN  v3.2.7 <repo>/aicoder-tui
+
+ ✓ tests/approvalStore.test.ts (5 tests) 12ms
+ ✓ tests/planStore.test.ts (4 tests) 12ms
+ ✓ tests/chatStore.test.ts (7 tests) 34ms
+ ✓ tests/markdown.test.ts (13 tests) 31ms
+ ✓ tests/rpcClient.test.ts (7 tests) 30ms
+ ✓ tests/runStore.test.ts (19 tests) 28ms
+ ✓ tests/runFixtures.test.ts (15 tests) 47ms
+ ✓ tests/notifications.test.ts (8 tests) 19ms
+ ✓ tests/configStore.test.ts (6 tests) 7ms
+ ✓ tests/layout.test.tsx (7 tests) 144ms
+
+ Test Files  10 passed (10)
+      Tests  91 passed (91)
+   Start at  01:40:55
+   Duration  3.09s (transform 2.35s, setup 0ms, collect 6.56s, tests 362ms, environment 4ms, prepare 3.99s)
+
+
+exit=0 seconds=4.6

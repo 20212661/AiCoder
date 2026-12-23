@@ -1,0 +1,57 @@
+{
+  "case": "W1-3-identical",
+  "phase": "done",
+  "loop_count": 2,
+  "files": {
+    "calc.py": {
+      "sha256": "680df8de3e5c095d92660cec6dbc7bc25af0ccd1151d6666441cca6f1d19a725",
+      "bytes": 34
+    }
+  },
+  "ledger": {
+    "created": [],
+    "modified": [],
+    "deleted": [],
+    "versions": {},
+    "unresolved": 0
+  },
+  "subprocess_calls": [],
+  "verification_events": [],
+  "tool_events": [
+    {
+      "iteration": 0,
+      "kind": "tool_call",
+      "payload": {
+        "step_id": "90ac61c8-7c49-4789-9cbf-cee8986fa442",
+        "tool_name": "write_file",
+        "tool_input": {
+          "path": "calc.py",
+          "content": "def add(a, b):\n    return a + b\n"
+        }
+      }
+    },
+    {
+      "iteration": 0,
+      "kind": "tool_result",
+      "payload": {
+        "step_id": "90ac61c8-7c49-4789-9cbf-cee8986fa442",
+        "observation": "Updated calc.py (32 bytes) (content unchanged)\n\nThe file content was successfully saved.",
+        "tool_meta": {
+          "success": true,
+          "rejected": false,
+          "tool_name": "write_file",
+          "summary": "Tool 'write_file' succeeded.",
+          "effects": [
+            {
+              "action": "unchanged",
+              "path": "calc.py",
+              "before": "680df8de3e5c095d92660cec6dbc7bc25af0ccd1151d6666441cca6f1d19a725",
+              "after": "680df8de3e5c095d92660cec6dbc7bc25af0ccd1151d6666441cca6f1d19a725",
+              "tool": "write_file"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

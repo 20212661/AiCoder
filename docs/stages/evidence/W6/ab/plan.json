@@ -1,0 +1,254 @@
+{
+  "config": {
+    "name": "repair-loop",
+    "question": "Does the bounded repair loop make more tasks pass the external judge?",
+    "tasks": [
+      "repair_pop_order",
+      "repair_syntax_error",
+      "repair_discount_bounds",
+      "fix_in_billing_project",
+      "move_helper_module",
+      "add_validation"
+    ],
+    "model": "",
+    "repeats": 3,
+    "seed": 20261218,
+    "groups": {
+      "A": {
+        "label": "repair off",
+        "budget": [
+          "max_repairs=0"
+        ]
+      },
+      "B": {
+        "label": "repair on (default)",
+        "budget": [
+          "max_repairs=2"
+        ]
+      }
+    },
+    "approve": "edit",
+    "max_total_usd": null,
+    "timeout_s": 1200.0
+  },
+  "config_hash": "86bfe09416d36519",
+  "commit": "0817b128a8c0 + uncommitted changes",
+  "slots": [
+    {
+      "index": 1,
+      "round": 1,
+      "task_id": "repair_pop_order",
+      "group": "B"
+    },
+    {
+      "index": 2,
+      "round": 1,
+      "task_id": "add_validation",
+      "group": "B"
+    },
+    {
+      "index": 3,
+      "round": 1,
+      "task_id": "repair_discount_bounds",
+      "group": "B"
+    },
+    {
+      "index": 4,
+      "round": 1,
+      "task_id": "fix_in_billing_project",
+      "group": "B"
+    },
+    {
+      "index": 5,
+      "round": 1,
+      "task_id": "repair_syntax_error",
+      "group": "B"
+    },
+    {
+      "index": 6,
+      "round": 1,
+      "task_id": "repair_syntax_error",
+      "group": "A"
+    },
+    {
+      "index": 7,
+      "round": 1,
+      "task_id": "add_validation",
+      "group": "A"
+    },
+    {
+      "index": 8,
+      "round": 1,
+      "task_id": "move_helper_module",
+      "group": "A"
+    },
+    {
+      "index": 9,
+      "round": 1,
+      "task_id": "repair_discount_bounds",
+      "group": "A"
+    },
+    {
+      "index": 10,
+      "round": 1,
+      "task_id": "move_helper_module",
+      "group": "B"
+    },
+    {
+      "index": 11,
+      "round": 1,
+      "task_id": "repair_pop_order",
+      "group": "A"
+    },
+    {
+      "index": 12,
+      "round": 1,
+      "task_id": "fix_in_billing_project",
+      "group": "A"
+    },
+    {
+      "index": 13,
+      "round": 2,
+      "task_id": "repair_discount_bounds",
+      "group": "B"
+    },
+    {
+      "index": 14,
+      "round": 2,
+      "task_id": "repair_syntax_error",
+      "group": "A"
+    },
+    {
+      "index": 15,
+      "round": 2,
+      "task_id": "move_helper_module",
+      "group": "B"
+    },
+    {
+      "index": 16,
+      "round": 2,
+      "task_id": "repair_pop_order",
+      "group": "B"
+    },
+    {
+      "index": 17,
+      "round": 2,
+      "task_id": "repair_pop_order",
+      "group": "A"
+    },
+    {
+      "index": 18,
+      "round": 2,
+      "task_id": "add_validation",
+      "group": "B"
+    },
+    {
+      "index": 19,
+      "round": 2,
+      "task_id": "move_helper_module",
+      "group": "A"
+    },
+    {
+      "index": 20,
+      "round": 2,
+      "task_id": "repair_syntax_error",
+      "group": "B"
+    },
+    {
+      "index": 21,
+      "round": 2,
+      "task_id": "add_validation",
+      "group": "A"
+    },
+    {
+      "index": 22,
+      "round": 2,
+      "task_id": "fix_in_billing_project",
+      "group": "B"
+    },
+    {
+      "index": 23,
+      "round": 2,
+      "task_id": "fix_in_billing_project",
+      "group": "A"
+    },
+    {
+      "index": 24,
+      "round": 2,
+      "task_id": "repair_discount_bounds",
+      "group": "A"
+    },
+    {
+      "index": 25,
+      "round": 3,
+      "task_id": "repair_syntax_error",
+      "group": "B"
+    },
+    {
+      "index": 26,
+      "round": 3,
+      "task_id": "repair_discount_bounds",
+      "group": "B"
+    },
+    {
+      "index": 27,
+      "round": 3,
+      "task_id": "repair_pop_order",
+      "group": "A"
+    },
+    {
+      "index": 28,
+      "round": 3,
+      "task_id": "repair_pop_order",
+      "group": "B"
+    },
+    {
+      "index": 29,
+      "round": 3,
+      "task_id": "add_validation",
+      "group": "B"
+    },
+    {
+      "index": 30,
+      "round": 3,
+      "task_id": "move_helper_module",
+      "group": "A"
+    },
+    {
+      "index": 31,
+      "round": 3,
+      "task_id": "move_helper_module",
+      "group": "B"
+    },
+    {
+      "index": 32,
+      "round": 3,
+      "task_id": "fix_in_billing_project",
+      "group": "B"
+    },
+    {
+      "index": 33,
+      "round": 3,
+      "task_id": "add_validation",
+      "group": "A"
+    },
+    {
+      "index": 34,
+      "round": 3,
+      "task_id": "fix_in_billing_project",
+      "group": "A"
+    },
+    {
+      "index": 35,
+      "round": 3,
+      "task_id": "repair_discount_bounds",
+      "group": "A"
+    },
+    {
+      "index": 36,
+      "round": 3,
+      "task_id": "repair_syntax_error",
+      "group": "A"
+    }
+  ]
+}

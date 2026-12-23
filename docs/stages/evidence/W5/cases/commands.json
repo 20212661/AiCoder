@@ -1,0 +1,50 @@
+{
+  "slash_tasks": [
+    "RUN                STATUS          OPEN  SESSION        GOAL",
+    "run-918f04018fc3   interrupted        1  s-crash        add g() to log.py",
+    "run-f4c2040a3c7e   succeeded          0  s-done         say hello",
+    "Interrupted attempts are continued with an explicit command — a plain message starts a new task and approves nothing:",
+    "  /resume-task run-918f04018fc3    add g() to log.py"
+  ],
+  "slash_task_diff": [
+    "Task task-67771236a671 — attempt run-918f04018fc3 (interrupted) — goal: add g() to log.py",
+    "Interrupted task task-67771236a671 (run run-918f04018fc3, session s-crash) — goal: add g() to log.py",
+    "  stopped after iteration 1 at event seq 7 (no checkpoint was written; the whole log was replayed)",
+    "  completed steps (0):",
+    "  pending actions (1):",
+    "    - edit_file log.py: write landed before the process ended (verified by digest) — recorded, not repeated",
+    "  remaining budget: model calls 1/12, tool calls 1/60, time 10/900.0 s — what the interrupted attempt used is not given back",
+    "  conflicts (0):"
+  ],
+  "slash_task_diff_after_a_user_edit": [
+    "Task task-67771236a671 — attempt run-918f04018fc3 (interrupted) — goal: add g() to log.py",
+    "Interrupted task task-67771236a671 (run run-918f04018fc3, session s-crash) — goal: add g() to log.py",
+    "  stopped after iteration 1 at event seq 7 (no checkpoint was written; the whole log was replayed)",
+    "  completed steps (0):",
+    "  pending actions (1):",
+    "    - edit_file log.py: outcome unknown — NOT re-run unless you say so",
+    "  remaining budget: model calls 1/12, tool calls 1/60, time 10/900.0 s — what the interrupted attempt used is not given back",
+    "  conflicts (1):",
+    "    - log.py: changed since the run last saw it (recorded 2f02d7e80400, now f74cb914badc, about edit_file) — the current content is kept, nothing is overwritten",
+    "  git diff of the task's files (1): log.py",
+    "    diff --git a/log.py b/log.py",
+    "    index b859599..5acd3b6 100644",
+    "    --- a/log.py",
+    "    +++ b/log.py",
+    "    @@ -1,2 +1 @@",
+    "    -def f():",
+    "    -    return 1",
+    "    +changed by the user"
+  ],
+  "aicoder_tasks": {
+    "exit": 0,
+    "lines": [
+      "RUN                STATUS          OPEN  SESSION        GOAL",
+      "run-918f04018fc3   interrupted        1  s-crash        add g() to log.py",
+      "run-f4c2040a3c7e   succeeded          0  s-done         say hello",
+      "",
+      "Interrupted attempts are continued with an explicit command — a plain message starts a new task and approves nothing:",
+      "  /resume-task run-918f04018fc3    add g() to log.py"
+    ]
+  }
+}

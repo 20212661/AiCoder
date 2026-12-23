@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+      "workspace": "divider-c",
+      "goal": "divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。",
+      "idempotencyKey": "bad-3"
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": "unknown_workspace",
+      "message": "未登记的工作区 'divider-c'。可用的工作区：[cancel-sample, overflow-target, kill-sample, iso-b, iso-a, sse-sample, restart-queued, crash-sample, queue-target, divider-a, hold-cancel, fill-3, fill-2, fill-1, restart-hold-2, restart-hold]",
+      "details": null
+    }
+  }
+}

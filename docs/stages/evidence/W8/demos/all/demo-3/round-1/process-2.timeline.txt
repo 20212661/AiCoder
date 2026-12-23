@@ -1,0 +1,4 @@
+seq  kind               what
+------------------------------------------------------------------------------
+ 10  run_started        resumed_from=run-25cf7518dbc6
+ 11  run_finished       status=failed finish_reason=requirement_unmet resumed_from=run-25cf7518dbc6

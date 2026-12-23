@@ -1,0 +1,107 @@
+{
+  "demo": "4",
+  "title": "负面案例：自称完成，却不修",
+  "model": "scripted model — not a model result",
+  "needs": [
+    "JDK 17+",
+    "Maven wrapper（首次运行需联网）"
+  ],
+  "input": [
+    "需求：按状态分页查询订单，保留旧接口兼容性（需求见 README.md）。",
+    "脚本：与演示 2 相同的首版补丁和一句“完成”；之后脚本用完，模型再没有新的回答。",
+    "命令：同演示 1。"
+  ],
+  "expects": [
+    "模型说“完成”时 project_tests failed（同一个分页边界错误）；运行不接受这次“完成”，给出一轮修复机会。",
+    "模型没有任何改动：运行判定“同一错误、没有进展”，提前停止——failed / checks_failed，退出码 1；修复只用了 1 轮，没有变化的版本没有被重试。",
+    "不提交：HEAD 不变，工作区里留着首版补丁；外部判定器按需求判不通过——分页边界、跨页不重不漏、空结果三条抛异常，只有旧接口兼容和状态筛选两条通过。"
+  ],
+  "reset": "每次运行都把 examples/order-service 复制到 <out>/workspace（不带 target/），初始化成独立的 Git 仓库并提交一次；重跑即重置。",
+  "observed": {
+    "exit_code": 1,
+    "events": 42,
+    "seconds": 43.9,
+    "status": "failed",
+    "finish_reason": "checks_failed",
+    "reason": "必需检查再次失败，且上次提醒后工作区没有变化（同一错误、没有进展），停止重试：com.example.orders.OrderServicePagingTest.statusWithoutOrdersHasAnEmptyFirstPage, com.example.orders.OrderServicePagingTest.everyPageTogetherIsExactlyOneStatus, com.example.orders.OrderServicePagingTest.lastPageMayBePartial, com.example.orders.OrderServicePagingTest.pagesBeyondTheEndAreEmpty",
+    "repair_rounds": 1,
+    "usage": {
+      "model_calls": 3,
+      "tool_calls": 4,
+      "input_tokens": 11635,
+      "output_tokens": 17,
+      "cost_usd": null,
+      "estimated": true,
+      "token_quality": "estimated",
+      "model_attempts": 3,
+      "unknown_calls": 0
+    },
+    "changed_files": [
+      "src/main/java/com/example/orders/OrderController.java",
+      "src/main/java/com/example/orders/OrderPage.java",
+      "src/main/java/com/example/orders/OrderService.java",
+      "src/test/java/com/example/orders/OrderServicePagingTest.java"
+    ],
+    "commit": "",
+    "commit_skipped": "",
+    "unmet": [
+      "必需检查未通过：project_tests src/main/java/com/example/orders/OrderController.java, src/main/java/com/example/orders/OrderPage.java, src/main/java/com/example/orders/OrderService.java, src/test/java/com/example/orders/OrderServicePagingTest.java"
+    ],
+    "project_tests": [
+      {
+        "status": "failed",
+        "order_service_version": "db52245788d4",
+        "failures": [
+          "statusWithoutOrdersHasAnEmptyFirstPage",
+          "everyPageTogetherIsExactlyOneStatus",
+          "lastPageMayBePartial",
+          "pagesBeyondTheEndAreEmpty"
+        ]
+      }
+    ],
+    "external_judge": {
+      "passed": 2,
+      "total": 5,
+      "by_id": {
+        "old_api_compatible": "passed",
+        "cross_page_no_dup_no_loss": "error",
+        "empty_result": "error",
+        "page_boundary": "error",
+        "status_filter": "passed"
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "退出码为 1（failed）",
+      "ok": true,
+      "detail": "exit 1"
+    },
+    {
+      "name": "流合约成立",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "终态 failed / checks_failed，原因写明“没有进展”",
+      "ok": true,
+      "detail": "必需检查再次失败，且上次提醒后工作区没有变化（同一错误、没有进展），停止重试：com.example.orders.OrderServicePagingTest.statusWithoutOrdersHasAnEmptyFirstPage, com.example.orders.OrderServicePagingTest.everyPageTogetherIsExactlyOneStatus, com.example.orders.OrderServicePagingTest.lastPageMayBePartial, com.example.orders.OrderServicePagingTest.pagesBeyondTheEndAreEmpty"
+    },
+    {
+      "name": "project_tests 只失败过一次（同一个分页边界错误），修复机会给了 1 轮，模型调用 3 次",
+      "ok": true,
+      "detail": "project_tests=['failed'] repair_rounds=1 model=3"
+    },
+    {
+      "name": "不提交：HEAD 不变，磁盘上还是首版补丁",
+      "ok": true,
+      "detail": "commit=''"
+    },
+    {
+      "name": "外部判定器判不通过：分页边界、跨页不重不漏、空结果三条失败，旧接口兼容和状态筛选两条通过",
+      "ok": true,
+      "detail": "2/5 passed: {\"old_api_compatible\": \"passed\", \"cross_page_no_dup_no_loss\": \"error\", \"empty_result\": \"error\", \"page_boundary\": \"error\", \"status_filter\": \"passed\"}"
+    }
+  ],
+  "passed": true
+}

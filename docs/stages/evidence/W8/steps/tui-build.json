@@ -1,0 +1,22 @@
+{
+  "command": "<node-dir>\\npm.CMD run build",
+  "cwd": "<clean>\\aicoder-tui",
+  "exit_code": 0,
+  "seconds": 9.2,
+  "lines": 15,
+  "output": "steps/tui-build.txt",
+  "tail": [
+    "CLI Using tsconfig: tsconfig.json",
+    "CLI tsup v8.5.1",
+    "CLI Using tsup config: <clean>\\aicoder-tui\\tsup.config.ts",
+    "CLI Target: node18",
+    "CLI Cleaning output folder",
+    "ESM Build start",
+    "ESM dist\\index.js     81.76 KB",
+    "ESM dist\\index.js.map 153.87 KB",
+    "ESM ⚡️ Build success in 93ms",
+    "DTS Build start",
+    "DTS ⚡️ Build success in 3246ms",
+    "DTS dist\\index.d.ts 20.00 B"
+  ]
+}

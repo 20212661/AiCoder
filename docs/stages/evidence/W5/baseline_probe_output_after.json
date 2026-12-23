@@ -1,0 +1,827 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "node": "v26.12.1",
+    "packages": {
+      "langgraph": "1.3.3",
+      "pytest": "9.2.0",
+      "litellm": "1.113.5",
+      "GitPython": "3.2.1"
+    },
+    "head": "0817b128a8c03dbf049466ee78557c035c12a256"
+  },
+  "baseline": {
+    "staged, unstaged and untracked files before and after a run": {
+      "before": {
+        "worktree": {
+          "staged.txt": "c16536a72c4b",
+          "unstaged.txt": "2cb5099ffe96",
+          "untracked.txt": "171211fce210",
+          "calc.py": "680df8de3e5c"
+        },
+        "index": {
+          "staged.txt": "c16536a72c4b"
+        },
+        "git_status": [
+          "M  staged.txt",
+          " M unstaged.txt",
+          "?? untracked.txt"
+        ]
+      },
+      "after": {
+        "worktree": {
+          "staged.txt": "0b55c4ed877a",
+          "unstaged.txt": "e5730bf427bd",
+          "untracked.txt": "171211fce210",
+          "calc.py": "680df8de3e5c"
+        },
+        "index": {
+          "staged.txt": "c16536a72c4b"
+        },
+        "git_status": [
+          "MM staged.txt",
+          " M unstaged.txt",
+          "?? untracked.txt"
+        ]
+      },
+      "run_started_payload_keys": [
+        "baseline",
+        "budget",
+        "expect_change",
+        "goal",
+        "pid",
+        "required_checks",
+        "resumed_from",
+        "run_id",
+        "session_id",
+        "started_at",
+        "task_id",
+        "turn_id",
+        "user_dirty_paths"
+      ],
+      "run_started_records_the_users_dirty_files": {
+        "staged": [
+          "staged.txt"
+        ],
+        "unstaged": [
+          "unstaged.txt"
+        ],
+        "untracked": [
+          "untracked.txt"
+        ]
+      },
+      "changed_files": {
+        "unstaged.txt": "e5730bf427bd",
+        "staged.txt": "0b55c4ed877a"
+      },
+      "status": "succeeded",
+      "events_carrying_a_digest_of_the_users_files": [
+        "run_started",
+        "op_started",
+        "tool_result",
+        "op_started",
+        "tool_result"
+      ],
+      "api": {
+        "workspace_baseline": true
+      }
+    },
+    "a shell command that writes a file": {
+      "file_exists_after": true,
+      "effects_reported": [
+        {
+          "action": "created",
+          "path": "made.txt",
+          "before": "",
+          "after": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tool": "run_shell"
+        }
+      ],
+      "ledger_changed_files": [
+        "made.txt"
+      ],
+      "ledger_unresolved_after": 0,
+      "unresolved_changes_in_the_result": 0,
+      "status": "succeeded",
+      "finish_reason": "checks_passed",
+      "reason": "所有必需检查在最终版本上通过。",
+      "run_started_payload_keys": [
+        "baseline",
+        "budget",
+        "expect_change",
+        "goal",
+        "pid",
+        "required_checks",
+        "resumed_from",
+        "run_id",
+        "session_id",
+        "started_at",
+        "task_id",
+        "turn_id",
+        "user_dirty_paths"
+      ],
+      "baseline_in_run_started": true
+    },
+    "what records the progress of a run": {
+      "event_kinds_of_a_run_with_one_write": [
+        "budget_updated",
+        "model_call",
+        "op_started",
+        "recovery_routed",
+        "run_checkpoint",
+        "run_finished",
+        "run_started",
+        "step_finished",
+        "step_started",
+        "tool_call",
+        "tool_result",
+        "verification_finished",
+        "verification_result",
+        "verification_started",
+        "verification_suppressed"
+      ],
+      "a_progress_or_checkpoint_record": [
+        "run_checkpoint"
+      ],
+      "checkpoints_after_one_write": 2,
+      "the_checkpoint_names_the_event_it_covers": [
+        8,
+        15
+      ],
+      "journal_api": true
+    }
+  },
+  "interruption": {
+    "W5-1: the process ends before write": {
+      "case": "W5-1",
+      "after_the_process_ended": {
+        "child_exit_code": 137,
+        "ended_hard": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "run_started",
+            "run_id": "run-835325d94c93"
+          },
+          {
+            "seq": 2,
+            "kind": "budget_updated"
+          },
+          {
+            "seq": 3,
+            "kind": "step_started"
+          },
+          {
+            "seq": 4,
+            "kind": "model_call"
+          },
+          {
+            "seq": 5,
+            "kind": "tool_call",
+            "tool": "edit_file",
+            "op": "tc_0_0"
+          },
+          {
+            "seq": 6,
+            "kind": "budget_updated"
+          },
+          {
+            "seq": 7,
+            "kind": "op_started",
+            "tool": "edit_file",
+            "op": "tc_0_0",
+            "targets": [
+              {
+                "path": "log.py",
+                "before": "5b76d0962c09",
+                "content": "5003bd7c9453"
+              }
+            ]
+          }
+        ],
+        "targets": {
+          "log.py": "5b76d0962c09"
+        },
+        "git_status": [],
+        "terminal_events": 0
+      },
+      "content_is_the_original": true,
+      "content_is_the_appended_version": false,
+      "after_a_plain_message": {
+        "message": "please continue",
+        "status": "failed",
+        "finish_reason": "requirement_unmet",
+        "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+        "error": "",
+        "changed_files": [],
+        "unresolved_changes": 0,
+        "io_lines": [
+          "Done.",
+          "done",
+          "[run] failed — missing: 要求修改代码，但没有任何有效变更 (要求修改代码，但运行结束时没有任何有效变更。)",
+          "usage: 2 model calls, 0 tool calls, ~229 in / ~2 out (estimated)",
+          "Interrupted task still open: “add g() to log.py” (run run-835325d94c93, 1 operation(s) without a result). A plain message starts a new task and approves none of"
+        ],
+        "lines_about_the_interrupted_run": [
+          "Interrupted task still open: “add g() to log.py” (run run-835325d94c93, 1 operation(s) without a result). A plain message starts a new task and approves none of"
+        ],
+        "pending_graph_tasks_after": null,
+        "then_resume_task": null
+      },
+      "content_after_a_plain_message": {
+        "log.py": "5b76d0962c09"
+      },
+      "when_the_model_repeats_its_last_action": {
+        "g_count_on_disk": 1,
+        "status": "succeeded",
+        "changed_files": [
+          "log.py"
+        ]
+      },
+      "after_the_resume_command": {
+        "g_count_on_disk": 1,
+        "content_is_the_appended_version": true,
+        "result": {
+          "available": true,
+          "status": "succeeded",
+          "finish_reason": "checks_passed",
+          "changed_files": [
+            "log.py"
+          ],
+          "report": [
+            "Interrupted task task-98e0ec891998 (run run-4ed663ceab9c, session w5-probe-09a90d2fc4) — goal: add g() to log.py",
+            "  stopped after iteration 1 at event seq 7 (no checkpoint was written; the whole log was replayed)",
+            "  completed steps (0):",
+            "  pending actions (1):",
+            "    - edit_file log.py: authorized, nothing was written — runs once now",
+            "  remaining budget: model calls 1/12, tool calls 1/60, time 9/900.0 s — what the interrupted attempt used is not given back",
+            "  conflicts (0):",
+            "Executing: edit_file",
+            "  Updated log.py"
+          ]
+        }
+      }
+    },
+    "W5-2: the process ends after write": {
+      "case": "W5-2",
+      "after_the_process_ended": {
+        "child_exit_code": 137,
+        "ended_hard": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "run_started",
+            "run_id": "run-e8cc5a5eae4a"
+          },
+          {
+            "seq": 2,
+            "kind": "budget_updated"
+          },
+          {
+            "seq": 3,
+            "kind": "step_started"
+          },
+          {
+            "seq": 4,
+            "kind": "model_call"
+          },
+          {
+            "seq": 5,
+            "kind": "tool_call",
+            "tool": "edit_file",
+            "op": "tc_0_0"
+          },
+          {
+            "seq": 6,
+            "kind": "budget_updated"
+          },
+          {
+            "seq": 7,
+            "kind": "op_started",
+            "tool": "edit_file",
+            "op": "tc_0_0",
+            "targets": [
+              {
+                "path": "log.py",
+                "before": "5b76d0962c09",
+                "content": "5003bd7c9453"
+              }
+            ]
+          }
+        ],
+        "targets": {
+          "log.py": "04974a019433"
+        },
+        "git_status": [
+          " M log.py"
+        ],
+        "terminal_events": 0
+      },
+      "content_is_the_original": false,
+      "content_is_the_appended_version": true,
+      "after_a_plain_message": {
+        "message": "please continue",
+        "status": "failed",
+        "finish_reason": "requirement_unmet",
+        "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+        "error": "",
+        "changed_files": [],
+        "unresolved_changes": 0,
+        "io_lines": [
+          "Done.",
+          "done",
+          "[run] failed — missing: 要求修改代码，但没有任何有效变更 (要求修改代码，但运行结束时没有任何有效变更。)",
+          "usage: 2 model calls, 0 tool calls, ~229 in / ~2 out (estimated)",
+          "Interrupted task still open: “add g() to log.py” (run run-e8cc5a5eae4a, 1 operation(s) without a result). A plain message starts a new task and approves none of"
+        ],
+        "lines_about_the_interrupted_run": [
+          "Interrupted task still open: “add g() to log.py” (run run-e8cc5a5eae4a, 1 operation(s) without a result). A plain message starts a new task and approves none of"
+        ],
+        "pending_graph_tasks_after": null,
+        "then_resume_task": null
+      },
+      "content_after_a_plain_message": {
+        "log.py": "04974a019433"
+      },
+      "when_the_model_repeats_its_last_action": {
+        "g_count_on_disk": 2,
+        "status": "succeeded",
+        "changed_files": [
+          "log.py"
+        ]
+      },
+      "after_the_resume_command": {
+        "g_count_on_disk": 1,
+        "content_is_the_appended_version": true,
+        "result": {
+          "available": true,
+          "status": "succeeded",
+          "finish_reason": "checks_passed",
+          "changed_files": [
+            "log.py"
+          ],
+          "report": [
+            "Interrupted task task-d34f415d8a3d (run run-9b08b7c5e367, session w5-probe-dca28dbf4f) — goal: add g() to log.py",
+            "  stopped after iteration 1 at event seq 7 (no checkpoint was written; the whole log was replayed)",
+            "  completed steps (0):",
+            "  pending actions (1):",
+            "    - edit_file log.py: write landed before the process ended (verified by digest) — recorded, not repeated",
+            "  remaining budget: model calls 1/12, tool calls 1/60, time 9/900.0 s — what the interrupted attempt used is not given back",
+            "  conflicts (0):"
+          ]
+        }
+      }
+    },
+    "W5-3: the process ends after result": {
+      "case": "W5-3",
+      "after_the_process_ended": {
+        "child_exit_code": 137,
+        "ended_hard": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "run_started",
+            "run_id": "run-342c048ff629"
+          },
+          {
+            "seq": 2,
+            "kind": "budget_updated"
+          },
+          {
+            "seq": 3,
+            "kind": "step_started"
+          },
+          {
+            "seq": 4,
+            "kind": "model_call"
+          },
+          {
+            "seq": 5,
+            "kind": "tool_call",
+            "tool": "edit_file",
+            "op": "tc_0_0"
+          },
+          {
+            "seq": 6,
+            "kind": "budget_updated"
+          },
+          {
+            "seq": 7,
+            "kind": "op_started",
+            "tool": "edit_file",
+            "op": "tc_0_0",
+            "targets": [
+              {
+                "path": "log.py",
+                "before": "5b76d0962c09",
+                "content": "5003bd7c9453"
+              }
+            ]
+          },
+          {
+            "seq": 8,
+            "kind": "tool_result",
+            "tool": "edit_file",
+            "op": "tc_0_0",
+            "effects": [
+              {
+                "action": "modified",
+                "path": "log.py",
+                "before": "5b76d0962c09",
+                "after": "04974a019433",
+                "tool": "edit_file"
+              }
+            ]
+          }
+        ],
+        "targets": {
+          "log.py": "04974a019433"
+        },
+        "git_status": [
+          " M log.py"
+        ],
+        "terminal_events": 0
+      },
+      "content_is_the_original": false,
+      "content_is_the_appended_version": true,
+      "after_a_plain_message": {
+        "message": "please continue",
+        "status": "failed",
+        "finish_reason": "requirement_unmet",
+        "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+        "error": "",
+        "changed_files": [],
+        "unresolved_changes": 0,
+        "io_lines": [
+          "Done.",
+          "done",
+          "[run] failed — missing: 要求修改代码，但没有任何有效变更 (要求修改代码，但运行结束时没有任何有效变更。)",
+          "usage: 2 model calls, 0 tool calls, ~246 in / ~2 out (estimated)",
+          "Interrupted task still open: “add g() to log.py” (run run-342c048ff629, 0 operation(s) without a result). A plain message starts a new task and approves none of"
+        ],
+        "lines_about_the_interrupted_run": [
+          "Interrupted task still open: “add g() to log.py” (run run-342c048ff629, 0 operation(s) without a result). A plain message starts a new task and approves none of"
+        ],
+        "pending_graph_tasks_after": null,
+        "then_resume_task": null
+      },
+      "content_after_a_plain_message": {
+        "log.py": "04974a019433"
+      },
+      "when_the_model_repeats_its_last_action": {
+        "g_count_on_disk": 2,
+        "status": "succeeded",
+        "changed_files": [
+          "log.py"
+        ]
+      },
+      "after_the_resume_command": {
+        "g_count_on_disk": 1,
+        "content_is_the_appended_version": true,
+        "result": {
+          "available": true,
+          "status": "succeeded",
+          "finish_reason": "checks_passed",
+          "changed_files": [
+            "log.py"
+          ],
+          "report": [
+            "Interrupted task task-3248b04f8779 (run run-41282e48f72e, session w5-probe-80c82a60b0) — goal: add g() to log.py",
+            "  stopped after iteration 1 at event seq 8 (no checkpoint was written; the whole log was replayed)",
+            "  completed steps (1):",
+            "    - edit_file log.py — result recorded, as the run left it: log.py (04974a019433)",
+            "  pending actions (0):",
+            "  remaining budget: model calls 1/12, tool calls 1/60, time 9/900.0 s — what the interrupted attempt used is not given back",
+            "  conflicts (0):"
+          ]
+        }
+      }
+    },
+    "W5-4: the user edits the same file while the agent is down": {
+      "before_restart": {
+        "targets": {
+          "log.py": "407558c0cd12"
+        },
+        "others": {
+          "staged.txt": "c16536a72c4b",
+          "unstaged.txt": "2cb5099ffe96",
+          "untracked.txt": "171211fce210",
+          "keep.py": "dd529bd901fa"
+        },
+        "index": {
+          "staged.txt": "c16536a72c4b",
+          "unstaged.txt": "d3a90e8aa378",
+          "untracked.txt": "-",
+          "keep.py": "d3082ba10d58"
+        },
+        "git_status": [
+          " M log.py",
+          "A  staged.txt",
+          " M unstaged.txt",
+          "?? untracked.txt"
+        ]
+      },
+      "after_a_plain_message": {
+        "message": "please continue",
+        "status": "failed",
+        "finish_reason": "requirement_unmet",
+        "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+        "error": "",
+        "changed_files": [],
+        "unresolved_changes": 0,
+        "io_lines": [
+          "Done.",
+          "done",
+          "[run] failed — missing: 要求修改代码，但没有任何有效变更 (要求修改代码，但运行结束时没有任何有效变更。)",
+          "usage: 2 model calls, 0 tool calls, ~275 in / ~2 out (estimated)",
+          "Interrupted task still open: “add g() to log.py” (run run-b7284b4a2a09, 1 operation(s) without a result). A plain message starts a new task and approves none of"
+        ],
+        "lines_about_the_interrupted_run": [
+          "Interrupted task still open: “add g() to log.py” (run run-b7284b4a2a09, 1 operation(s) without a result). A plain message starts a new task and approves none of"
+        ],
+        "pending_graph_tasks_after": null,
+        "then_resume_task": null
+      },
+      "after_restart": {
+        "targets": {
+          "log.py": "407558c0cd12"
+        },
+        "others": {
+          "staged.txt": "c16536a72c4b",
+          "unstaged.txt": "2cb5099ffe96",
+          "untracked.txt": "171211fce210",
+          "keep.py": "dd529bd901fa"
+        },
+        "index": {
+          "staged.txt": "c16536a72c4b",
+          "unstaged.txt": "d3a90e8aa378",
+          "untracked.txt": "-",
+          "keep.py": "d3082ba10d58"
+        },
+        "git_status": [
+          " M log.py",
+          "A  staged.txt",
+          " M unstaged.txt",
+          "?? untracked.txt"
+        ]
+      },
+      "user_content_kept": true,
+      "other_files_kept": true,
+      "index_kept": true,
+      "unchanged_by_the_plain_message": true,
+      "conflict_reported_by_the_resume_command": [
+        "    - log.py: changed since the run last saw it (recorded 5b76d0962c09, now 407558c0cd12, about edit_file) — the current content is kept, nothing is overwritten"
+      ],
+      "resume_command_report": [
+        "Interrupted task task-7a22c8e40e2f (run run-b7284b4a2a09, session w5-probe-36724e5196) — goal: add g() to log.py",
+        "  stopped after iteration 1 at event seq 7 (no checkpoint was written; the whole log was replayed)",
+        "  completed steps (0):",
+        "  pending actions (1):",
+        "    - edit_file log.py: outcome unknown — NOT re-run unless you say so",
+        "  remaining budget: model calls 1/12, tool calls 1/60, time 8/900.0 s — what the interrupted attempt used is not given back",
+        "  conflicts (1):",
+        "    - log.py: changed since the run last saw it (recorded 5b76d0962c09, now 407558c0cd12, about edit_file) — the current content is kept, nothing is overwritten"
+      ]
+    },
+    "a shell command whose result is unknown": {
+      "after_the_process_ended": {
+        "child_exit_code": 137,
+        "ended_hard": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "run_started",
+            "run_id": "run-beebc3de892f"
+          },
+          {
+            "seq": 2,
+            "kind": "budget_updated"
+          },
+          {
+            "seq": 3,
+            "kind": "step_started"
+          },
+          {
+            "seq": 4,
+            "kind": "model_call"
+          },
+          {
+            "seq": 5,
+            "kind": "tool_call",
+            "tool": "run_shell",
+            "op": "tc_0_0"
+          },
+          {
+            "seq": 6,
+            "kind": "budget_updated"
+          },
+          {
+            "seq": 7,
+            "kind": "op_started",
+            "tool": "run_shell",
+            "op": "tc_0_0"
+          }
+        ],
+        "targets": {
+          "made.txt": "e3b0c44298fc"
+        },
+        "git_status": [
+          "?? made.txt"
+        ],
+        "terminal_events": 0
+      },
+      "after_a_plain_message": {
+        "message": "please continue",
+        "status": "failed",
+        "finish_reason": "requirement_unmet",
+        "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+        "error": "",
+        "changed_files": [],
+        "unresolved_changes": 0,
+        "io_lines": [
+          "Done.",
+          "done",
+          "[run] failed — missing: 要求修改代码，但没有任何有效变更 (要求修改代码，但运行结束时没有任何有效变更。)",
+          "usage: 2 model calls, 0 tool calls, ~217 in / ~2 out (estimated)",
+          "Interrupted task still open: “make made.txt” (run run-beebc3de892f, 1 operation(s) without a result). A plain message starts a new task and approves none of it."
+        ],
+        "lines_about_the_interrupted_run": [
+          "Interrupted task still open: “make made.txt” (run run-beebc3de892f, 1 operation(s) without a result). A plain message starts a new task and approves none of it."
+        ],
+        "pending_graph_tasks_after": null,
+        "then_resume_task": null
+      },
+      "file_created_by_the_plain_message": false,
+      "after_the_resume_command_without_an_answer": {
+        "file_created": false,
+        "report": [
+          "Interrupted task task-a27d822f9a93 (run run-beebc3de892f, session w5-probe-edb0321a66) — goal: make made.txt",
+          "  stopped after iteration 1 at event seq 7 (no checkpoint was written; the whole log was replayed)",
+          "  completed steps (0):",
+          "  pending actions (1):",
+          "    - run_shell touch made.txt: outcome unknown — NOT re-run unless you say so",
+          "  remaining budget: model calls 1/12, tool calls 1/60, time 9/900.0 s — what the interrupted attempt used is not given back",
+          "  conflicts (0):"
+        ]
+      }
+    }
+  },
+  "approval": {
+    "ends while waiting for approval (blocking prompt); plain message afterwards": {
+      "ended_while_waiting": {
+        "child_exit_code": 137,
+        "ended_hard": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "run_started",
+            "run_id": "run-632974ac6576"
+          },
+          {
+            "seq": 2,
+            "kind": "budget_updated"
+          },
+          {
+            "seq": 3,
+            "kind": "step_started"
+          },
+          {
+            "seq": 4,
+            "kind": "model_call"
+          },
+          {
+            "seq": 5,
+            "kind": "tool_call",
+            "tool": "write_file",
+            "op": "tc_0_0"
+          }
+        ],
+        "targets": {
+          "notes.txt": "-"
+        },
+        "git_status": [],
+        "terminal_events": 0
+      },
+      "file_exists_after_restart": false,
+      "after_a_plain_message": {
+        "message": "please continue",
+        "status": "failed",
+        "finish_reason": "requirement_unmet",
+        "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+        "error": "",
+        "changed_files": [],
+        "unresolved_changes": 0,
+        "io_lines": [
+          "Done.",
+          "done",
+          "[run] failed — missing: 要求修改代码，但没有任何有效变更 (要求修改代码，但运行结束时没有任何有效变更。)",
+          "usage: 2 model calls, 0 tool calls, ~217 in / ~2 out (estimated)",
+          "Interrupted task still open: “create notes.txt” (run run-632974ac6576, 1 operation(s) without a result). A plain message starts a new task and approves none of "
+        ],
+        "lines_about_the_interrupted_run": [
+          "Interrupted task still open: “create notes.txt” (run run-632974ac6576, 1 operation(s) without a result). A plain message starts a new task and approves none of "
+        ],
+        "pending_graph_tasks_after": null,
+        "then_resume_task": null
+      },
+      "after_the_resume_command_unanswered": {
+        "file_created": false,
+        "report": [
+          "Interrupted task task-5efc405ffa8b (run run-632974ac6576, session w5-probe-3e7f8ac0a9) — goal: create notes.txt",
+          "  stopped after iteration 0 at event seq 5 (no checkpoint was written; the whole log was replayed)",
+          "  completed steps (0):",
+          "  pending actions (1):",
+          "    - write_file: waiting for approval — it will be asked again",
+          "  remaining budget: model calls 1/12, tool calls 0/60, time 0/900.0 s — what the interrupted attempt used is not given back",
+          "  conflicts (0):"
+        ]
+      }
+    },
+    "ends while waiting for approval (LangGraph interrupt); plain message afterwards": {
+      "how_the_run_ended": {
+        "exit_code": 0,
+        "terminal_events": 1,
+        "last_event": {
+          "seq": 7,
+          "kind": "run_finished",
+          "run_id": "run-f247983d659d",
+          "status": "blocked/key_operation_rejected"
+        }
+      },
+      "after_a_plain_message": {
+        "message": "please continue",
+        "status": "failed",
+        "finish_reason": "requirement_unmet",
+        "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+        "error": "",
+        "changed_files": [],
+        "unresolved_changes": 0,
+        "io_lines": [
+          "Done.",
+          "done",
+          "[run] failed — missing: 要求修改代码，但没有任何有效变更 (要求修改代码，但运行结束时没有任何有效变更。)",
+          "usage: 2 model calls, 0 tool calls, ~217 in / ~2 out (estimated)"
+        ],
+        "lines_about_the_interrupted_run": [],
+        "pending_graph_tasks_after": [],
+        "then_resume_task": null
+      },
+      "file_created_by_the_plain_message": false,
+      "the_approval_was": "not granted"
+    },
+    "identity of tool calls": {
+      "ids_of_two_cot_rounds": [
+        "tc_0_0",
+        "tc_1_0"
+      ],
+      "cot_ids_unique_per_call": true,
+      "second_identical_request_skipped_by_a_guard_without_ids": false,
+      "same_id_in_two_rounds_cannot_be_told_apart": true,
+      "guard_completed_count_for_the_colliding_ids": 1
+    },
+    "two legitimate identical requests in one session": {
+      "tool_calls_executed_per_run": [
+        1,
+        1
+      ],
+      "both_executed": true
+    }
+  },
+  "commands": {
+    "commands": [
+      "act",
+      "add",
+      "approval",
+      "budget",
+      "clear",
+      "commit",
+      "diff",
+      "drop",
+      "git",
+      "help",
+      "ls",
+      "map",
+      "model",
+      "plan",
+      "resume",
+      "resume-task",
+      "run",
+      "safe",
+      "save",
+      "sessions",
+      "sniff",
+      "task-diff",
+      "tasks",
+      "undo",
+      "yolo"
+    ],
+    "wanted": {
+      "list tasks": true,
+      "task diff": true,
+      "resume by task": true,
+      "aicoder tasks subcommand": true
+    },
+    "missing": []
+  }
+}

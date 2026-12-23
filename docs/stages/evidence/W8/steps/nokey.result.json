@@ -1,0 +1,6 @@
+{
+  "exit_code": 2,
+  "said_no_key": true,
+  "no_events": true,
+  "output": "steps/nokey-exec.txt"
+}

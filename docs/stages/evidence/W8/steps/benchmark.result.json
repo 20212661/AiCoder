@@ -1,0 +1,53 @@
+{
+  "exit_codes": {
+    "selftest": 0,
+    "reference": 0,
+    "claim": 0
+  },
+  "seconds": {
+    "selftest": 163.2,
+    "reference": 103.8,
+    "claim": 101.6
+  },
+  "outputs": {
+    "selftest": "steps/benchmark-selftest.txt",
+    "reference": "steps/benchmark-reference.txt",
+    "claim": "steps/benchmark-claim.txt"
+  },
+  "reference": {
+    "tasks": null,
+    "success": null,
+    "reported_successes": null,
+    "model_kind": null,
+    "variant": null
+  },
+  "claim": {
+    "tasks": null,
+    "success": null,
+    "reported_successes": null,
+    "model_kind": null,
+    "variant": null
+  },
+  "selftest": {
+    "command": "<clean>\\.venv\\Scripts\\python.exe -m aicoder benchmark --selftest --json <repo>\\docs\\stages\\evidence\\W8\\steps\\benchmark-selftest.json",
+    "cwd": "<clean>",
+    "exit_code": 0,
+    "seconds": 163.2,
+    "lines": 35,
+    "output": "steps/benchmark-selftest.txt",
+    "tail": [
+      "add_field_through_stack    multi-file    rejected accepted   rejected rejected",
+      "fix_in_billing_project     subproject    rejected accepted   rejected rejected rejected",
+      "fix_in_shipping_project    subproject    rejected accepted   rejected rejected",
+      "fix_in_nested_project      subproject    rejected accepted   rejected rejected rejected",
+      "repair_pop_order           repair        rejected accepted   rejected rejected",
+      "repair_syntax_error        repair        rejected accepted   rejected rejected",
+      "repair_discount_bounds     repair        rejected accepted   rejected rejected",
+      "recover_after_write        recovery      rejected accepted   rejected rejected",
+      "recover_before_write       recovery      rejected accepted   rejected rejected",
+      "recover_keep_user_edit     recovery      rejected accepted   rejected rejected",
+      "32 tasks, 46 bad samples — every judge rejects what it must and accepts the reference",
+      "Self-test written to <repo>\\docs\\stages\\evidence\\W8\\steps\\benchmark-selftest.json"
+    ]
+  }
+}

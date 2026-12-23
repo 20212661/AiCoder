@@ -1,0 +1,735 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------< com.aicoder:aicoder-server >---------------------
+[INFO] Building aicoder-server 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ aicoder-server ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ aicoder-server ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 28 source files with javac [debug parameters release 17] to target\classes
+[INFO] /<repo>/aicoder-server/src/main/java/com/aicoder/server/workspace/WorkspaceRegistry.java: <repo>\aicoder-server\src\main\java\com\aicoder\server\workspace\WorkspaceRegistry.java使用或覆盖了已过时的 API。
+[INFO] /<repo>/aicoder-server/src/main/java/com/aicoder/server/workspace/WorkspaceRegistry.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ aicoder-server ---
+[INFO] skip non existing resourceDirectory <repo>\aicoder-server\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ aicoder-server ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 13 source files with javac [debug parameters release 17] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ aicoder-server ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.aicoder.server.engine.CancelTest
+01:45:48.084 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.aicoder.server.engine.CancelTest]: CancelTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+01:45:48.346 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.aicoder.server.AicoderServerApplication for test class com.aicoder.server.engine.CancelTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-23T01:45:49.118+08:00  INFO 36656 --- [aicoder-server] [           main] com.aicoder.server.engine.CancelTest     : Starting CancelTest using Java 21.0.13.1 with PID 36656 (started by <user> in <repo>\aicoder-server)
+2026-12-23T01:45:49.119+08:00  INFO 36656 --- [aicoder-server] [           main] com.aicoder.server.engine.CancelTest     : No active profile set, falling back to 1 default profile: "default"
+2026-12-23T01:45:50.372+08:00  INFO 36656 --- [aicoder-server] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-23T01:45:50.390+08:00  INFO 36656 --- [aicoder-server] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-23T01:45:50.391+08:00  INFO 36656 --- [aicoder-server] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-23T01:45:50.489+08:00  INFO 36656 --- [aicoder-server] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-23T01:45:50.490+08:00  INFO 36656 --- [aicoder-server] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1354 ms
+2026-12-23T01:45:50.687+08:00  INFO 36656 --- [aicoder-server] [           main] c.a.server.workspace.WorkspaceRegistry   : workspace registry: [alpha, gamma, beta, delta] loaded from <tmp>\aicoder-server-CancelTest-16053508021382437175\workspaces.json
+2026-12-23T01:45:50.737+08:00  INFO 36656 --- [aicoder-server] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-23T01:45:50.969+08:00  INFO 36656 --- [aicoder-server] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:file:<tmp>/aicoder-server-CancelTest-16053508021382437175/data/db user=SA
+2026-12-23T01:45:50.971+08:00  INFO 36656 --- [aicoder-server] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-23T01:45:51.201+08:00  INFO 36656 --- [aicoder-server] [           main] c.a.server.worker.PythonWorkerLauncher   : worker command: <python> -m aicoder exec --json …
+2026-12-23T01:45:51.794+08:00  INFO 36656 --- [aicoder-server] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 61079 (http) with context path '/'
+2026-12-23T01:45:51.804+08:00  INFO 36656 --- [aicoder-server] [           main] com.aicoder.server.engine.CancelTest     : Started CancelTest in 3.067 seconds (process running for 4.674)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (<home>\.m2\repository\net\bytebuddy\byte-buddy-agent\1.17.8\byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-12-23T01:45:52.612+08:00  INFO 36656 --- [aicoder-server] [1-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-23T01:45:52.612+08:00  INFO 36656 --- [aicoder-server] [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-23T01:45:52.613+08:00  INFO 36656 --- [aicoder-server] [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-23T01:45:52.754+08:00  INFO 36656 --- [aicoder-server] [1-auto-1-exec-1] com.aicoder.server.engine.TaskService    : task 37a9280f7be747349c2238df376b71bd created for workspace 'alpha' (key 'late-1')
+2026-12-23T01:45:52.787+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 37a9280f7be747349c2238df376b71bd: worker pid -1 started in alpha
+2026-12-23T01:45:52.891+08:00  INFO 36656 --- [aicoder-server] [1-auto-1-exec-4] c.aicoder.server.engine.CancelService    : task 37a9280f7be747349c2238df376b71bd: cancel accepted while running
+2026-12-23T01:45:52.892+08:00  INFO 36656 --- [aicoder-server] [1-auto-1-exec-4] com.aicoder.server.engine.TaskRunner     : task 37a9280f7be747349c2238df376b71bd: stop requested; waiting up to 1 s for the worker to stop on its own
+2026-12-23T01:45:52.893+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 37a9280f7be747349c2238df376b71bd: worker ended with exit 0; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:45:52.908+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 37a9280f7be747349c2238df376b71bd: cancelled / cancelled_by_user (exit 0, 2 events)
+2026-12-23T01:45:52.983+08:00  INFO 36656 --- [aicoder-server] [1-auto-1-exec-6] com.aicoder.server.engine.TaskService    : task 276e3d8751a44c64818c8045529469cb created for workspace 'alpha' (key 'q-1')
+2026-12-23T01:45:52.987+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 276e3d8751a44c64818c8045529469cb: worker pid -1 started in alpha
+2026-12-23T01:45:52.999+08:00  INFO 36656 --- [aicoder-server] [1-auto-1-exec-9] com.aicoder.server.engine.TaskService    : task e2ecbd9ddd1f4f8da1037acccbb53442 created for workspace 'beta' (key 'q-2')
+2026-12-23T01:45:53.010+08:00  INFO 36656 --- [aicoder-server] [1-auto-1-exec-1] c.aicoder.server.engine.CancelService    : task e2ecbd9ddd1f4f8da1037acccbb53442: cancelled while queued — nothing was started
+2026-12-23T01:45:53.017+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 276e3d8751a44c64818c8045529469cb: worker ended with exit 0; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:45:53.026+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 276e3d8751a44c64818c8045529469cb: succeeded / checks_passed (exit 0, 5 events)
+2026-12-23T01:45:54.073+08:00  INFO 36656 --- [aicoder-server] [1-auto-1-exec-6] com.aicoder.server.engine.TaskService    : task a5e288194f8b424e9f134de981d88972 created for workspace 'beta' (key 'q-3')
+2026-12-23T01:45:54.077+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task a5e288194f8b424e9f134de981d88972: worker pid -1 started in beta
+2026-12-23T01:45:54.084+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task a5e288194f8b424e9f134de981d88972: worker ended with exit 0; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:45:54.086+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task a5e288194f8b424e9f134de981d88972: succeeded / checks_passed (exit 0, 4 events)
+2026-12-23T01:45:54.113+08:00  INFO 36656 --- [aicoder-server] [1-auto-1-exec-7] com.aicoder.server.engine.TaskService    : task dce659ca953545659b260242edb2d6f8 created for workspace 'alpha' (key 'f-1')
+2026-12-23T01:45:54.116+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task dce659ca953545659b260242edb2d6f8: worker pid -1 started in alpha
+2026-12-23T01:45:54.129+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task dce659ca953545659b260242edb2d6f8: worker ended with exit 0; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:45:54.132+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task dce659ca953545659b260242edb2d6f8: succeeded / checks_passed (exit 0, 5 events)
+2026-12-23T01:45:54.185+08:00  INFO 36656 --- [aicoder-server] [1-auto-1-exec-4] com.aicoder.server.engine.TaskService    : task 82c2d21a231b4c92bc2d5e08f39412e2 created for workspace 'alpha' (key 'db-1')
+2026-12-23T01:45:54.189+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 82c2d21a231b4c92bc2d5e08f39412e2: worker pid -1 started in alpha
+2026-12-23T01:45:54.199+08:00  INFO 36656 --- [aicoder-server] [1-auto-1-exec-7] c.aicoder.server.engine.CancelService    : task 82c2d21a231b4c92bc2d5e08f39412e2: cancel accepted while running
+2026-12-23T01:45:54.201+08:00  INFO 36656 --- [aicoder-server] [1-auto-1-exec-7] com.aicoder.server.engine.TaskRunner     : task 82c2d21a231b4c92bc2d5e08f39412e2: stop requested; waiting up to 1 s for the worker to stop on its own
+2026-12-23T01:45:55.202+08:00  INFO 36656 --- [aicoder-server] [1-auto-1-exec-7] com.aicoder.server.engine.TaskRunner     : task 82c2d21a231b4c92bc2d5e08f39412e2: the worker did not stop in time — ending its process tree
+2026-12-23T01:45:55.203+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 82c2d21a231b4c92bc2d5e08f39412e2: worker ended with exit 137; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:45:55.205+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 82c2d21a231b4c92bc2d5e08f39412e2: cancelled / cancelled_by_user (exit 137, 2 events)
+2026-12-23T01:45:55.284+08:00  INFO 36656 --- [aicoder-server] [1-auto-1-exec-9] com.aicoder.server.engine.TaskService    : task 4da3990a33684935a43066822238bb1f created for workspace 'alpha' (key 'r-1')
+2026-12-23T01:45:55.287+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 4da3990a33684935a43066822238bb1f: worker pid -1 started in alpha
+2026-12-23T01:45:55.300+08:00  INFO 36656 --- [aicoder-server] [1-auto-1-exec-2] c.aicoder.server.engine.CancelService    : task 4da3990a33684935a43066822238bb1f: cancel accepted while running
+2026-12-23T01:45:55.301+08:00  INFO 36656 --- [aicoder-server] [1-auto-1-exec-2] com.aicoder.server.engine.TaskRunner     : task 4da3990a33684935a43066822238bb1f: stop requested; waiting up to 1 s for the worker to stop on its own
+2026-12-23T01:45:56.311+08:00  INFO 36656 --- [aicoder-server] [1-auto-1-exec-2] com.aicoder.server.engine.TaskRunner     : task 4da3990a33684935a43066822238bb1f: the worker did not stop in time — ending its process tree
+2026-12-23T01:45:56.311+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 4da3990a33684935a43066822238bb1f: worker ended with exit 137; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:45:56.313+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 4da3990a33684935a43066822238bb1f: cancelled / cancelled_by_user (exit 137, 2 events)
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.46 s -- in com.aicoder.server.engine.CancelTest
+[INFO] Running com.aicoder.server.engine.EventStreamVerifierTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.037 s -- in com.aicoder.server.engine.EventStreamVerifierTest
+[INFO] Running com.aicoder.server.engine.IdempotencyTest
+2026-12-23T01:45:58.436+08:00  INFO 36656 --- [aicoder-server] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.aicoder.server.engine.IdempotencyTest]: IdempotencyTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T01:45:58.440+08:00  INFO 36656 --- [aicoder-server] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.aicoder.server.AicoderServerApplication for test class com.aicoder.server.engine.IdempotencyTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-23T01:45:58.482+08:00  INFO 36656 --- [aicoder-server] [           main] c.aicoder.server.engine.IdempotencyTest  : Starting IdempotencyTest using Java 21.0.13.1 with PID 36656 (started by <user> in <repo>\aicoder-server)
+2026-12-23T01:45:58.483+08:00  INFO 36656 --- [aicoder-server] [           main] c.aicoder.server.engine.IdempotencyTest  : No active profile set, falling back to 1 default profile: "default"
+2026-12-23T01:45:58.758+08:00  INFO 36656 --- [aicoder-server] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-23T01:45:58.759+08:00  INFO 36656 --- [aicoder-server] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-23T01:45:58.760+08:00  INFO 36656 --- [aicoder-server] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-23T01:45:58.826+08:00  INFO 36656 --- [aicoder-server] [           main] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring embedded WebApplicationContext
+2026-12-23T01:45:58.827+08:00  INFO 36656 --- [aicoder-server] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 342 ms
+2026-12-23T01:45:58.880+08:00  INFO 36656 --- [aicoder-server] [           main] c.a.server.workspace.WorkspaceRegistry   : workspace registry: [alpha, gamma, beta, delta] loaded from <tmp>\aicoder-server-IdempotencyTest-11824638071749189975\workspaces.json
+2026-12-23T01:45:58.894+08:00  INFO 36656 --- [aicoder-server] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-23T01:45:58.911+08:00  INFO 36656 --- [aicoder-server] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn10: url=jdbc:h2:file:<tmp>/aicoder-server-IdempotencyTest-11824638071749189975/data/db user=SA
+2026-12-23T01:45:58.912+08:00  INFO 36656 --- [aicoder-server] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-23T01:45:58.939+08:00  INFO 36656 --- [aicoder-server] [           main] c.a.server.worker.PythonWorkerLauncher   : worker command: <python> -m aicoder exec --json …
+2026-12-23T01:45:59.031+08:00  INFO 36656 --- [aicoder-server] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 59462 (http) with context path '/'
+2026-12-23T01:45:59.034+08:00  INFO 36656 --- [aicoder-server] [           main] c.aicoder.server.engine.IdempotencyTest  : Started IdempotencyTest in 0.583 seconds (process running for 11.905)
+2026-12-23T01:45:59.045+08:00  INFO 36656 --- [aicoder-server] [1-auto-2-exec-1] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-23T01:45:59.046+08:00  INFO 36656 --- [aicoder-server] [1-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-23T01:45:59.046+08:00  INFO 36656 --- [aicoder-server] [1-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-23T01:45:59.058+08:00  INFO 36656 --- [aicoder-server] [1-auto-2-exec-1] com.aicoder.server.engine.TaskService    : task 50065b3bc20f4ad4b920aebe45867b37 created for workspace 'gamma' (key 'header-key')
+2026-12-23T01:45:59.063+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 50065b3bc20f4ad4b920aebe45867b37: worker pid -1 started in gamma
+2026-12-23T01:45:59.070+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 50065b3bc20f4ad4b920aebe45867b37: worker ended with exit 0; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:45:59.074+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 50065b3bc20f4ad4b920aebe45867b37: succeeded / checks_passed (exit 0, 4 events)
+2026-12-23T01:45:59.099+08:00  INFO 36656 --- [aicoder-server] [1-auto-2-exec-4] com.aicoder.server.engine.TaskService    : task 61e3c91730fd410fb082487948bada4a created for workspace 'alpha' (key 'key-2')
+2026-12-23T01:45:59.104+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 61e3c91730fd410fb082487948bada4a: worker pid -1 started in alpha
+2026-12-23T01:45:59.113+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 61e3c91730fd410fb082487948bada4a: worker ended with exit 0; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:45:59.115+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 61e3c91730fd410fb082487948bada4a: succeeded / checks_passed (exit 0, 4 events)
+2026-12-23T01:45:59.192+08:00  INFO 36656 --- [aicoder-server] [1-auto-2-exec-1] com.aicoder.server.engine.TaskService    : task 8d953ef566aa458faa9f379903b8efcf created for workspace 'alpha' (key 'same-key')
+2026-12-23T01:45:59.197+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 8d953ef566aa458faa9f379903b8efcf: worker pid -1 started in alpha
+2026-12-23T01:45:59.205+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 8d953ef566aa458faa9f379903b8efcf: worker ended with exit 0; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:45:59.207+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 8d953ef566aa458faa9f379903b8efcf: succeeded / checks_passed (exit 0, 4 events)
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.818 s -- in com.aicoder.server.engine.IdempotencyTest
+[INFO] Running com.aicoder.server.engine.InterruptedTest
+2026-12-23T01:45:59.259+08:00  INFO 36656 --- [aicoder-server] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.aicoder.server.engine.InterruptedTest]: InterruptedTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T01:45:59.261+08:00  INFO 36656 --- [aicoder-server] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.aicoder.server.AicoderServerApplication for test class com.aicoder.server.engine.InterruptedTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-23T01:45:59.298+08:00  INFO 36656 --- [aicoder-server] [           main] c.aicoder.server.engine.InterruptedTest  : Starting InterruptedTest using Java 21.0.13.1 with PID 36656 (started by <user> in <repo>\aicoder-server)
+2026-12-23T01:45:59.298+08:00  INFO 36656 --- [aicoder-server] [           main] c.aicoder.server.engine.InterruptedTest  : No active profile set, falling back to 1 default profile: "default"
+2026-12-23T01:45:59.574+08:00  INFO 36656 --- [aicoder-server] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-23T01:45:59.575+08:00  INFO 36656 --- [aicoder-server] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-23T01:45:59.576+08:00  INFO 36656 --- [aicoder-server] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-23T01:45:59.638+08:00  INFO 36656 --- [aicoder-server] [           main] o.a.c.c.C.[Tomcat-2].[localhost].[/]     : Initializing Spring embedded WebApplicationContext
+2026-12-23T01:45:59.638+08:00  INFO 36656 --- [aicoder-server] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 337 ms
+2026-12-23T01:45:59.683+08:00  INFO 36656 --- [aicoder-server] [           main] c.a.server.workspace.WorkspaceRegistry   : workspace registry: [alpha, gamma, beta, delta] loaded from <tmp>\aicoder-server-InterruptedTest-5388985862404449357\workspaces.json
+2026-12-23T01:45:59.694+08:00  INFO 36656 --- [aicoder-server] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-12-23T01:45:59.712+08:00  INFO 36656 --- [aicoder-server] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection conn20: url=jdbc:h2:file:<tmp>/aicoder-server-InterruptedTest-5388985862404449357/data/db user=SA
+2026-12-23T01:45:59.712+08:00  INFO 36656 --- [aicoder-server] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-12-23T01:45:59.731+08:00  INFO 36656 --- [aicoder-server] [           main] c.a.server.worker.PythonWorkerLauncher   : worker command: <python> -m aicoder exec --json …
+2026-12-23T01:45:59.823+08:00  INFO 36656 --- [aicoder-server] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 59479 (http) with context path '/'
+2026-12-23T01:45:59.827+08:00  INFO 36656 --- [aicoder-server] [           main] c.aicoder.server.engine.InterruptedTest  : Started InterruptedTest in 0.556 seconds (process running for 12.698)
+2026-12-23T01:45:59.849+08:00  INFO 36656 --- [aicoder-server] [1-auto-3-exec-1] o.a.c.c.C.[Tomcat-2].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-23T01:45:59.849+08:00  INFO 36656 --- [aicoder-server] [1-auto-3-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-23T01:45:59.850+08:00  INFO 36656 --- [aicoder-server] [1-auto-3-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-23T01:45:59.869+08:00  INFO 36656 --- [aicoder-server] [1-auto-3-exec-1] com.aicoder.server.engine.TaskService    : task 4640bb01af6e4511ac57a6815deb5107 created for workspace 'alpha' (key 'i-2')
+2026-12-23T01:45:59.875+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 4640bb01af6e4511ac57a6815deb5107: worker pid -1 started in alpha
+2026-12-23T01:45:59.881+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 4640bb01af6e4511ac57a6815deb5107: worker ended with exit 0; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:45:59.883+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 4640bb01af6e4511ac57a6815deb5107: interrupted / stream_contract_broken (exit 0, 2 events)
+2026-12-23T01:45:59.914+08:00  INFO 36656 --- [aicoder-server] [1-auto-3-exec-4] com.aicoder.server.engine.TaskService    : task edf1839dd6b24e298cfa5eeff4eb3e4e created for workspace 'alpha' (key 'i-1')
+2026-12-23T01:45:59.917+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task edf1839dd6b24e298cfa5eeff4eb3e4e: worker pid -1 started in alpha
+2026-12-23T01:45:59.922+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task edf1839dd6b24e298cfa5eeff4eb3e4e: worker ended with exit 1; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:45:59.924+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task edf1839dd6b24e298cfa5eeff4eb3e4e: interrupted / no_terminal_state (exit 1, 2 events)
+2026-12-23T01:46:02.073+08:00  WARN 36656 --- [aicoder-server] [           main] c.aicoder.server.engine.TaskLifecycle    : task 15bfd17a1b44466f883bd139d96a9970: was running when the service stopped — now interrupted (service_restarted, its worker was still alive and has been ended)
+2026-12-23T01:46:02.075+08:00  WARN 36656 --- [aicoder-server] [           main] c.aicoder.server.engine.TaskLifecycle    : task 81dc850f4492414aa98ce8292184f51d: was running when the service stopped — now interrupted (service_restarted)
+2026-12-23T01:46:02.077+08:00  WARN 36656 --- [aicoder-server] [           main] c.aicoder.server.engine.TaskLifecycle    : task 9157b65f23254515a5a8f7adb616545d: was running when the service stopped — now interrupted (service_restarted)
+2026-12-23T01:46:02.078+08:00  WARN 36656 --- [aicoder-server] [           main] c.aicoder.server.engine.TaskLifecycle    : task 94a2a2c41c564b55a5cd535d8c53e9af: was cancelling when the service stopped — now interrupted (service_restarted)
+2026-12-23T01:46:02.079+08:00  WARN 36656 --- [aicoder-server] [           main] c.aicoder.server.engine.TaskLifecycle    : task 8a318f04108443dba96fa0f0ef5ddc06: was queued when the service stopped — now interrupted (service_restarted)
+2026-12-23T01:46:02.161+08:00  INFO 36656 --- [aicoder-server] [1-auto-3-exec-8] com.aicoder.server.engine.TaskService    : task 0d7d6a872b2e4061922b1b7472039cb6 created for workspace 'alpha' (key 'i-3')
+2026-12-23T01:46:02.167+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 0d7d6a872b2e4061922b1b7472039cb6: worker pid -1 started in alpha
+2026-12-23T01:46:02.170+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 0d7d6a872b2e4061922b1b7472039cb6: worker ended with exit 1; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:46:02.171+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 0d7d6a872b2e4061922b1b7472039cb6: interrupted / exit_code_mismatch (exit 1, 1 events)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.949 s -- in com.aicoder.server.engine.InterruptedTest
+[INFO] Running com.aicoder.server.engine.IsolationCapacityTest
+2026-12-23T01:46:02.209+08:00  INFO 36656 --- [aicoder-server] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.aicoder.server.engine.IsolationCapacityTest]: IsolationCapacityTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T01:46:02.211+08:00  INFO 36656 --- [aicoder-server] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.aicoder.server.AicoderServerApplication for test class com.aicoder.server.engine.IsolationCapacityTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-23T01:46:02.237+08:00  INFO 36656 --- [aicoder-server] [           main] c.a.server.engine.IsolationCapacityTest  : Starting IsolationCapacityTest using Java 21.0.13.1 with PID 36656 (started by <user> in <repo>\aicoder-server)
+2026-12-23T01:46:02.238+08:00  INFO 36656 --- [aicoder-server] [           main] c.a.server.engine.IsolationCapacityTest  : No active profile set, falling back to 1 default profile: "default"
+2026-12-23T01:46:02.423+08:00  INFO 36656 --- [aicoder-server] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-23T01:46:02.424+08:00  INFO 36656 --- [aicoder-server] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-23T01:46:02.425+08:00  INFO 36656 --- [aicoder-server] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-23T01:46:02.472+08:00  INFO 36656 --- [aicoder-server] [           main] o.a.c.c.C.[Tomcat-3].[localhost].[/]     : Initializing Spring embedded WebApplicationContext
+2026-12-23T01:46:02.472+08:00  INFO 36656 --- [aicoder-server] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 233 ms
+2026-12-23T01:46:02.509+08:00  INFO 36656 --- [aicoder-server] [           main] c.a.server.workspace.WorkspaceRegistry   : workspace registry: [alpha, gamma, beta, delta] loaded from <tmp>\aicoder-server-IsolationCapacityTest-6601881128607761566\workspaces.json
+2026-12-23T01:46:02.516+08:00  INFO 36656 --- [aicoder-server] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Starting...
+2026-12-23T01:46:02.533+08:00  INFO 36656 --- [aicoder-server] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-4 - Added connection conn30: url=jdbc:h2:file:<tmp>/aicoder-server-IsolationCapacityTest-6601881128607761566/data/db user=SA
+2026-12-23T01:46:02.533+08:00  INFO 36656 --- [aicoder-server] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Start completed.
+2026-12-23T01:46:02.546+08:00  INFO 36656 --- [aicoder-server] [           main] c.a.server.worker.PythonWorkerLauncher   : worker command: <python> -m aicoder exec --json …
+2026-12-23T01:46:02.610+08:00  INFO 36656 --- [aicoder-server] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 64475 (http) with context path '/'
+2026-12-23T01:46:02.612+08:00  INFO 36656 --- [aicoder-server] [           main] c.a.server.engine.IsolationCapacityTest  : Started IsolationCapacityTest in 0.393 seconds (process running for 15.482)
+2026-12-23T01:46:02.622+08:00  INFO 36656 --- [aicoder-server] [1-auto-4-exec-1] o.a.c.c.C.[Tomcat-3].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-23T01:46:02.622+08:00  INFO 36656 --- [aicoder-server] [1-auto-4-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-23T01:46:02.623+08:00  INFO 36656 --- [aicoder-server] [1-auto-4-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-23T01:46:02.632+08:00  INFO 36656 --- [aicoder-server] [1-auto-4-exec-1] com.aicoder.server.engine.TaskService    : task 54601f8576f04c78a81ceb05f9c2d89d created for workspace 'alpha' (key 'cap-1')
+2026-12-23T01:46:02.636+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 54601f8576f04c78a81ceb05f9c2d89d: worker pid -1 started in alpha
+2026-12-23T01:46:02.645+08:00  INFO 36656 --- [aicoder-server] [1-auto-4-exec-2] com.aicoder.server.engine.TaskService    : task 7798151c2d6b430c977d482867acb996 created for workspace 'beta' (key 'cap-2')
+2026-12-23T01:46:02.649+08:00  INFO 36656 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task 7798151c2d6b430c977d482867acb996: worker pid -1 started in beta
+2026-12-23T01:46:02.654+08:00  INFO 36656 --- [aicoder-server] [1-auto-4-exec-3] com.aicoder.server.engine.TaskService    : task b9dd63bba50744cd9cadcba319782c3d created for workspace 'gamma' (key 'cap-3')
+2026-12-23T01:46:02.682+08:00  INFO 36656 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task 7798151c2d6b430c977d482867acb996: worker ended with exit 0; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:46:02.682+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 54601f8576f04c78a81ceb05f9c2d89d: worker ended with exit 0; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:46:02.684+08:00  INFO 36656 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task 7798151c2d6b430c977d482867acb996: succeeded / checks_passed (exit 0, 5 events)
+2026-12-23T01:46:02.685+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 54601f8576f04c78a81ceb05f9c2d89d: succeeded / checks_passed (exit 0, 5 events)
+2026-12-23T01:46:02.688+08:00  INFO 36656 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task b9dd63bba50744cd9cadcba319782c3d: worker pid -1 started in gamma
+2026-12-23T01:46:02.693+08:00  INFO 36656 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task b9dd63bba50744cd9cadcba319782c3d: worker ended with exit 0; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:46:02.696+08:00  INFO 36656 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task b9dd63bba50744cd9cadcba319782c3d: succeeded / checks_passed (exit 0, 5 events)
+2026-12-23T01:46:02.734+08:00  INFO 36656 --- [aicoder-server] [1-auto-4-exec-7] com.aicoder.server.engine.TaskService    : task 42a844b6b9944524b2926d8c8a94daa4 created for workspace 'delta' (key 'cap-4')
+2026-12-23T01:46:02.737+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 42a844b6b9944524b2926d8c8a94daa4: worker pid -1 started in delta
+2026-12-23T01:46:02.744+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 42a844b6b9944524b2926d8c8a94daa4: worker ended with exit 0; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:46:02.747+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 42a844b6b9944524b2926d8c8a94daa4: succeeded / checks_passed (exit 0, 4 events)
+2026-12-23T01:46:02.819+08:00  INFO 36656 --- [aicoder-server] [1-auto-4-exec-8] com.aicoder.server.engine.TaskService    : task ce355457e85549138a83a90119b02d1f created for workspace 'alpha' (key 'hold-1')
+2026-12-23T01:46:02.823+08:00  INFO 36656 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task ce355457e85549138a83a90119b02d1f: worker pid -1 started in alpha
+2026-12-23T01:46:02.848+08:00  INFO 36656 --- [aicoder-server] [1-auto-4-exec-3] com.aicoder.server.engine.TaskService    : task fdafbe9d104e43af8c4ad3809fac8ae6 created for workspace 'beta' (key 'hold-3')
+2026-12-23T01:46:02.851+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task fdafbe9d104e43af8c4ad3809fac8ae6: worker pid -1 started in beta
+2026-12-23T01:46:02.853+08:00  INFO 36656 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task ce355457e85549138a83a90119b02d1f: worker ended with exit 0; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:46:02.854+08:00  INFO 36656 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task ce355457e85549138a83a90119b02d1f: succeeded / checks_passed (exit 0, 5 events)
+2026-12-23T01:46:02.861+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task fdafbe9d104e43af8c4ad3809fac8ae6: worker ended with exit 0; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:46:02.862+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task fdafbe9d104e43af8c4ad3809fac8ae6: succeeded / checks_passed (exit 0, 5 events)
+2026-12-23T01:46:02.890+08:00  INFO 36656 --- [aicoder-server] [1-auto-4-exec-7] com.aicoder.server.engine.TaskService    : task 2bebca143a0f4b1dbe58e43afb1b4748 created for workspace 'alpha' (key 'hold-2')
+2026-12-23T01:46:02.893+08:00  INFO 36656 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task 2bebca143a0f4b1dbe58e43afb1b4748: worker pid -1 started in alpha
+2026-12-23T01:46:02.899+08:00  INFO 36656 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task 2bebca143a0f4b1dbe58e43afb1b4748: worker ended with exit 0; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:46:02.901+08:00  INFO 36656 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task 2bebca143a0f4b1dbe58e43afb1b4748: succeeded / checks_passed (exit 0, 5 events)
+2026-12-23T01:46:02.927+08:00  INFO 36656 --- [aicoder-server] [1-auto-4-exec-8] com.aicoder.server.engine.TaskService    : task 246baca8445c4a949d0a57897f942d2a created for workspace 'alpha' (key 'iso-a')
+2026-12-23T01:46:02.930+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 246baca8445c4a949d0a57897f942d2a: worker pid -1 started in alpha
+2026-12-23T01:46:02.933+08:00  INFO 36656 --- [aicoder-server] [1-auto-4-exec-9] com.aicoder.server.engine.TaskService    : task 405b3b7222dd4b1da177849cfcb7550f created for workspace 'beta' (key 'iso-b')
+2026-12-23T01:46:02.936+08:00  INFO 36656 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task 405b3b7222dd4b1da177849cfcb7550f: worker pid -1 started in beta
+2026-12-23T01:46:02.955+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 246baca8445c4a949d0a57897f942d2a: worker ended with exit 0; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:46:02.956+08:00  INFO 36656 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task 405b3b7222dd4b1da177849cfcb7550f: worker ended with exit 0; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:46:02.957+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 246baca8445c4a949d0a57897f942d2a: succeeded / checks_passed (exit 0, 2 events)
+2026-12-23T01:46:02.957+08:00  INFO 36656 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task 405b3b7222dd4b1da177849cfcb7550f: succeeded / checks_passed (exit 0, 2 events)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.805 s -- in com.aicoder.server.engine.IsolationCapacityTest
+[INFO] Running com.aicoder.server.engine.RealWorkerTest
+2026-12-23T01:46:03.016+08:00  INFO 36656 --- [aicoder-server] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.aicoder.server.engine.RealWorkerTest]: RealWorkerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T01:46:03.017+08:00  INFO 36656 --- [aicoder-server] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.aicoder.server.AicoderServerApplication for test class com.aicoder.server.engine.RealWorkerTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-23T01:46:03.070+08:00  INFO 36656 --- [aicoder-server] [           main] c.aicoder.server.engine.RealWorkerTest   : Starting RealWorkerTest using Java 21.0.13.1 with PID 36656 (started by <user> in <repo>\aicoder-server)
+2026-12-23T01:46:03.070+08:00  INFO 36656 --- [aicoder-server] [           main] c.aicoder.server.engine.RealWorkerTest   : No active profile set, falling back to 1 default profile: "default"
+2026-12-23T01:46:03.238+08:00  INFO 36656 --- [aicoder-server] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-23T01:46:03.239+08:00  INFO 36656 --- [aicoder-server] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-23T01:46:03.239+08:00  INFO 36656 --- [aicoder-server] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-23T01:46:03.301+08:00  INFO 36656 --- [aicoder-server] [           main] o.a.c.c.C.[Tomcat-4].[localhost].[/]     : Initializing Spring embedded WebApplicationContext
+2026-12-23T01:46:03.301+08:00  INFO 36656 --- [aicoder-server] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 229 ms
+2026-12-23T01:46:03.334+08:00  INFO 36656 --- [aicoder-server] [           main] c.a.server.workspace.WorkspaceRegistry   : workspace registry: [gamma, delta, divider-a, alpha, beta, divider-crash, divider-slow, divider-model] loaded from <tmp>\aicoder-server-RealWorkerTest-7730534806930334836\workspaces.json
+2026-12-23T01:46:03.340+08:00  INFO 36656 --- [aicoder-server] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Starting...
+2026-12-23T01:46:03.352+08:00  INFO 36656 --- [aicoder-server] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-5 - Added connection conn40: url=jdbc:h2:file:<tmp>/aicoder-server-RealWorkerTest-7730534806930334836/data/db user=SA
+2026-12-23T01:46:03.353+08:00  INFO 36656 --- [aicoder-server] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Start completed.
+2026-12-23T01:46:03.366+08:00  INFO 36656 --- [aicoder-server] [           main] c.a.server.worker.PythonWorkerLauncher   : worker command: <python> -m aicoder exec --json …
+2026-12-23T01:46:03.428+08:00  INFO 36656 --- [aicoder-server] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 61330 (http) with context path '/'
+2026-12-23T01:46:03.429+08:00  INFO 36656 --- [aicoder-server] [           main] c.aicoder.server.engine.RealWorkerTest   : Started RealWorkerTest in 0.403 seconds (process running for 16.3)
+2026-12-23T01:46:03.440+08:00  INFO 36656 --- [aicoder-server] [1-auto-5-exec-1] o.a.c.c.C.[Tomcat-4].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-23T01:46:03.440+08:00  INFO 36656 --- [aicoder-server] [1-auto-5-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-23T01:46:03.440+08:00  INFO 36656 --- [aicoder-server] [1-auto-5-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-23T01:46:03.451+08:00  INFO 36656 --- [aicoder-server] [1-auto-5-exec-1] com.aicoder.server.engine.TaskService    : task 39c4c4ab1893468a80d7a5727e5da518 created for workspace 'divider-a' (key 'real-late-ok')
+2026-12-23T01:46:03.456+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] c.a.server.worker.PythonWorkerLauncher   : task 39c4c4ab1893468a80d7a5727e5da518 starting worker: <python> -m aicoder exec --json --cwd <tmp>\aicoder-server-RealWorkerTest-7730534806930334836\divider-a-copy-10245769553124278862 --approve edit --stop-file <tmp>\aicoder-server-RealWorkerTest-7730534806930334836\data\stop\39c4c4ab1893468a80d7a5727e5da518.stop --script <repo>\aicoder-server\samples\scripts\divider-a.fix.json divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。
+2026-12-23T01:46:03.473+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 39c4c4ab1893468a80d7a5727e5da518: worker pid 4084 started in divider-a
+2026-12-23T01:46:07.137+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 39c4c4ab1893468a80d7a5727e5da518: worker ended with exit 0; processes it had started: 2, still alive afterwards: 0
+2026-12-23T01:46:07.142+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 39c4c4ab1893468a80d7a5727e5da518: succeeded / checks_passed (exit 0, 21 events)
+2026-12-23T01:46:07.166+08:00  INFO 36656 --- [aicoder-server] [-auto-5-exec-10] com.aicoder.server.engine.TaskService    : task ad673c7048604f05b11b2ee55729e6c6 created for workspace 'divider-slow' (key 'real-late-cancel')
+2026-12-23T01:46:07.168+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] c.a.server.worker.PythonWorkerLauncher   : task ad673c7048604f05b11b2ee55729e6c6 starting worker: <python> -m aicoder exec --json --cwd <tmp>\aicoder-server-RealWorkerTest-7730534806930334836\divider-slow-copy-12221619225334729391 --approve edit --stop-file <tmp>\aicoder-server-RealWorkerTest-7730534806930334836\data\stop\ad673c7048604f05b11b2ee55729e6c6.stop --script <repo>\aicoder-server\samples\scripts\divider-a.slow.json divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。
+2026-12-23T01:46:07.182+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task ad673c7048604f05b11b2ee55729e6c6: worker pid 25760 started in divider-slow
+2026-12-23T01:46:10.413+08:00  INFO 36656 --- [aicoder-server] [1-auto-5-exec-5] c.aicoder.server.engine.CancelService    : task ad673c7048604f05b11b2ee55729e6c6: cancel accepted while running
+2026-12-23T01:46:10.415+08:00  INFO 36656 --- [aicoder-server] [1-auto-5-exec-5] com.aicoder.server.engine.TaskRunner     : task ad673c7048604f05b11b2ee55729e6c6: stop requested; waiting up to 8 s for the worker to stop on its own
+2026-12-23T01:46:10.683+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task ad673c7048604f05b11b2ee55729e6c6: worker ended with exit 6; processes it had started: 2, still alive afterwards: 0
+2026-12-23T01:46:10.686+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task ad673c7048604f05b11b2ee55729e6c6: cancelled / user_cancelled (exit 6, 10 events)
+2026-12-23T01:46:10.768+08:00  INFO 36656 --- [aicoder-server] [1-auto-5-exec-8] com.aicoder.server.engine.TaskService    : task f33068ef6673404e9e5ad9cb5fcdccb2 created for workspace 'divider-a' (key 'real-1')
+2026-12-23T01:46:10.770+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] c.a.server.worker.PythonWorkerLauncher   : task f33068ef6673404e9e5ad9cb5fcdccb2 starting worker: <python> -m aicoder exec --json --cwd <tmp>\aicoder-server-RealWorkerTest-7730534806930334836\divider-a-copy-10245769553124278862 --approve edit --stop-file <tmp>\aicoder-server-RealWorkerTest-7730534806930334836\data\stop\f33068ef6673404e9e5ad9cb5fcdccb2.stop --script <repo>\aicoder-server\samples\scripts\divider-a.fix.json divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。
+2026-12-23T01:46:10.783+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task f33068ef6673404e9e5ad9cb5fcdccb2: worker pid 34028 started in divider-a
+2026-12-23T01:46:14.291+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task f33068ef6673404e9e5ad9cb5fcdccb2: worker ended with exit 0; processes it had started: 4, still alive afterwards: 0
+2026-12-23T01:46:14.294+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task f33068ef6673404e9e5ad9cb5fcdccb2: succeeded / checks_passed (exit 0, 21 events)
+2026-12-23T01:46:14.323+08:00  INFO 36656 --- [aicoder-server] [1-auto-5-exec-6] com.aicoder.server.engine.TaskService    : task 868097941bc945f89fc37344124450d5 created for workspace 'divider-crash' (key 'real-crash')
+2026-12-23T01:46:14.325+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] c.a.server.worker.PythonWorkerLauncher   : task 868097941bc945f89fc37344124450d5 starting worker: <python> -m aicoder exec --json --cwd <tmp>\aicoder-server-RealWorkerTest-7730534806930334836\divider-crash-copy-5285023092041739781 --approve edit --stop-file <tmp>\aicoder-server-RealWorkerTest-7730534806930334836\data\stop\868097941bc945f89fc37344124450d5.stop --script <repo>\aicoder-server\samples\scripts\divider-a.fix.json divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。
+2026-12-23T01:46:14.340+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 868097941bc945f89fc37344124450d5: worker pid 24908 started in divider-crash
+2026-12-23T01:46:17.390+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 868097941bc945f89fc37344124450d5: worker ended with exit 137; processes it had started: 2, still alive afterwards: 0
+2026-12-23T01:46:17.391+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 868097941bc945f89fc37344124450d5: interrupted / no_terminal_state (exit 137, 8 events)
+2026-12-23T01:46:19.433+08:00  INFO 36656 --- [aicoder-server] [1-auto-5-exec-1] com.aicoder.server.engine.TaskService    : task fc32f03f82cd41269bd15d4e970d3e4f created for workspace 'divider-slow' (key 'real-kill')
+2026-12-23T01:46:19.434+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] c.a.server.worker.PythonWorkerLauncher   : task fc32f03f82cd41269bd15d4e970d3e4f starting worker: <python> -m aicoder exec --json --cwd <tmp>\aicoder-server-RealWorkerTest-7730534806930334836\divider-slow-copy-12221619225334729391 --approve edit --stop-file <tmp>\aicoder-server-RealWorkerTest-7730534806930334836\data\stop\fc32f03f82cd41269bd15d4e970d3e4f.stop --script <repo>\aicoder-server\samples\scripts\divider-a.slow.json divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。
+2026-12-23T01:46:19.447+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task fc32f03f82cd41269bd15d4e970d3e4f: worker pid 37376 started in divider-slow
+2026-12-23T01:46:22.508+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.worker.Processes      : ending an orphaned process 36904 started at 2026-12-22T17:46:19.449Z
+2026-12-23T01:46:22.544+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task fc32f03f82cd41269bd15d4e970d3e4f: worker ended with exit 1; processes it had started: 2, still alive afterwards: 1
+2026-12-23T01:46:22.546+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task fc32f03f82cd41269bd15d4e970d3e4f: interrupted / no_terminal_state (exit 1, 19 events)
+2026-12-23T01:46:28.583+08:00  INFO 36656 --- [aicoder-server] [1-auto-5-exec-9] com.aicoder.server.engine.TaskService    : task 0d8956c6cf174b7e9b18a83aa3848d3c created for workspace 'divider-a' (key 'real-same-key')
+2026-12-23T01:46:28.586+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] c.a.server.worker.PythonWorkerLauncher   : task 0d8956c6cf174b7e9b18a83aa3848d3c starting worker: <python> -m aicoder exec --json --cwd <tmp>\aicoder-server-RealWorkerTest-7730534806930334836\divider-a-copy-10245769553124278862 --approve edit --stop-file <tmp>\aicoder-server-RealWorkerTest-7730534806930334836\data\stop\0d8956c6cf174b7e9b18a83aa3848d3c.stop --script <repo>\aicoder-server\samples\scripts\divider-a.fix.json divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。
+2026-12-23T01:46:28.600+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 0d8956c6cf174b7e9b18a83aa3848d3c: worker pid 7468 started in divider-a
+2026-12-23T01:46:32.084+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 0d8956c6cf174b7e9b18a83aa3848d3c: worker ended with exit 0; processes it had started: 5, still alive afterwards: 0
+2026-12-23T01:46:32.089+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 0d8956c6cf174b7e9b18a83aa3848d3c: succeeded / checks_passed (exit 0, 21 events)
+2026-12-23T01:46:32.106+08:00  INFO 36656 --- [aicoder-server] [-auto-5-exec-10] com.aicoder.server.engine.TaskService    : task 366b8d60c7644c1d8dd2c2db2e0be2cd created for workspace 'divider-model' (key 'real-nokey')
+2026-12-23T01:46:32.108+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] c.a.server.worker.PythonWorkerLauncher   : task 366b8d60c7644c1d8dd2c2db2e0be2cd starting worker: <python> -m aicoder exec --json --cwd <tmp>\aicoder-server-RealWorkerTest-7730534806930334836\divider-model-copy-9829496307914157611 --approve edit --stop-file <tmp>\aicoder-server-RealWorkerTest-7730534806930334836\data\stop\366b8d60c7644c1d8dd2c2db2e0be2cd.stop divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。
+2026-12-23T01:46:32.120+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 366b8d60c7644c1d8dd2c2db2e0be2cd: worker pid 20120 started in divider-model
+2026-12-23T01:46:33.200+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 366b8d60c7644c1d8dd2c2db2e0be2cd: worker ended with exit 2; processes it had started: 2, still alive afterwards: 0
+2026-12-23T01:46:33.201+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 366b8d60c7644c1d8dd2c2db2e0be2cd: failed / usage_error (exit 2, 0 events)
+2026-12-23T01:46:33.232+08:00  INFO 36656 --- [aicoder-server] [1-auto-5-exec-2] com.aicoder.server.engine.TaskService    : task 9254065fe046414f956d7be9155c4b3e created for workspace 'divider-slow' (key 'real-cancel')
+2026-12-23T01:46:33.233+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] c.a.server.worker.PythonWorkerLauncher   : task 9254065fe046414f956d7be9155c4b3e starting worker: <python> -m aicoder exec --json --cwd <tmp>\aicoder-server-RealWorkerTest-7730534806930334836\divider-slow-copy-12221619225334729391 --approve edit --stop-file <tmp>\aicoder-server-RealWorkerTest-7730534806930334836\data\stop\9254065fe046414f956d7be9155c4b3e.stop --script <repo>\aicoder-server\samples\scripts\divider-a.slow.json divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。
+2026-12-23T01:46:33.246+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 9254065fe046414f956d7be9155c4b3e: worker pid 3400 started in divider-slow
+2026-12-23T01:46:36.270+08:00  INFO 36656 --- [aicoder-server] [1-auto-5-exec-6] c.aicoder.server.engine.CancelService    : task 9254065fe046414f956d7be9155c4b3e: cancel accepted while running
+2026-12-23T01:46:36.271+08:00  INFO 36656 --- [aicoder-server] [1-auto-5-exec-6] com.aicoder.server.engine.TaskRunner     : task 9254065fe046414f956d7be9155c4b3e: stop requested; waiting up to 8 s for the worker to stop on its own
+2026-12-23T01:46:36.553+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 9254065fe046414f956d7be9155c4b3e: worker ended with exit 6; processes it had started: 2, still alive afterwards: 0
+2026-12-23T01:46:36.555+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 9254065fe046414f956d7be9155c4b3e: cancelled / user_cancelled (exit 6, 10 events)
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 39.62 s -- in com.aicoder.server.engine.RealWorkerTest
+[INFO] Running com.aicoder.server.engine.ServiceRestartTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.90 s -- in com.aicoder.server.engine.ServiceRestartTest
+[INFO] Running com.aicoder.server.engine.SseResumeTest
+2026-12-23T01:46:56.534+08:00  INFO 36656 --- [aicoder-server] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.aicoder.server.engine.SseResumeTest]: SseResumeTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T01:46:56.536+08:00  INFO 36656 --- [aicoder-server] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.aicoder.server.AicoderServerApplication for test class com.aicoder.server.engine.SseResumeTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-23T01:46:56.561+08:00  INFO 36656 --- [aicoder-server] [           main] c.aicoder.server.engine.SseResumeTest    : Starting SseResumeTest using Java 21.0.13.1 with PID 36656 (started by <user> in <repo>\aicoder-server)
+2026-12-23T01:46:56.561+08:00  INFO 36656 --- [aicoder-server] [           main] c.aicoder.server.engine.SseResumeTest    : No active profile set, falling back to 1 default profile: "default"
+2026-12-23T01:46:56.709+08:00  INFO 36656 --- [aicoder-server] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-23T01:46:56.710+08:00  INFO 36656 --- [aicoder-server] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-23T01:46:56.710+08:00  INFO 36656 --- [aicoder-server] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-23T01:46:56.762+08:00  INFO 36656 --- [aicoder-server] [           main] o.a.c.c.C.[Tomcat-5].[localhost].[/]     : Initializing Spring embedded WebApplicationContext
+2026-12-23T01:46:56.762+08:00  INFO 36656 --- [aicoder-server] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 200 ms
+2026-12-23T01:46:56.791+08:00  INFO 36656 --- [aicoder-server] [           main] c.a.server.workspace.WorkspaceRegistry   : workspace registry: [alpha, gamma, beta, delta] loaded from <tmp>\aicoder-server-SseResumeTest-7185701040129167276\workspaces.json
+2026-12-23T01:46:56.795+08:00  INFO 36656 --- [aicoder-server] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Starting...
+2026-12-23T01:46:56.805+08:00  INFO 36656 --- [aicoder-server] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-6 - Added connection conn50: url=jdbc:h2:file:<tmp>/aicoder-server-SseResumeTest-7185701040129167276/data/db user=SA
+2026-12-23T01:46:56.806+08:00  INFO 36656 --- [aicoder-server] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Start completed.
+2026-12-23T01:46:56.815+08:00  INFO 36656 --- [aicoder-server] [           main] c.a.server.worker.PythonWorkerLauncher   : worker command: <python> -m aicoder exec --json …
+2026-12-23T01:46:56.866+08:00  INFO 36656 --- [aicoder-server] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 54984 (http) with context path '/'
+2026-12-23T01:46:56.868+08:00  INFO 36656 --- [aicoder-server] [           main] c.aicoder.server.engine.SseResumeTest    : Started SseResumeTest in 0.324 seconds (process running for 69.738)
+2026-12-23T01:46:56.878+08:00  INFO 36656 --- [aicoder-server] [1-auto-6-exec-1] o.a.c.c.C.[Tomcat-5].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-23T01:46:56.878+08:00  INFO 36656 --- [aicoder-server] [1-auto-6-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-23T01:46:56.878+08:00  INFO 36656 --- [aicoder-server] [1-auto-6-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-23T01:46:56.887+08:00  INFO 36656 --- [aicoder-server] [1-auto-6-exec-1] com.aicoder.server.engine.TaskService    : task a1c522e9bb6c46569753908a72d6d26b created for workspace 'alpha' (key 'sse-1')
+2026-12-23T01:46:56.893+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task a1c522e9bb6c46569753908a72d6d26b: worker pid -1 started in alpha
+2026-12-23T01:46:56.945+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task a1c522e9bb6c46569753908a72d6d26b: worker ended with exit 0; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:46:56.946+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task a1c522e9bb6c46569753908a72d6d26b: succeeded / checks_passed (exit 0, 5 events)
+2026-12-23T01:46:56.962+08:00 ERROR 36656 --- [aicoder-server] [1-auto-6-exec-6] c.a.server.api.ApiExceptionHandler       : a request failed inside the service
+
+java.io.IOException: 你的主机中的软件中止了一个已建立的连接。
+	at java.base/sun.nio.ch.SocketDispatcher.write0(Native Method) ~[na:na]
+	at java.base/sun.nio.ch.SocketDispatcher.write(SocketDispatcher.java:57) ~[na:na]
+	at java.base/sun.nio.ch.IOUtil.writeFromNativeBuffer(IOUtil.java:137) ~[na:na]
+	at java.base/sun.nio.ch.IOUtil.write(IOUtil.java:102) ~[na:na]
+	at java.base/sun.nio.ch.IOUtil.write(IOUtil.java:58) ~[na:na]
+	at java.base/sun.nio.ch.SocketChannelImpl.write(SocketChannelImpl.java:542) ~[na:na]
+	at org.apache.tomcat.util.net.NioChannel.write(NioChannel.java:129) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.NioEndpoint$NioSocketWrapper.doWrite(NioEndpoint.java:1436) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketWrapperBase.doWrite(SocketWrapperBase.java:748) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketWrapperBase.flushBlocking(SocketWrapperBase.java:714) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketWrapperBase.flush(SocketWrapperBase.java:699) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.Http11OutputBuffer$SocketOutputBuffer.flush(Http11OutputBuffer.java:574) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.filters.ChunkedOutputFilter.flush(ChunkedOutputFilter.java:132) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.Http11OutputBuffer.flush(Http11OutputBuffer.java:216) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.Http11Processor.flush(Http11Processor.java:1283) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.AbstractProcessor.action(AbstractProcessor.java:408) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.Response.action(Response.java:201) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.OutputBuffer.doFlush(OutputBuffer.java:298) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.OutputBuffer.flush(OutputBuffer.java:264) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.CoyoteOutputStream.flush(CoyoteOutputStream.java:130) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.springframework.web.context.request.async.StandardServletAsyncWebRequest$LifecycleServletOutputStream.flush(StandardServletAsyncWebRequest.java:415) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.util.StreamUtils.copy(StreamUtils.java:137) ~[spring-core-6.2.19.jar:6.2.19]
+	at org.springframework.http.converter.StringHttpMessageConverter.writeInternal(StringHttpMessageConverter.java:128) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.http.converter.StringHttpMessageConverter.writeInternal(StringHttpMessageConverter.java:44) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.http.converter.AbstractHttpMessageConverter.write(AbstractHttpMessageConverter.java:234) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitterReturnValueHandler$DefaultSseEmitterHandler.sendInternal(ResponseBodyEmitterReturnValueHandler.java:315) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitterReturnValueHandler$DefaultSseEmitterHandler.send(ResponseBodyEmitterReturnValueHandler.java:302) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter.sendInternal(ResponseBodyEmitter.java:256) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter.send(ResponseBodyEmitter.java:243) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.SseEmitter.send(SseEmitter.java:130) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at com.aicoder.server.engine.EventStreamer.pump(EventStreamer.java:95) ~[classes/:na]
+	at com.aicoder.server.engine.EventStreamer.lambda$open$5(EventStreamer.java:80) ~[classes/:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-12-23T01:46:56.966+08:00  WARN 36656 --- [aicoder-server] [1-auto-6-exec-6] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.aicoder.server.api.ApiExceptionHandler#unexpected(Exception)
+
+org.springframework.http.converter.HttpMessageNotWritableException: No converter for [class com.aicoder.server.api.ApiError] with preset Content-Type 'text/event-stream'
+	at org.springframework.web.servlet.mvc.method.annotation.AbstractMessageConverterMethodProcessor.writeWithMessageConverters(AbstractMessageConverterMethodProcessor.java:364) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor.handleReturnValue(HttpEntityMethodProcessor.java:263) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.method.support.HandlerMethodReturnValueHandlerComposite.handleReturnValue(HandlerMethodReturnValueHandlerComposite.java:78) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:136) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver.doResolveHandlerMethodException(ExceptionHandlerExceptionResolver.java:471) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodExceptionResolver.doResolveException(AbstractHandlerMethodExceptionResolver.java:73) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.handler.AbstractHandlerExceptionResolver.resolveException(AbstractHandlerExceptionResolver.java:182) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.handler.HandlerExceptionResolverComposite.resolveException(HandlerExceptionResolverComposite.java:80) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.DispatcherServlet.processHandlerException(DispatcherServlet.java:1360) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.DispatcherServlet.processDispatchResult(DispatcherServlet.java:1161) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1106) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:903) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:564) ~[tomcat-embed-core-10.1.55.jar:6.0]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658) ~[tomcat-embed-core-10.1.55.jar:6.0]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:193) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:101) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:101) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.ApplicationDispatcher.invoke(ApplicationDispatcher.java:610) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.ApplicationDispatcher.doDispatch(ApplicationDispatcher.java:538) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.ApplicationDispatcher.dispatch(ApplicationDispatcher.java:509) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.AsyncContextImpl$AsyncRunnable.run(AsyncContextImpl.java:599) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.AsyncContextImpl.doInternalDispatch(AsyncContextImpl.java:342) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:163) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:88) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:492) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:113) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:83) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:72) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.CoyoteAdapter.asyncDispatch(CoyoteAdapter.java:237) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.AbstractProcessor.dispatch(AbstractProcessor.java:243) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:57) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:1272) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1797) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:973) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:491) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-12-23T01:46:56.967+08:00 ERROR 36656 --- [aicoder-server] [1-auto-6-exec-6] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] threw exception
+
+java.io.IOException: 你的主机中的软件中止了一个已建立的连接。
+	at java.base/sun.nio.ch.SocketDispatcher.write0(Native Method) ~[na:na]
+	at java.base/sun.nio.ch.SocketDispatcher.write(SocketDispatcher.java:57) ~[na:na]
+	at java.base/sun.nio.ch.IOUtil.writeFromNativeBuffer(IOUtil.java:137) ~[na:na]
+	at java.base/sun.nio.ch.IOUtil.write(IOUtil.java:102) ~[na:na]
+	at java.base/sun.nio.ch.IOUtil.write(IOUtil.java:58) ~[na:na]
+	at java.base/sun.nio.ch.SocketChannelImpl.write(SocketChannelImpl.java:542) ~[na:na]
+	at org.apache.tomcat.util.net.NioChannel.write(NioChannel.java:129) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.NioEndpoint$NioSocketWrapper.doWrite(NioEndpoint.java:1436) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketWrapperBase.doWrite(SocketWrapperBase.java:748) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketWrapperBase.flushBlocking(SocketWrapperBase.java:714) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketWrapperBase.flush(SocketWrapperBase.java:699) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.Http11OutputBuffer$SocketOutputBuffer.flush(Http11OutputBuffer.java:574) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.filters.ChunkedOutputFilter.flush(ChunkedOutputFilter.java:132) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.Http11OutputBuffer.flush(Http11OutputBuffer.java:216) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.Http11Processor.flush(Http11Processor.java:1283) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.AbstractProcessor.action(AbstractProcessor.java:408) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.Response.action(Response.java:201) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.OutputBuffer.doFlush(OutputBuffer.java:298) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.OutputBuffer.flush(OutputBuffer.java:264) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.CoyoteOutputStream.flush(CoyoteOutputStream.java:130) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.springframework.web.context.request.async.StandardServletAsyncWebRequest$LifecycleServletOutputStream.flush(StandardServletAsyncWebRequest.java:415) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.util.StreamUtils.copy(StreamUtils.java:137) ~[spring-core-6.2.19.jar:6.2.19]
+	at org.springframework.http.converter.StringHttpMessageConverter.writeInternal(StringHttpMessageConverter.java:128) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.http.converter.StringHttpMessageConverter.writeInternal(StringHttpMessageConverter.java:44) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.http.converter.AbstractHttpMessageConverter.write(AbstractHttpMessageConverter.java:234) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitterReturnValueHandler$DefaultSseEmitterHandler.sendInternal(ResponseBodyEmitterReturnValueHandler.java:315) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitterReturnValueHandler$DefaultSseEmitterHandler.send(ResponseBodyEmitterReturnValueHandler.java:302) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter.sendInternal(ResponseBodyEmitter.java:256) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter.send(ResponseBodyEmitter.java:243) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.SseEmitter.send(SseEmitter.java:130) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at com.aicoder.server.engine.EventStreamer.pump(EventStreamer.java:95) ~[classes/:na]
+	at com.aicoder.server.engine.EventStreamer.lambda$open$5(EventStreamer.java:80) ~[classes/:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-12-23T01:46:56.968+08:00 ERROR 36656 --- [aicoder-server] [1-auto-6-exec-6] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception
+
+java.io.IOException: 你的主机中的软件中止了一个已建立的连接。
+	at java.base/sun.nio.ch.SocketDispatcher.write0(Native Method) ~[na:na]
+	at java.base/sun.nio.ch.SocketDispatcher.write(SocketDispatcher.java:57) ~[na:na]
+	at java.base/sun.nio.ch.IOUtil.writeFromNativeBuffer(IOUtil.java:137) ~[na:na]
+	at java.base/sun.nio.ch.IOUtil.write(IOUtil.java:102) ~[na:na]
+	at java.base/sun.nio.ch.IOUtil.write(IOUtil.java:58) ~[na:na]
+	at java.base/sun.nio.ch.SocketChannelImpl.write(SocketChannelImpl.java:542) ~[na:na]
+	at org.apache.tomcat.util.net.NioChannel.write(NioChannel.java:129) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.NioEndpoint$NioSocketWrapper.doWrite(NioEndpoint.java:1436) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketWrapperBase.doWrite(SocketWrapperBase.java:748) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketWrapperBase.flushBlocking(SocketWrapperBase.java:714) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketWrapperBase.flush(SocketWrapperBase.java:699) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.Http11OutputBuffer$SocketOutputBuffer.flush(Http11OutputBuffer.java:574) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.filters.ChunkedOutputFilter.flush(ChunkedOutputFilter.java:132) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.Http11OutputBuffer.flush(Http11OutputBuffer.java:216) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.Http11Processor.flush(Http11Processor.java:1283) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.AbstractProcessor.action(AbstractProcessor.java:408) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.Response.action(Response.java:201) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.OutputBuffer.doFlush(OutputBuffer.java:298) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.OutputBuffer.flush(OutputBuffer.java:264) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.CoyoteOutputStream.flush(CoyoteOutputStream.java:130) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.springframework.web.context.request.async.StandardServletAsyncWebRequest$LifecycleServletOutputStream.flush(StandardServletAsyncWebRequest.java:415) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.util.StreamUtils.copy(StreamUtils.java:137) ~[spring-core-6.2.19.jar:6.2.19]
+	at org.springframework.http.converter.StringHttpMessageConverter.writeInternal(StringHttpMessageConverter.java:128) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.http.converter.StringHttpMessageConverter.writeInternal(StringHttpMessageConverter.java:44) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.http.converter.AbstractHttpMessageConverter.write(AbstractHttpMessageConverter.java:234) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitterReturnValueHandler$DefaultSseEmitterHandler.sendInternal(ResponseBodyEmitterReturnValueHandler.java:315) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitterReturnValueHandler$DefaultSseEmitterHandler.send(ResponseBodyEmitterReturnValueHandler.java:302) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter.sendInternal(ResponseBodyEmitter.java:256) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter.send(ResponseBodyEmitter.java:243) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.SseEmitter.send(SseEmitter.java:130) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at com.aicoder.server.engine.EventStreamer.pump(EventStreamer.java:95) ~[classes/:na]
+	at com.aicoder.server.engine.EventStreamer.lambda$open$5(EventStreamer.java:80) ~[classes/:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-12-23T01:46:56.975+08:00  INFO 36656 --- [aicoder-server] [1-auto-6-exec-9] com.aicoder.server.engine.TaskService    : task b58546845a9241a89cba29b72895a4a2 created for workspace 'alpha' (key 'sse-2')
+2026-12-23T01:46:56.978+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task b58546845a9241a89cba29b72895a4a2: worker pid -1 started in alpha
+2026-12-23T01:46:57.016+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task b58546845a9241a89cba29b72895a4a2: worker ended with exit 0; processes it had started: 0, still alive afterwards: 0
+2026-12-23T01:46:57.017+08:00  INFO 36656 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task b58546845a9241a89cba29b72895a4a2: succeeded / checks_passed (exit 0, 5 events)
+2026-12-23T01:46:57.017+08:00 ERROR 36656 --- [aicoder-server] [1-auto-6-exec-5] c.a.server.api.ApiExceptionHandler       : a request failed inside the service
+
+java.io.IOException: 你的主机中的软件中止了一个已建立的连接。
+	at java.base/sun.nio.ch.SocketDispatcher.write0(Native Method) ~[na:na]
+	at java.base/sun.nio.ch.SocketDispatcher.write(SocketDispatcher.java:57) ~[na:na]
+	at java.base/sun.nio.ch.IOUtil.writeFromNativeBuffer(IOUtil.java:137) ~[na:na]
+	at java.base/sun.nio.ch.IOUtil.write(IOUtil.java:102) ~[na:na]
+	at java.base/sun.nio.ch.IOUtil.write(IOUtil.java:58) ~[na:na]
+	at java.base/sun.nio.ch.SocketChannelImpl.write(SocketChannelImpl.java:542) ~[na:na]
+	at org.apache.tomcat.util.net.NioChannel.write(NioChannel.java:129) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.NioEndpoint$NioSocketWrapper.doWrite(NioEndpoint.java:1436) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketWrapperBase.doWrite(SocketWrapperBase.java:748) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketWrapperBase.flushBlocking(SocketWrapperBase.java:714) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketWrapperBase.flush(SocketWrapperBase.java:699) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.Http11OutputBuffer$SocketOutputBuffer.flush(Http11OutputBuffer.java:574) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.filters.ChunkedOutputFilter.flush(ChunkedOutputFilter.java:132) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.Http11OutputBuffer.flush(Http11OutputBuffer.java:216) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.Http11Processor.flush(Http11Processor.java:1283) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.AbstractProcessor.action(AbstractProcessor.java:408) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.Response.action(Response.java:201) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.OutputBuffer.doFlush(OutputBuffer.java:298) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.OutputBuffer.flush(OutputBuffer.java:264) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.CoyoteOutputStream.flush(CoyoteOutputStream.java:130) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.springframework.web.context.request.async.StandardServletAsyncWebRequest$LifecycleServletOutputStream.flush(StandardServletAsyncWebRequest.java:415) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.util.StreamUtils.copy(StreamUtils.java:137) ~[spring-core-6.2.19.jar:6.2.19]
+	at org.springframework.http.converter.StringHttpMessageConverter.writeInternal(StringHttpMessageConverter.java:128) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.http.converter.StringHttpMessageConverter.writeInternal(StringHttpMessageConverter.java:44) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.http.converter.AbstractHttpMessageConverter.write(AbstractHttpMessageConverter.java:234) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitterReturnValueHandler$DefaultSseEmitterHandler.sendInternal(ResponseBodyEmitterReturnValueHandler.java:315) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitterReturnValueHandler$DefaultSseEmitterHandler.send(ResponseBodyEmitterReturnValueHandler.java:302) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter.sendInternal(ResponseBodyEmitter.java:256) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter.send(ResponseBodyEmitter.java:243) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.SseEmitter.send(SseEmitter.java:130) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at com.aicoder.server.engine.EventStreamer.pump(EventStreamer.java:95) ~[classes/:na]
+	at com.aicoder.server.engine.EventStreamer.lambda$open$5(EventStreamer.java:80) ~[classes/:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-12-23T01:46:57.018+08:00  WARN 36656 --- [aicoder-server] [1-auto-6-exec-5] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.aicoder.server.api.ApiExceptionHandler#unexpected(Exception)
+
+org.springframework.http.converter.HttpMessageNotWritableException: No converter for [class com.aicoder.server.api.ApiError] with preset Content-Type 'text/event-stream'
+	at org.springframework.web.servlet.mvc.method.annotation.AbstractMessageConverterMethodProcessor.writeWithMessageConverters(AbstractMessageConverterMethodProcessor.java:364) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor.handleReturnValue(HttpEntityMethodProcessor.java:263) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.method.support.HandlerMethodReturnValueHandlerComposite.handleReturnValue(HandlerMethodReturnValueHandlerComposite.java:78) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:136) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver.doResolveHandlerMethodException(ExceptionHandlerExceptionResolver.java:471) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodExceptionResolver.doResolveException(AbstractHandlerMethodExceptionResolver.java:73) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.handler.AbstractHandlerExceptionResolver.resolveException(AbstractHandlerExceptionResolver.java:182) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.handler.HandlerExceptionResolverComposite.resolveException(HandlerExceptionResolverComposite.java:80) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.DispatcherServlet.processHandlerException(DispatcherServlet.java:1360) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.DispatcherServlet.processDispatchResult(DispatcherServlet.java:1161) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1106) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:903) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:564) ~[tomcat-embed-core-10.1.55.jar:6.0]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658) ~[tomcat-embed-core-10.1.55.jar:6.0]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:193) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:101) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:101) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.ApplicationDispatcher.invoke(ApplicationDispatcher.java:610) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.ApplicationDispatcher.doDispatch(ApplicationDispatcher.java:538) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.ApplicationDispatcher.dispatch(ApplicationDispatcher.java:509) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.AsyncContextImpl$AsyncRunnable.run(AsyncContextImpl.java:599) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.AsyncContextImpl.doInternalDispatch(AsyncContextImpl.java:342) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:163) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:88) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:492) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:113) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:83) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:72) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.CoyoteAdapter.asyncDispatch(CoyoteAdapter.java:237) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.AbstractProcessor.dispatch(AbstractProcessor.java:243) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:57) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:1272) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1797) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:973) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:491) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-12-23T01:46:57.019+08:00 ERROR 36656 --- [aicoder-server] [1-auto-6-exec-5] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] threw exception
+
+java.io.IOException: 你的主机中的软件中止了一个已建立的连接。
+	at java.base/sun.nio.ch.SocketDispatcher.write0(Native Method) ~[na:na]
+	at java.base/sun.nio.ch.SocketDispatcher.write(SocketDispatcher.java:57) ~[na:na]
+	at java.base/sun.nio.ch.IOUtil.writeFromNativeBuffer(IOUtil.java:137) ~[na:na]
+	at java.base/sun.nio.ch.IOUtil.write(IOUtil.java:102) ~[na:na]
+	at java.base/sun.nio.ch.IOUtil.write(IOUtil.java:58) ~[na:na]
+	at java.base/sun.nio.ch.SocketChannelImpl.write(SocketChannelImpl.java:542) ~[na:na]
+	at org.apache.tomcat.util.net.NioChannel.write(NioChannel.java:129) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.NioEndpoint$NioSocketWrapper.doWrite(NioEndpoint.java:1436) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketWrapperBase.doWrite(SocketWrapperBase.java:748) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketWrapperBase.flushBlocking(SocketWrapperBase.java:714) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketWrapperBase.flush(SocketWrapperBase.java:699) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.Http11OutputBuffer$SocketOutputBuffer.flush(Http11OutputBuffer.java:574) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.filters.ChunkedOutputFilter.flush(ChunkedOutputFilter.java:132) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.Http11OutputBuffer.flush(Http11OutputBuffer.java:216) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.Http11Processor.flush(Http11Processor.java:1283) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.AbstractProcessor.action(AbstractProcessor.java:408) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.Response.action(Response.java:201) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.OutputBuffer.doFlush(OutputBuffer.java:298) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.OutputBuffer.flush(OutputBuffer.java:264) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.CoyoteOutputStream.flush(CoyoteOutputStream.java:130) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.springframework.web.context.request.async.StandardServletAsyncWebRequest$LifecycleServletOutputStream.flush(StandardServletAsyncWebRequest.java:415) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.util.StreamUtils.copy(StreamUtils.java:137) ~[spring-core-6.2.19.jar:6.2.19]
+	at org.springframework.http.converter.StringHttpMessageConverter.writeInternal(StringHttpMessageConverter.java:128) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.http.converter.StringHttpMessageConverter.writeInternal(StringHttpMessageConverter.java:44) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.http.converter.AbstractHttpMessageConverter.write(AbstractHttpMessageConverter.java:234) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitterReturnValueHandler$DefaultSseEmitterHandler.sendInternal(ResponseBodyEmitterReturnValueHandler.java:315) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitterReturnValueHandler$DefaultSseEmitterHandler.send(ResponseBodyEmitterReturnValueHandler.java:302) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter.sendInternal(ResponseBodyEmitter.java:256) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter.send(ResponseBodyEmitter.java:243) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.SseEmitter.send(SseEmitter.java:130) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at com.aicoder.server.engine.EventStreamer.pump(EventStreamer.java:95) ~[classes/:na]
+	at com.aicoder.server.engine.EventStreamer.lambda$open$5(EventStreamer.java:80) ~[classes/:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-12-23T01:46:57.020+08:00 ERROR 36656 --- [aicoder-server] [1-auto-6-exec-5] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception
+
+java.io.IOException: 你的主机中的软件中止了一个已建立的连接。
+	at java.base/sun.nio.ch.SocketDispatcher.write0(Native Method) ~[na:na]
+	at java.base/sun.nio.ch.SocketDispatcher.write(SocketDispatcher.java:57) ~[na:na]
+	at java.base/sun.nio.ch.IOUtil.writeFromNativeBuffer(IOUtil.java:137) ~[na:na]
+	at java.base/sun.nio.ch.IOUtil.write(IOUtil.java:102) ~[na:na]
+	at java.base/sun.nio.ch.IOUtil.write(IOUtil.java:58) ~[na:na]
+	at java.base/sun.nio.ch.SocketChannelImpl.write(SocketChannelImpl.java:542) ~[na:na]
+	at org.apache.tomcat.util.net.NioChannel.write(NioChannel.java:129) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.NioEndpoint$NioSocketWrapper.doWrite(NioEndpoint.java:1436) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketWrapperBase.doWrite(SocketWrapperBase.java:748) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketWrapperBase.flushBlocking(SocketWrapperBase.java:714) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketWrapperBase.flush(SocketWrapperBase.java:699) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.Http11OutputBuffer$SocketOutputBuffer.flush(Http11OutputBuffer.java:574) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.filters.ChunkedOutputFilter.flush(ChunkedOutputFilter.java:132) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.Http11OutputBuffer.flush(Http11OutputBuffer.java:216) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.Http11Processor.flush(Http11Processor.java:1283) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.AbstractProcessor.action(AbstractProcessor.java:408) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.Response.action(Response.java:201) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.OutputBuffer.doFlush(OutputBuffer.java:298) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.OutputBuffer.flush(OutputBuffer.java:264) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.CoyoteOutputStream.flush(CoyoteOutputStream.java:130) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.springframework.web.context.request.async.StandardServletAsyncWebRequest$LifecycleServletOutputStream.flush(StandardServletAsyncWebRequest.java:415) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.util.StreamUtils.copy(StreamUtils.java:137) ~[spring-core-6.2.19.jar:6.2.19]
+	at org.springframework.http.converter.StringHttpMessageConverter.writeInternal(StringHttpMessageConverter.java:128) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.http.converter.StringHttpMessageConverter.writeInternal(StringHttpMessageConverter.java:44) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.http.converter.AbstractHttpMessageConverter.write(AbstractHttpMessageConverter.java:234) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitterReturnValueHandler$DefaultSseEmitterHandler.sendInternal(ResponseBodyEmitterReturnValueHandler.java:315) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitterReturnValueHandler$DefaultSseEmitterHandler.send(ResponseBodyEmitterReturnValueHandler.java:302) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter.sendInternal(ResponseBodyEmitter.java:256) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter.send(ResponseBodyEmitter.java:243) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.SseEmitter.send(SseEmitter.java:130) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at com.aicoder.server.engine.EventStreamer.pump(EventStreamer.java:95) ~[classes/:na]
+	at com.aicoder.server.engine.EventStreamer.lambda$open$5(EventStreamer.java:80) ~[classes/:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.561 s -- in com.aicoder.server.engine.SseResumeTest
+[INFO] Running com.aicoder.server.worker.ProcessesTest
+2026-12-23T01:46:57.116+08:00  INFO 36656 --- [aicoder-server] [           main] com.aicoder.server.worker.Processes      : ending an orphaned process 35196 started at 2026-12-22T17:46:57.110Z
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.296 s -- in com.aicoder.server.worker.ProcessesTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 38, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:18 min
+[INFO] Finished at: 2026-12-23T01:46:58+08:00
+[INFO] ------------------------------------------------------------------------
+exit=0

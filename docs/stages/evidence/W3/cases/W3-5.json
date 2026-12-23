@@ -1,0 +1,191 @@
+{
+  "outcome": {
+    "status": "unverified",
+    "finish_reason": "evidence_missing",
+    "reason": "缺少检查证据，无法确认改动可用：project_tests src/main/java/com/example/orders/OrderController.java、project_tests src/main/java/com/example/orders/OrderPage.java、project_tests src/main/java/com/example/orders/OrderService.java、project_tests src/test/java/com/example/orders/OrderServicePagingTest.java",
+    "final_response": "Done.",
+    "changed_files": {
+      "src/main/java/com/example/orders/OrderPage.java": "ec87e476d1970447f8b40312ba66f13164e69d912e4eecf05c31200782f2cc65",
+      "src/main/java/com/example/orders/OrderService.java": "db52245788d4bb3508b2bbd16cd3e05b8631b0c5354bef97f841730a42e37976",
+      "src/main/java/com/example/orders/OrderController.java": "ff883959864df5b6ec9544e0f4b95dbb2c4e8fdb1b962cce882f781f457f014c",
+      "src/test/java/com/example/orders/OrderServicePagingTest.java": "e111cf500bb529f1643a958b644964f0cc7cdcbf98fa5060bb1a750c58235aac"
+    },
+    "checks": [
+      {
+        "task_id": "project_tests",
+        "status": "error",
+        "required": true,
+        "exit_code": null,
+        "reason": "tool_missing",
+        "files": {
+          "src/main/java/com/example/orders/OrderPage.java": "ec87e476d1970447f8b40312ba66f13164e69d912e4eecf05c31200782f2cc65",
+          "src/main/java/com/example/orders/OrderService.java": "db52245788d4bb3508b2bbd16cd3e05b8631b0c5354bef97f841730a42e37976",
+          "src/main/java/com/example/orders/OrderController.java": "ff883959864df5b6ec9544e0f4b95dbb2c4e8fdb1b962cce882f781f457f014c",
+          "src/test/java/com/example/orders/OrderServicePagingTest.java": "e111cf500bb529f1643a958b644964f0cc7cdcbf98fa5060bb1a750c58235aac"
+        },
+        "reused": false
+      }
+    ],
+    "unmet": [
+      "缺少检查证据：project_tests src/main/java/com/example/orders/OrderController.java",
+      "缺少检查证据：project_tests src/main/java/com/example/orders/OrderPage.java",
+      "缺少检查证据：project_tests src/main/java/com/example/orders/OrderService.java",
+      "缺少检查证据：project_tests src/test/java/com/example/orders/OrderServicePagingTest.java",
+      "检查未能运行：project_tests src/main/java/com/example/orders/OrderController.java, src/main/java/com/example/orders/OrderPage.java, src/main/java/com/example/orders/OrderService.java, src/test/java/com/example/orders/OrderServicePagingTest.java — Maven not found: neither the project's wrapper (mvnw / mvnw.cmd) nor 'mvn' on PATH is available"
+    ],
+    "repair_rounds": 0,
+    "preexisting_failures": [
+      {
+        "project": "",
+        "task_id": "project_tests",
+        "status": "failed",
+        "tests": [
+          "com.example.orders.LegacyExportTest.csvHeaderUsesSemicolons"
+        ],
+        "reason": ""
+      }
+    ],
+    "model_calls": 2,
+    "tool_calls": 1,
+    "commit": "",
+    "duration_ms": 9525
+  },
+  "baseline": [
+    {
+      "iteration": 1,
+      "kind": "baseline_result",
+      "payload": {
+        "task_id": "project_tests",
+        "status": "failed",
+        "exit_code": 1,
+        "duration_ms": 9328,
+        "output_preview": "[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0",
+        "error_message": "exited with code 1",
+        "reason": "",
+        "required": true,
+        "files": {},
+        "cwd": "<tmp>\\w3-evidence-fieix4m7\\w3-5\\order-service",
+        "reused": false,
+        "failures": [
+          {
+            "test": "com.example.orders.LegacyExportTest.csvHeaderUsesSemicolons",
+            "kind": "failed",
+            "message": "AssertionFailedError: expected: \"id;status\"\n but was: \"id,status\"",
+            "location": "src/test/java/com/example/orders/LegacyExportTest.java:12",
+            "function": "",
+            "detail": "org.opentest4j.AssertionFailedError: \n\nexpected: \"id;status\"\n but was: \"id,status\"\n\tat com.example.orders.LegacyExportTest.csvHeaderUsesSemicolons(LegacyExportTest.java:12)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1596)\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1596)"
+          }
+        ],
+        "failure_kind": "tests",
+        "preexisting": [],
+        "signature": "a4a2aec2e6d5",
+        "log_path": "<tmp>\\w3-evidence-fieix4m7\\w3-5\\order-service\\.aicoder\\checks\\logs\\20261217-165552-26460-project_tests-534600.log",
+        "project": "",
+        "purpose": "before the first write of this run"
+      }
+    }
+  ],
+  "project_tests": [
+    {
+      "iteration": 1,
+      "kind": "baseline_result",
+      "payload": {
+        "task_id": "project_tests",
+        "status": "failed",
+        "exit_code": 1,
+        "duration_ms": 9328,
+        "output_preview": "[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0",
+        "error_message": "exited with code 1",
+        "reason": "",
+        "required": true,
+        "files": {},
+        "cwd": "<tmp>\\w3-evidence-fieix4m7\\w3-5\\order-service",
+        "reused": false,
+        "failures": [
+          {
+            "test": "com.example.orders.LegacyExportTest.csvHeaderUsesSemicolons",
+            "kind": "failed",
+            "message": "AssertionFailedError: expected: \"id;status\"\n but was: \"id,status\"",
+            "location": "src/test/java/com/example/orders/LegacyExportTest.java:12",
+            "function": "",
+            "detail": "org.opentest4j.AssertionFailedError: \n\nexpected: \"id;status\"\n but was: \"id,status\"\n\tat com.example.orders.LegacyExportTest.csvHeaderUsesSemicolons(LegacyExportTest.java:12)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1596)\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1596)"
+          }
+        ],
+        "failure_kind": "tests",
+        "preexisting": [],
+        "signature": "a4a2aec2e6d5",
+        "log_path": "<tmp>\\w3-evidence-fieix4m7\\w3-5\\order-service\\.aicoder\\checks\\logs\\20261217-165552-26460-project_tests-534600.log",
+        "project": "",
+        "purpose": "before the first write of this run"
+      }
+    },
+    {
+      "iteration": 2,
+      "kind": "verification_started",
+      "payload": {
+        "task_count": 1,
+        "tasks": [
+          {
+            "task_id": "project_tests",
+            "argv": [
+              "mvn",
+              "test"
+            ],
+            "cwd": "<tmp>\\w3-evidence-fieix4m7\\w3-5\\order-service"
+          }
+        ],
+        "changed_files": {
+          "src/main/java/com/example/orders/OrderPage.java": "ec87e476d1970447f8b40312ba66f13164e69d912e4eecf05c31200782f2cc65",
+          "src/main/java/com/example/orders/OrderService.java": "db52245788d4bb3508b2bbd16cd3e05b8631b0c5354bef97f841730a42e37976",
+          "src/main/java/com/example/orders/OrderController.java": "ff883959864df5b6ec9544e0f4b95dbb2c4e8fdb1b962cce882f781f457f014c",
+          "src/test/java/com/example/orders/OrderServicePagingTest.java": "e111cf500bb529f1643a958b644964f0cc7cdcbf98fa5060bb1a750c58235aac"
+        },
+        "mode": "act",
+        "reused_count": 0,
+        "not_authorized_count": 0
+      }
+    },
+    {
+      "iteration": 2,
+      "kind": "verification_result",
+      "payload": {
+        "task_id": "project_tests",
+        "status": "error",
+        "exit_code": null,
+        "duration_ms": 0,
+        "output_preview": "",
+        "error_message": "Maven not found: neither the project's wrapper (mvnw / mvnw.cmd) nor 'mvn' on PATH is available",
+        "reason": "tool_missing",
+        "required": true,
+        "files": {
+          "src/main/java/com/example/orders/OrderPage.java": "ec87e476d1970447f8b40312ba66f13164e69d912e4eecf05c31200782f2cc65",
+          "src/main/java/com/example/orders/OrderService.java": "db52245788d4bb3508b2bbd16cd3e05b8631b0c5354bef97f841730a42e37976",
+          "src/main/java/com/example/orders/OrderController.java": "ff883959864df5b6ec9544e0f4b95dbb2c4e8fdb1b962cce882f781f457f014c",
+          "src/test/java/com/example/orders/OrderServicePagingTest.java": "e111cf500bb529f1643a958b644964f0cc7cdcbf98fa5060bb1a750c58235aac"
+        },
+        "cwd": "<tmp>\\w3-evidence-fieix4m7\\w3-5\\order-service",
+        "reused": false,
+        "failures": [],
+        "failure_kind": "",
+        "preexisting": [],
+        "signature": "",
+        "log_path": "",
+        "project": ""
+      }
+    },
+    {
+      "iteration": 2,
+      "kind": "verification_finished",
+      "payload": {
+        "all_passed": false,
+        "pass_count": 0,
+        "fail_count": 0,
+        "error_count": 1,
+        "skip_count": 0,
+        "executed_count": 0
+      }
+    }
+  ],
+  "maven_runs": 1,
+  "how_maven_went_missing": "after the baseline, the wrapper resolved to nothing and PATH had no mvn"
+}

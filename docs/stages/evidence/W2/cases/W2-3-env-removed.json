@@ -1,0 +1,73 @@
+{
+  "status": "unverified",
+  "finish_reason": "evidence_missing",
+  "reason": "缺少检查证据，无法确认改动可用：syntax_check calc.py",
+  "final_response": "Done.",
+  "changed_files": {
+    "calc.py": "4b230fb7d3dddfdc4cf6a00dfbf4f65db4c30a0e8813b72706a3dced46fd69fc"
+  },
+  "unresolved_changes": 0,
+  "checks": [
+    {
+      "task_id": "syntax_check",
+      "status": "error",
+      "required": true,
+      "exit_code": null,
+      "reason": "interpreter_missing",
+      "files": {
+        "calc.py": "4b230fb7d3dddfdc4cf6a00dfbf4f65db4c30a0e8813b72706a3dced46fd69fc"
+      },
+      "reused": false
+    }
+  ],
+  "unmet": [
+    "缺少检查证据：syntax_check calc.py"
+  ],
+  "rejected": [],
+  "commit": "",
+  "commit_skipped": "status is unverified; only a succeeded run is committed",
+  "usage": {
+    "model_calls": 2,
+    "tool_calls": 1,
+    "input_tokens": 232,
+    "output_tokens": 29,
+    "cost_usd": null,
+    "estimated": true
+  },
+  "error": "",
+  "event_kinds": [
+    "run_started",
+    "step_started",
+    "model_call",
+    "tool_call",
+    "tool_result",
+    "verification_suppressed",
+    "verification_started",
+    "verification_result:syntax_check:error",
+    "verification_result:lint:skipped",
+    "verification_finished",
+    "recovery_routed",
+    "recovery_routed",
+    "step_started",
+    "model_call",
+    "step_finished",
+    "run_finished"
+  ],
+  "terminal_events": 1,
+  "cli_lines": [
+    "[run] unverified — 1 file(s) changed — missing: 缺少检查证据：syntax_check calc.py (缺少检查证据，无法确认改动可用：syntax_check calc.py)"
+  ],
+  "warnings": [
+    "Auto-commit skipped — status is unverified; only a succeeded run is committed. Review and commit it yourself."
+  ],
+  "git_before": {
+    "log": "e23d8c3 initial",
+    "status": "",
+    "diff": ""
+  },
+  "git_after": {
+    "log": "e23d8c3 initial",
+    "status": "M calc.py",
+    "diff": "diff --git a/calc.py b/calc.py\nindex 4693ad3..bd9ca2a 100644\n--- a/calc.py\n+++ b/calc.py\n@@ -1,2 +1,2 @@\n def add(a, b):\n-    return a + b\n+    return a + b + 0"
+  }
+}

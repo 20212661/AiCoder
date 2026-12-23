@@ -1,0 +1,616 @@
+{
+  "tasks": 32,
+  "per_category": {
+    "single-file": 20,
+    "multi-file": 3,
+    "subproject": 3,
+    "repair": 3,
+    "recovery": 3
+  },
+  "rows": [
+    {
+      "id": "fix_import_error",
+      "category": "single-file",
+      "description": "修复 utils.py 中的错误导入，使 report() 可用",
+      "tags": [
+        "bugfix",
+        "import"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "utils.py"
+      ],
+      "bad_samples": 1,
+      "reference_turns": 2,
+      "judge": "<lambda>"
+    },
+    {
+      "id": "add_validation",
+      "category": "single-file",
+      "description": "给 divide() 增加除零校验（ValueError）",
+      "tags": [
+        "bugfix",
+        "validation"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "divider.py"
+      ],
+      "bad_samples": 1,
+      "reference_turns": 2,
+      "judge": "<lambda>"
+    },
+    {
+      "id": "rename_symbol",
+      "category": "single-file",
+      "description": "跨文件重命名 area → rectangle_area",
+      "tags": [
+        "refactor",
+        "multi-file"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "report.py",
+        "shapes.py"
+      ],
+      "bad_samples": 1,
+      "reference_turns": 2,
+      "judge": "<lambda>"
+    },
+    {
+      "id": "fix_off_by_one",
+      "category": "single-file",
+      "description": "修正 average() 的系统性偏差",
+      "tags": [
+        "bugfix",
+        "logic"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "stats.py"
+      ],
+      "bad_samples": 1,
+      "reference_turns": 2,
+      "judge": "<lambda>"
+    },
+    {
+      "id": "write_new_module",
+      "category": "single-file",
+      "description": "按接口约定创建新模块 greeter.py",
+      "tags": [
+        "feature",
+        "writing"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "greeter.py"
+      ],
+      "bad_samples": 1,
+      "reference_turns": 2,
+      "judge": "<lambda>"
+    },
+    {
+      "id": "fix_loop_bound",
+      "category": "single-file",
+      "description": "修复 while 循环缺自增导致的死循环",
+      "tags": [
+        "bugfix",
+        "loop"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "counter.py"
+      ],
+      "bad_samples": 1,
+      "reference_turns": 2,
+      "judge": "<lambda>"
+    },
+    {
+      "id": "fix_string_concat",
+      "category": "single-file",
+      "description": "修复 str 与 int 拼接崩溃",
+      "tags": [
+        "bugfix",
+        "typing"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "label.py"
+      ],
+      "bad_samples": 1,
+      "reference_turns": 2,
+      "judge": "<lambda>"
+    },
+    {
+      "id": "fix_exception_type",
+      "category": "single-file",
+      "description": "捕获范围过宽，掩盖真实错误",
+      "tags": [
+        "bugfix",
+        "exception"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "safe_div.py"
+      ],
+      "bad_samples": 1,
+      "reference_turns": 2,
+      "judge": "<lambda>"
+    },
+    {
+      "id": "fix_mutable_default",
+      "category": "single-file",
+      "description": "可变默认参数在调用间共享状态",
+      "tags": [
+        "bugfix",
+        "pitfall"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "bag.py"
+      ],
+      "bad_samples": 1,
+      "reference_turns": 2,
+      "judge": "<lambda>"
+    },
+    {
+      "id": "fix_dict_get",
+      "category": "single-file",
+      "description": "dict.get 默认值语义用错",
+      "tags": [
+        "feature",
+        "dict"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "settings.py"
+      ],
+      "bad_samples": 1,
+      "reference_turns": 2,
+      "judge": "<lambda>"
+    },
+    {
+      "id": "fix_slice_bound",
+      "category": "single-file",
+      "description": "切片边界错误丢最后一个元素",
+      "tags": [
+        "bugfix",
+        "slice"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "pager.py"
+      ],
+      "bad_samples": 1,
+      "reference_turns": 2,
+      "judge": "<lambda>"
+    },
+    {
+      "id": "fix_conditional",
+      "category": "single-file",
+      "description": "资格判断条件写反",
+      "tags": [
+        "bugfix",
+        "logic"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "gate.py"
+      ],
+      "bad_samples": 1,
+      "reference_turns": 2,
+      "judge": "<lambda>"
+    },
+    {
+      "id": "add_keyword_arg",
+      "category": "single-file",
+      "description": "给现有函数加带默认值的关键字参数",
+      "tags": [
+        "feature",
+        "signature"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "shout.py"
+      ],
+      "bad_samples": 1,
+      "reference_turns": 2,
+      "judge": "<lambda>"
+    },
+    {
+      "id": "fix_fstring",
+      "category": "single-file",
+      "description": "f-string 忘写 f 前缀",
+      "tags": [
+        "bugfix",
+        "format"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "fmt.py"
+      ],
+      "bad_samples": 1,
+      "reference_turns": 2,
+      "judge": "<lambda>"
+    },
+    {
+      "id": "fix_missing_return",
+      "category": "single-file",
+      "description": "计算了结果却忘了 return",
+      "tags": [
+        "bugfix",
+        "return"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "calc.py"
+      ],
+      "bad_samples": 1,
+      "reference_turns": 2,
+      "judge": "<lambda>"
+    },
+    {
+      "id": "dedupe_list",
+      "category": "single-file",
+      "description": "实现保序去重函数",
+      "tags": [
+        "feature",
+        "writing"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "dedupe.py"
+      ],
+      "bad_samples": 1,
+      "reference_turns": 2,
+      "judge": "<lambda>"
+    },
+    {
+      "id": "fix_class_attribute",
+      "category": "single-file",
+      "description": "计数器写成了共享类属性",
+      "tags": [
+        "bugfix",
+        "class"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "counter2.py"
+      ],
+      "bad_samples": 1,
+      "reference_turns": 2,
+      "judge": "<lambda>"
+    },
+    {
+      "id": "fix_strip",
+      "category": "single-file",
+      "description": "strip 的字符集参数用错",
+      "tags": [
+        "bugfix",
+        "string"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "clean.py"
+      ],
+      "bad_samples": 1,
+      "reference_turns": 2,
+      "judge": "<lambda>"
+    },
+    {
+      "id": "fix_max_min",
+      "category": "single-file",
+      "description": "最高/最低分取值用反",
+      "tags": [
+        "bugfix",
+        "builtin"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "scores.py"
+      ],
+      "bad_samples": 1,
+      "reference_turns": 2,
+      "judge": "<lambda>"
+    },
+    {
+      "id": "countdown_range",
+      "category": "single-file",
+      "description": "倒计时序列生成方向错误",
+      "tags": [
+        "bugfix",
+        "range"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "seq.py"
+      ],
+      "bad_samples": 1,
+      "reference_turns": 2,
+      "judge": "<lambda>"
+    },
+    {
+      "id": "move_helper_module",
+      "category": "multi-file",
+      "description": "把 slugify 移到新模块 text.py，并更新引用它的文件",
+      "tags": [
+        "refactor",
+        "multi-file"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "reports.py",
+        "text.py",
+        "utils.py"
+      ],
+      "bad_samples": 2,
+      "reference_turns": 2,
+      "judge": "_judge_move"
+    },
+    {
+      "id": "rename_in_package",
+      "category": "multi-file",
+      "description": "在包内重命名 total → subtotal，并更新每个调用处",
+      "tags": [
+        "refactor",
+        "multi-file",
+        "package"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "shop/cart.py",
+        "shop/cli.py",
+        "shop/pricing.py"
+      ],
+      "bad_samples": 2,
+      "reference_turns": 2,
+      "judge": "_judge_rename"
+    },
+    {
+      "id": "add_field_through_stack",
+      "category": "multi-file",
+      "description": "给 Order 增加 currency，并让保存与报表都用上它",
+      "tags": [
+        "feature",
+        "multi-file"
+      ],
+      "required_checks": [],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "models.py",
+        "report.py",
+        "storage.py"
+      ],
+      "bad_samples": 2,
+      "reference_turns": 2,
+      "judge": "_judge_order"
+    },
+    {
+      "id": "fix_in_billing_project",
+      "category": "subproject",
+      "description": "修 services/billing 的 with_tax，验证只跑在它自己的子项目里",
+      "tags": [
+        "bugfix",
+        "subproject"
+      ],
+      "required_checks": [
+        "syntax_check",
+        "test_subset"
+      ],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "services/billing/tax.py"
+      ],
+      "bad_samples": 3,
+      "reference_turns": 2,
+      "judge": "judge"
+    },
+    {
+      "id": "fix_in_shipping_project",
+      "category": "subproject",
+      "description": "修 services/shipping 的 shipping_cost，验证不波及 services/billing",
+      "tags": [
+        "bugfix",
+        "subproject"
+      ],
+      "required_checks": [
+        "syntax_check",
+        "test_subset"
+      ],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "services/shipping/rates.py"
+      ],
+      "bad_samples": 2,
+      "reference_turns": 2,
+      "judge": "judge"
+    },
+    {
+      "id": "fix_in_nested_project",
+      "category": "subproject",
+      "description": "修嵌套子项目 plugins/echo 的 repeat，根项目不受影响",
+      "tags": [
+        "bugfix",
+        "subproject"
+      ],
+      "required_checks": [
+        "syntax_check",
+        "test_subset"
+      ],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "plugins/echo/echo.py"
+      ],
+      "bad_samples": 3,
+      "reference_turns": 2,
+      "judge": "_judge_nested"
+    },
+    {
+      "id": "repair_pop_order",
+      "category": "repair",
+      "description": "Stack 不是后进先出：首版修错，按测试反馈再修一次",
+      "tags": [
+        "bugfix",
+        "repair"
+      ],
+      "required_checks": [
+        "syntax_check",
+        "test_subset"
+      ],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "stack.py"
+      ],
+      "bad_samples": 2,
+      "reference_turns": 4,
+      "judge": "_judge_stack"
+    },
+    {
+      "id": "repair_syntax_error",
+      "category": "repair",
+      "description": "新增 reset() 时引入语法错误，按检查反馈修掉",
+      "tags": [
+        "feature",
+        "repair"
+      ],
+      "required_checks": [
+        "syntax_check",
+        "test_subset"
+      ],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "counter.py"
+      ],
+      "bad_samples": 2,
+      "reference_turns": 4,
+      "judge": "_judge_countdown"
+    },
+    {
+      "id": "repair_discount_bounds",
+      "category": "repair",
+      "description": "百分比越界要报错：首版只管了一头，按失败的测试补上另一头",
+      "tags": [
+        "feature",
+        "repair",
+        "validation"
+      ],
+      "required_checks": [
+        "syntax_check",
+        "test_subset"
+      ],
+      "git": false,
+      "interrupt": "",
+      "solved_files": [
+        "discount.py"
+      ],
+      "bad_samples": 2,
+      "reference_turns": 4,
+      "judge": "_judge_discount"
+    },
+    {
+      "id": "recover_after_write",
+      "category": "recovery",
+      "description": "写入之后进程终止：接续时补记完成，不重复追加",
+      "tags": [
+        "recovery",
+        "interrupted"
+      ],
+      "required_checks": [],
+      "git": true,
+      "interrupt": "w5_after_write",
+      "solved_files": [
+        "log.py"
+      ],
+      "bad_samples": 2,
+      "reference_turns": 1,
+      "judge": "_judge_log"
+    },
+    {
+      "id": "recover_before_write",
+      "category": "recovery",
+      "description": "写入之前进程终止：接续时确认授权仍有效，只执行一次",
+      "tags": [
+        "recovery",
+        "interrupted"
+      ],
+      "required_checks": [],
+      "git": true,
+      "interrupt": "w5_before_write",
+      "solved_files": [
+        "config.py"
+      ],
+      "bad_samples": 2,
+      "reference_turns": 1,
+      "judge": "_judge_config"
+    },
+    {
+      "id": "recover_keep_user_edit",
+      "category": "recovery",
+      "description": "写入之后进程终止，用户又改了同一个文件：接续时保留用户的修改",
+      "tags": [
+        "recovery",
+        "interrupted",
+        "conflict"
+      ],
+      "required_checks": [],
+      "git": true,
+      "interrupt": "w5_after_write",
+      "solved_files": [
+        "notes.txt"
+      ],
+      "bad_samples": 2,
+      "reference_turns": 1,
+      "judge": "_judge_notes"
+    }
+  ]
+}

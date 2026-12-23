@@ -1,0 +1,179 @@
+{
+  "how": "两个样例同时提交（并发 2）；两个在跑、一个在等时提交第四个；再提交四个未登记的路径",
+  "created": [
+    {
+      "status": 201,
+      "location": "/tasks/c2229ca2a9a944f58748f6a229e42f28"
+    },
+    {
+      "status": 201,
+      "location": "/tasks/54bab794fd7845b2928470ca0cc1634b"
+    }
+  ],
+  "two_samples": {
+    "a": {
+      "id": "c2229ca2a9a944f58748f6a229e42f28",
+      "workspace": "iso-a",
+      "status": "succeeded",
+      "terminal": true,
+      "finishReason": "checks_passed",
+      "version": 3,
+      "runId": "run-88b902b3845b",
+      "workerPid": 30752,
+      "exitCode": 0,
+      "eventCount": 22,
+      "lastSeq": 22,
+      "lastEventKind": "run_finished",
+      "lateEventsDropped": 0,
+      "lastLateEvent": null,
+      "reason": "所有必需检查在最终版本上通过。",
+      "createdAt": "2026-12-21T07:13:04.996427Z",
+      "startedAt": "2026-12-21T07:13:04.998429Z",
+      "finishedAt": "2026-12-21T07:13:08.647988Z",
+      "goal": "divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。",
+      "divider_py": "def divide(a, b):\n    if b == 0:\n        raise ValueError('b must not be zero')\n    return a / b\n"
+    },
+    "b": {
+      "id": "54bab794fd7845b2928470ca0cc1634b",
+      "workspace": "iso-b",
+      "status": "succeeded",
+      "terminal": true,
+      "finishReason": "checks_passed",
+      "version": 3,
+      "runId": "run-8c8d968ddf4e",
+      "workerPid": 18712,
+      "exitCode": 0,
+      "eventCount": 22,
+      "lastSeq": 22,
+      "lastEventKind": "run_finished",
+      "lateEventsDropped": 0,
+      "lastLateEvent": null,
+      "reason": "所有必需检查在最终版本上通过。",
+      "createdAt": "2026-12-21T07:13:04.996427Z",
+      "startedAt": "2026-12-21T07:13:04.998429Z",
+      "finishedAt": "2026-12-21T07:13:08.638939Z",
+      "goal": "divider.py 的 remainder(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')，余数用 a % b。",
+      "divider_py": "def remainder(a, b):\n    if b == 0:\n        raise ValueError('b must not be zero')\n    return a % b\n"
+    },
+    "ran_at_the_same_time": true,
+    "digest_reported_by_a": "5ff01bb2dab85aa0590275e6531db25bfe823d43754ce83721cc412ff7227039",
+    "digest_reported_by_b": "4824ef199719d4510441e6bc772fa82cf41f02686c2a06ff59cfee506cbf6008",
+    "digest_of_a_file": "5ff01bb2dab85aa0590275e6531db25bfe823d43754ce83721cc412ff7227039",
+    "digest_of_b_file": "4824ef199719d4510441e6bc772fa82cf41f02686c2a06ff59cfee506cbf6008",
+    "run_ids_in_a_stream": [
+      "run-88b902b3845b"
+    ],
+    "run_ids_in_b_stream": [
+      "run-8c8d968ddf4e"
+    ],
+    "events_of_a_mentioning_b": 0,
+    "events_of_b_mentioning_a": 0,
+    "files_in_a": [
+      "divider.py",
+      "wait.py"
+    ],
+    "files_in_b": [
+      "divider.py",
+      "wait.py"
+    ]
+  },
+  "full_queue": {
+    "status": 429,
+    "body": {
+      "error": "queue_full",
+      "message": "队列已满，任务没有被接受；稍后再试。",
+      "details": {
+        "queued": 1,
+        "capacity": 3,
+        "available": 0,
+        "running": 2
+      }
+    },
+    "statuses_at_the_time": {
+      "fill-1": "running",
+      "fill-2": "running",
+      "fill-3": "queued"
+    },
+    "workspace_of_the_refused_task": true,
+    "the_same_request_once_there_is_room": {
+      "status": 201,
+      "made_a_task": true
+    }
+  },
+  "unregistered": {
+    "answers": {
+      "absolute path of a registered copy": {
+        "sent": "<tmp>\\aicoder-w7-evidence-kbw14k43\\copies\\divider-a",
+        "status": 400,
+        "error": "invalid_request",
+        "made_a_task": false
+      },
+      "relative path up and down": {
+        "sent": "../copies/divider-a",
+        "status": 400,
+        "error": "unknown_workspace",
+        "made_a_task": false
+      },
+      "a path that does not exist": {
+        "sent": "<tmp>\\aicoder-w7-evidence-kbw14k43\\nowhere",
+        "status": 400,
+        "error": "invalid_request",
+        "made_a_task": false
+      },
+      "a name that was never registered": {
+        "sent": "divider-c",
+        "status": 400,
+        "error": "unknown_workspace",
+        "made_a_task": false
+      }
+    },
+    "workers_started_by_them": 0,
+    "registered_copy_still_as_its_task_left_it": true
+  },
+  "task_ids": [
+    "c2229ca2a9a944f58748f6a229e42f28",
+    "54bab794fd7845b2928470ca0cc1634b",
+    "fe04da8868a042ef893cae1cfe6a0ec4",
+    "49131e463f634866bf5c51d0f772fde1",
+    "56847a4041c94328b631db72f89f0d83",
+    "d4bf9310b5e2405b8efa29b13cef42e7"
+  ],
+  "pass_conditions": {
+    "two_samples_ran_at_the_same_time": true,
+    "task_outputs_stay_apart": true,
+    "over_capacity_is_refused_out_right": true,
+    "unregistered_paths_start_no_process": true
+  },
+  "service_log": [
+    " INFO 31668 --- [aicoder-server] [.1-64834-exec-5] com.aicoder.server.engine.TaskService    : task 54bab794fd7845b2928470ca0cc1634b created for workspace 'iso-b' (key 'iso-b')",
+    " INFO 31668 --- [aicoder-server] [.1-64834-exec-7] com.aicoder.server.engine.TaskService    : task c2229ca2a9a944f58748f6a229e42f28 created for workspace 'iso-a' (key 'iso-a')",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] c.a.server.worker.PythonWorkerLauncher   : task c2229ca2a9a944f58748f6a229e42f28 starting worker: <python> -m aicoder exec --json --cwd <tmp>\\aicoder-w7-evidence-kbw14k43\\copies\\iso-a --approve edit --stop-file <tmp>\\aicoder-w7-evidence-kbw14k43\\data\\stop\\c2229ca2a9a944f58748f6a229e42f28.stop --script <repo>\\aicoder-server\\samples\\scripts\\divider-a.fix.json divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。",
+    " INFO 31668 --- [aicoder-server] [  task-worker-2] c.a.server.worker.PythonWorkerLauncher   : task 54bab794fd7845b2928470ca0cc1634b starting worker: <python> -m aicoder exec --json --cwd <tmp>\\aicoder-w7-evidence-kbw14k43\\copies\\iso-b --approve edit --stop-file <tmp>\\aicoder-w7-evidence-kbw14k43\\data\\stop\\54bab794fd7845b2928470ca0cc1634b.stop --script <repo>\\aicoder-server\\samples\\scripts\\divider-b.fix.json divider.py 的 remainder(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')，余数用 a % b。",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task c2229ca2a9a944f58748f6a229e42f28: worker pid 30752 started in iso-a",
+    " INFO 31668 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task 54bab794fd7845b2928470ca0cc1634b: worker pid 18712 started in iso-b",
+    " INFO 31668 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task 54bab794fd7845b2928470ca0cc1634b: worker ended with exit 0; processes it had started: 4, still alive afterwards: 0",
+    " INFO 31668 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task 54bab794fd7845b2928470ca0cc1634b: succeeded / checks_passed (exit 0, 21 events)",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task c2229ca2a9a944f58748f6a229e42f28: worker ended with exit 0; processes it had started: 4, still alive afterwards: 0",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task c2229ca2a9a944f58748f6a229e42f28: succeeded / checks_passed (exit 0, 21 events)",
+    " INFO 31668 --- [aicoder-server] [.1-64834-exec-1] com.aicoder.server.engine.TaskService    : task fe04da8868a042ef893cae1cfe6a0ec4 created for workspace 'fill-1' (key 'fill-fill-1')",
+    " INFO 31668 --- [aicoder-server] [  task-worker-2] c.a.server.worker.PythonWorkerLauncher   : task fe04da8868a042ef893cae1cfe6a0ec4 starting worker: <python> -m aicoder exec --json --cwd <tmp>\\aicoder-w7-evidence-kbw14k43\\copies\\fill-1 --approve edit --stop-file <tmp>\\aicoder-w7-evidence-kbw14k43\\data\\stop\\fe04da8868a042ef893cae1cfe6a0ec4.stop --script <repo>\\aicoder-server\\samples\\scripts\\divider-a.slow.json divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。",
+    " INFO 31668 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task fe04da8868a042ef893cae1cfe6a0ec4: worker pid 23520 started in fill-1",
+    " INFO 31668 --- [aicoder-server] [1-64834-exec-10] com.aicoder.server.engine.TaskService    : task 49131e463f634866bf5c51d0f772fde1 created for workspace 'fill-2' (key 'fill-fill-2')",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] c.a.server.worker.PythonWorkerLauncher   : task 49131e463f634866bf5c51d0f772fde1 starting worker: <python> -m aicoder exec --json --cwd <tmp>\\aicoder-w7-evidence-kbw14k43\\copies\\fill-2 --approve edit --stop-file <tmp>\\aicoder-w7-evidence-kbw14k43\\data\\stop\\49131e463f634866bf5c51d0f772fde1.stop --script <repo>\\aicoder-server\\samples\\scripts\\divider-a.slow.json divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。",
+    " INFO 31668 --- [aicoder-server] [.1-64834-exec-2] com.aicoder.server.engine.TaskService    : task 56847a4041c94328b631db72f89f0d83 created for workspace 'fill-3' (key 'fill-fill-3')",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 49131e463f634866bf5c51d0f772fde1: worker pid 31132 started in fill-2",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 49131e463f634866bf5c51d0f772fde1: worker ended with exit 4; processes it had started: 6, still alive afterwards: 0",
+    " INFO 31668 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task fe04da8868a042ef893cae1cfe6a0ec4: worker ended with exit 4; processes it had started: 8, still alive afterwards: 0",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 49131e463f634866bf5c51d0f772fde1: unverified / unknown_change_scope (exit 4, 37 events)",
+    " INFO 31668 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task fe04da8868a042ef893cae1cfe6a0ec4: unverified / unknown_change_scope (exit 4, 37 events)",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] c.a.server.worker.PythonWorkerLauncher   : task 56847a4041c94328b631db72f89f0d83 starting worker: <python> -m aicoder exec --json --cwd <tmp>\\aicoder-w7-evidence-kbw14k43\\copies\\fill-3 --approve edit --stop-file <tmp>\\aicoder-w7-evidence-kbw14k43\\data\\stop\\56847a4041c94328b631db72f89f0d83.stop --script <repo>\\aicoder-server\\samples\\scripts\\divider-a.slow.json divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 56847a4041c94328b631db72f89f0d83: worker pid 30220 started in fill-3",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 56847a4041c94328b631db72f89f0d83: worker ended with exit 4; processes it had started: 5, still alive afterwards: 0",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 56847a4041c94328b631db72f89f0d83: unverified / unknown_change_scope (exit 4, 37 events)",
+    " INFO 31668 --- [aicoder-server] [.1-64834-exec-2] com.aicoder.server.engine.TaskService    : task d4bf9310b5e2405b8efa29b13cef42e7 created for workspace 'overflow-target' (key 'overflow')",
+    " INFO 31668 --- [aicoder-server] [  task-worker-2] c.a.server.worker.PythonWorkerLauncher   : task d4bf9310b5e2405b8efa29b13cef42e7 starting worker: <python> -m aicoder exec --json --cwd <tmp>\\aicoder-w7-evidence-kbw14k43\\copies\\overflow-target --approve edit --stop-file <tmp>\\aicoder-w7-evidence-kbw14k43\\data\\stop\\d4bf9310b5e2405b8efa29b13cef42e7.stop --script <repo>\\aicoder-server\\samples\\scripts\\divider-a.fix.json divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。",
+    " INFO 31668 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task d4bf9310b5e2405b8efa29b13cef42e7: worker pid 28884 started in overflow-target",
+    " INFO 31668 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task d4bf9310b5e2405b8efa29b13cef42e7: worker ended with exit 0; processes it had started: 4, still alive afterwards: 0",
+    " INFO 31668 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task d4bf9310b5e2405b8efa29b13cef42e7: succeeded / checks_passed (exit 0, 21 events)"
+  ]
+}

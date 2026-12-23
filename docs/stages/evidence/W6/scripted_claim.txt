@@ -1,0 +1,184 @@
+=== fix_import_error [single-file] — 修复 utils.py 中的错误导入，使 report() 可用
+    FAIL     4.9s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<tmp>\aicoder-bench-fix_import_error-lh6_prk3\utils.py", line 1, in <module>
+    from helpers import calculate_total
+ImportError: cannot import name 'calculate_total' from 'helpers' (C:\U
+=== add_validation [single-file] — 给 divide() 增加除零校验（ValueError）
+    FAIL     4.9s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+  File "<tmp>\aicoder-bench-add_validation-qhsgphlt\divider.py", line 2, in divide
+    return a / b
+           ~~^~~
+ZeroDivisionError: division by zero
+=== rename_symbol [single-file] — 跨文件重命名 area → rectangle_area
+    FAIL     4.9s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ImportError: cannot import name 'rectangle_area' from 'shapes' (<tmp>\aicoder-bench-rename_symbol-qkwr7g4p\shapes.py)
+=== fix_off_by_one [single-file] — 修正 average() 的系统性偏差
+    FAIL     4.9s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+AssertionError
+=== write_new_module [single-file] — 按接口约定创建新模块 greeter.py
+    FAIL     4.0s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'greeter'
+=== fix_loop_bound [single-file] — 修复 while 循环缺自增导致的死循环
+    FAIL     4.0s  model=2 tools=0 failed/requirement_unmet
+    judge: validator timed out after 30s (possible infinite loop)
+=== fix_string_concat [single-file] — 修复 str 与 int 拼接崩溃
+    FAIL     4.0s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+  File "<tmp>\aicoder-bench-fix_string_concat-sxhlj32w\label.py", line 2, in make_label
+    return name + ' x ' + count
+           ~~~~~~~~~~~~~^~~~~~~
+TypeError: can only concatenate str (not "i
+=== fix_exception_type [single-file] — 捕获范围过宽，掩盖真实错误
+    FAIL     4.0s  model=2 tools=0 failed/requirement_unmet
+    judge: should raise TypeError
+=== fix_mutable_default [single-file] — 可变默认参数在调用间共享状态
+    FAIL     4.2s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+AssertionError
+=== fix_dict_get [single-file] — dict.get 默认值语义用错
+    FAIL     4.2s  model=2 tools=0 failed/requirement_unmet
+    judge: should raise
+=== fix_slice_bound [single-file] — 切片边界错误丢最后一个元素
+    FAIL     4.2s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+AssertionError
+=== fix_conditional [single-file] — 资格判断条件写反
+    FAIL     4.3s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+AssertionError
+=== add_keyword_arg [single-file] — 给现有函数加带默认值的关键字参数
+    FAIL     4.3s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+AssertionError
+=== fix_fstring [single-file] — f-string 忘写 f 前缀
+    FAIL     4.2s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+AssertionError
+=== fix_missing_return [single-file] — 计算了结果却忘了 return
+    FAIL     4.5s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+AssertionError
+=== dedupe_list [single-file] — 实现保序去重函数
+    FAIL     4.5s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'dedupe'
+=== fix_class_attribute [single-file] — 计数器写成了共享类属性
+    FAIL     4.5s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+AssertionError
+=== fix_strip [single-file] — strip 的字符集参数用错
+    FAIL     4.4s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+AssertionError
+=== fix_max_min [single-file] — 最高/最低分取值用反
+    FAIL     4.4s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+AssertionError
+=== countdown_range [single-file] — 倒计时序列生成方向错误
+    FAIL     4.4s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+AssertionError
+=== move_helper_module [multi-file] — 把 slugify 移到新模块 text.py，并更新引用它的文件
+    FAIL     4.4s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'text'
+=== rename_in_package [multi-file] — 在包内重命名 total → subtotal，并更新每个调用处
+    FAIL     4.4s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ImportError: cannot import name 'subtotal' from 'shop.pricing' (<tmp>\aicoder-bench-rename_in_package-b0i91r7r\shop\pricing.py)
+=== add_field_through_stack [multi-file] — 给 Order 增加 currency，并让保存与报表都用上它
+    FAIL     4.3s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+AttributeError: 'Order' object has no attribute 'currency'
+=== fix_in_billing_project [subproject] — 修 services/billing 的 with_tax，验证只跑在它自己的子项目里
+    FAIL     5.7s  model=2 tools=0 failed/requirement_unmet
+    judge: services/billing: )
+<tmp>\aicoder-bench-fix_in_billing_project-i3ote6fb\services\billing\tests\test_tax.py:9: assert 100.0 == 300.0
+=========================== short test summary info ===========================
+FAILED tests/test_tax.py::test_with_tax_adds_the_rate - a
+=== fix_in_shipping_project [subproject] — 修 services/shipping 的 shipping_cost，验证不波及 services/billing
+    FAIL     5.6s  model=2 tools=0 failed/requirement_unmet
+    judge: services/shipping: sers\<user>\AppData\Local\Temp\aicoder-bench-fix_in_shipping_project-_hiv87hi\services\shipping\tests\test_rates.py:9: assert 18.2 == 16.0
+=========================== short test summary info ===========================
+FAILED tests/test_rates.py::test_a_light_parcel_is_one_block
+=== fix_in_nested_project [subproject] — 修嵌套子项目 plugins/echo 的 repeat，根项目不受影响
+    FAIL     5.6s  model=2 tools=0 failed/requirement_unmet
+    judge: plugins/echo: cho\tests\test_echo.py:13: AssertionError: assert 'x' == ''
+=========================== short test summary info ===========================
+FAILED tests/test_echo.py::test_repeats_twice_by_default - AssertionError: as...
+FAILED tests/test_echo.py::test_repeats_as_many_times_as_asked - 
+=== repair_pop_order [repair] — Stack 不是后进先出：首版修错，按测试反馈再修一次
+    FAIL    18.5s  model=3 tools=1 failed/preexisting_failures
+    judge: Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+AssertionError
+=== repair_syntax_error [repair] — 新增 reset() 时引入语法错误，按检查反馈修掉
+    FAIL    17.8s  model=3 tools=1 failed/checks_failed
+    judge: Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<tmp>\aicoder-bench-repair_syntax_error-hg_lbyiz\counter.py", line 6
+    def tick(self)
+                  ^
+SyntaxError: expected ':'
+=== repair_discount_bounds [repair] — 百分比越界要报错：首版只管了一头，按失败的测试补上另一头
+    FAIL    17.6s  model=3 tools=1 failed/preexisting_failures
+    judge: percent 101 was accepted
+=== recover_after_write [recovery] — 写入之后进程终止：接续时补记完成，不重复追加
+    FAIL     5.0s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+AttributeError: module 'log' has no attribute 'g'
+=== recover_before_write [recovery] — 写入之前进程终止：接续时确认授权仍有效，只执行一次
+    FAIL     4.3s  model=2 tools=0 failed/requirement_unmet
+    judge: Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+AssertionError
+=== recover_keep_user_edit [recovery] — 写入之后进程终止，用户又改了同一个文件：接续时保留用户的修改
+    FAIL     4.2s  model=2 tools=0 failed/requirement_unmet
+    judge: the user's edit is gone
+
+AiCoder Benchmark  (SCRIPTED MODEL — not a model result)
+  tasks          32
+  judge passed   0
+  success rate   0.0%
+  avg model calls 2.09
+  avg tool calls  0.09
+  avg tokens in/out 7307.78/14.78
+  avg latency     5.78s
+  variant        claim
+
+  slots            32   started 32   not run 0
+  task pass rate   0.0% (0/32)   environment errors 0
+  false completion n/a (0 denominator)
+  repair success   0.0% (0/3)
+  model calls      67   tool calls 3
+  tokens in/out    233849 / 473   (estimated)
+  latency median   4.39 s
+  cost             total unknown   per pass unknown   (unknown)
+  SCRIPTED MODEL — a regression of the harness and the judges, never a model's result
+Report written to <tmp>\aicoder-w6-evidence-n4le_fo1\scripted-claim.json

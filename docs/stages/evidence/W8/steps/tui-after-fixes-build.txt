@@ -1,0 +1,19 @@
+
+> aicoder-tui@0.2.0 build
+> tsup
+
+CLI Building entry: src/index.tsx
+CLI Using tsconfig: tsconfig.json
+CLI tsup v8.5.1
+CLI Using tsup config: <repo>\aicoder-tui\tsup.config.ts
+CLI Target: node18
+CLI Cleaning output folder
+ESM Build start
+ESM dist\index.js     82.67 KB
+ESM dist\index.js.map 159.38 KB
+ESM ⚡️ Build success in 42ms
+DTS Build start
+DTS ⚡️ Build success in 2007ms
+DTS dist\index.d.ts 20.00 B
+
+exit=0 seconds=4.0

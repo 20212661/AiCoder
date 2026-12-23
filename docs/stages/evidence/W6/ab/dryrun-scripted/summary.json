@@ -1,0 +1,362 @@
+{
+  "experiment": "repair-loop",
+  "slots": 36,
+  "config_hash": "86bfe09416d36519",
+  "commit": "0817b128a8c0 + uncommitted changes",
+  "model": "scripted",
+  "model_kind": "scripted",
+  "counts_as_model_result": false,
+  "comparable": true,
+  "complete": true,
+  "not_run_reasons": {},
+  "failure_classes": {
+    "passed": 27,
+    "failed:checks_failed": 3,
+    "failed:preexisting_failures": 6
+  },
+  "all": {
+    "slots": 36,
+    "started": 36,
+    "not_run": 0,
+    "not_run_reasons": {},
+    "complete": true,
+    "judge_passed": 27,
+    "task_pass_rate": {
+      "numerator": 27,
+      "denominator": 36,
+      "rate": 0.75
+    },
+    "environment_errors": 0,
+    "reported_successes": 27,
+    "false_completions": 0,
+    "false_completion_rate": {
+      "numerator": 0,
+      "denominator": 27,
+      "rate": 0.0
+    },
+    "first_check_failed": 18,
+    "repaired": 9,
+    "repair_success_rate": {
+      "numerator": 9,
+      "denominator": 18,
+      "rate": 0.5
+    },
+    "model_calls": 90,
+    "tool_calls": 57,
+    "input_tokens": 323268,
+    "output_tokens": 279,
+    "token_quality": "estimated",
+    "latency_median_s": 13.38,
+    "cost_total_usd": null,
+    "cost_per_pass_usd": null,
+    "cost_quality": "unknown",
+    "model_kind": "scripted",
+    "failure_classes": {
+      "passed": 27,
+      "failed:checks_failed": 3,
+      "failed:preexisting_failures": 6
+    }
+  },
+  "groups": {
+    "A": {
+      "slots": 18,
+      "started": 18,
+      "not_run": 0,
+      "not_run_reasons": {},
+      "complete": true,
+      "judge_passed": 9,
+      "task_pass_rate": {
+        "numerator": 9,
+        "denominator": 18,
+        "rate": 0.5
+      },
+      "environment_errors": 0,
+      "reported_successes": 9,
+      "false_completions": 0,
+      "false_completion_rate": {
+        "numerator": 0,
+        "denominator": 9,
+        "rate": 0.0
+      },
+      "first_check_failed": 9,
+      "repaired": 0,
+      "repair_success_rate": {
+        "numerator": 0,
+        "denominator": 9,
+        "rate": 0.0
+      },
+      "model_calls": 36,
+      "tool_calls": 24,
+      "input_tokens": 127830,
+      "output_tokens": 96,
+      "token_quality": "estimated",
+      "latency_median_s": 12.47,
+      "cost_total_usd": null,
+      "cost_per_pass_usd": null,
+      "cost_quality": "unknown",
+      "model_kind": "scripted",
+      "failure_classes": {
+        "failed:checks_failed": 3,
+        "passed": 9,
+        "failed:preexisting_failures": 6
+      }
+    },
+    "B": {
+      "slots": 18,
+      "started": 18,
+      "not_run": 0,
+      "not_run_reasons": {},
+      "complete": true,
+      "judge_passed": 18,
+      "task_pass_rate": {
+        "numerator": 18,
+        "denominator": 18,
+        "rate": 1.0
+      },
+      "environment_errors": 0,
+      "reported_successes": 18,
+      "false_completions": 0,
+      "false_completion_rate": {
+        "numerator": 0,
+        "denominator": 18,
+        "rate": 0.0
+      },
+      "first_check_failed": 9,
+      "repaired": 9,
+      "repair_success_rate": {
+        "numerator": 9,
+        "denominator": 9,
+        "rate": 1.0
+      },
+      "model_calls": 54,
+      "tool_calls": 33,
+      "input_tokens": 195438,
+      "output_tokens": 183,
+      "token_quality": "estimated",
+      "latency_median_s": 15.52,
+      "cost_total_usd": null,
+      "cost_per_pass_usd": null,
+      "cost_quality": "unknown",
+      "model_kind": "scripted",
+      "failure_classes": {
+        "passed": 18
+      }
+    }
+  },
+  "comparison": {
+    "groups": {
+      "A": {
+        "slots": 18,
+        "started": 18,
+        "not_run": 0,
+        "not_run_reasons": {},
+        "complete": true,
+        "judge_passed": 9,
+        "task_pass_rate": {
+          "numerator": 9,
+          "denominator": 18,
+          "rate": 0.5
+        },
+        "environment_errors": 0,
+        "reported_successes": 9,
+        "false_completions": 0,
+        "false_completion_rate": {
+          "numerator": 0,
+          "denominator": 9,
+          "rate": 0.0
+        },
+        "first_check_failed": 9,
+        "repaired": 0,
+        "repair_success_rate": {
+          "numerator": 0,
+          "denominator": 9,
+          "rate": 0.0
+        },
+        "model_calls": 36,
+        "tool_calls": 24,
+        "input_tokens": 127830,
+        "output_tokens": 96,
+        "token_quality": "estimated",
+        "latency_median_s": 12.47,
+        "cost_total_usd": null,
+        "cost_per_pass_usd": null,
+        "cost_quality": "unknown",
+        "model_kind": "scripted",
+        "failure_classes": {
+          "failed:checks_failed": 3,
+          "passed": 9,
+          "failed:preexisting_failures": 6
+        }
+      },
+      "B": {
+        "slots": 18,
+        "started": 18,
+        "not_run": 0,
+        "not_run_reasons": {},
+        "complete": true,
+        "judge_passed": 18,
+        "task_pass_rate": {
+          "numerator": 18,
+          "denominator": 18,
+          "rate": 1.0
+        },
+        "environment_errors": 0,
+        "reported_successes": 18,
+        "false_completions": 0,
+        "false_completion_rate": {
+          "numerator": 0,
+          "denominator": 18,
+          "rate": 0.0
+        },
+        "first_check_failed": 9,
+        "repaired": 9,
+        "repair_success_rate": {
+          "numerator": 9,
+          "denominator": 9,
+          "rate": 1.0
+        },
+        "model_calls": 54,
+        "tool_calls": 33,
+        "input_tokens": 195438,
+        "output_tokens": 183,
+        "token_quality": "estimated",
+        "latency_median_s": 15.52,
+        "cost_total_usd": null,
+        "cost_per_pass_usd": null,
+        "cost_quality": "unknown",
+        "model_kind": "scripted",
+        "failure_classes": {
+          "passed": 18
+        }
+      }
+    },
+    "task_pass_rate": {
+      "A": 0.5,
+      "B": 1.0,
+      "B_minus_A": 0.5,
+      "A_fraction": "9/18",
+      "B_fraction": "18/18",
+      "applicable": true
+    },
+    "false_completion_rate": {
+      "A": 0.0,
+      "B": 0.0,
+      "B_minus_A": 0.0,
+      "A_fraction": "0/9",
+      "B_fraction": "0/18",
+      "applicable": true
+    },
+    "repair_success_rate": {
+      "A": 0.0,
+      "B": 1.0,
+      "B_minus_A": 1.0,
+      "A_fraction": "0/9",
+      "B_fraction": "9/9",
+      "applicable": true
+    },
+    "model_calls": {
+      "A": 36,
+      "B": 54,
+      "B_minus_A": 18
+    },
+    "input_tokens": {
+      "A": 127830,
+      "B": 195438,
+      "B_minus_A": 67608
+    },
+    "output_tokens": {
+      "A": 96,
+      "B": 183,
+      "B_minus_A": 87
+    },
+    "latency_median_s": {
+      "A": 12.47,
+      "B": 15.52,
+      "B_minus_A": 3.05
+    },
+    "cost_total_usd": {
+      "A": null,
+      "B": null,
+      "B_minus_A": null
+    },
+    "cost_per_pass_usd": {
+      "A": null,
+      "B": null,
+      "B_minus_A": null
+    },
+    "environment_errors": {
+      "A": 0,
+      "B": 0,
+      "B_minus_A": 0
+    },
+    "judge_passed": {
+      "A": 9,
+      "B": 18,
+      "B_minus_A": 9
+    }
+  },
+  "per_task": {
+    "add_validation": {
+      "A": {
+        "passed": 3,
+        "started": 3
+      },
+      "B": {
+        "passed": 3,
+        "started": 3
+      }
+    },
+    "fix_in_billing_project": {
+      "A": {
+        "passed": 3,
+        "started": 3
+      },
+      "B": {
+        "passed": 3,
+        "started": 3
+      }
+    },
+    "move_helper_module": {
+      "A": {
+        "passed": 3,
+        "started": 3
+      },
+      "B": {
+        "passed": 3,
+        "started": 3
+      }
+    },
+    "repair_discount_bounds": {
+      "A": {
+        "passed": 0,
+        "started": 3
+      },
+      "B": {
+        "passed": 3,
+        "started": 3
+      }
+    },
+    "repair_pop_order": {
+      "A": {
+        "passed": 0,
+        "started": 3
+      },
+      "B": {
+        "passed": 3,
+        "started": 3
+      }
+    },
+    "repair_syntax_error": {
+      "A": {
+        "passed": 0,
+        "started": 3
+      },
+      "B": {
+        "passed": 3,
+        "started": 3
+      }
+    }
+  },
+  "conclusion": "DRY RUN: a scripted model, not a model's result. It shows the machinery works; it says nothing about any model.",
+  "wall_seconds": 0.0
+}

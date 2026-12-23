@@ -1,0 +1,176 @@
+{
+  "sample success": {
+    "text": [
+      "Done."
+    ],
+    "phase": {
+      "phase": "done",
+      "loop_count": 2,
+      "final_response": "Done."
+    },
+    "event_kinds": [
+      "step_started",
+      "model_call",
+      "tool_call",
+      "tool_result",
+      "verification_suppressed",
+      "verification_started",
+      "verification_result:syntax_check:passed",
+      "verification_result:lint:skipped",
+      "verification_finished",
+      "recovery_routed",
+      "recovery_routed",
+      "step_started",
+      "model_call",
+      "step_finished"
+    ],
+    "ledger": [
+      "calc.py"
+    ]
+  },
+  "sample failure": {
+    "text": [
+      "Done."
+    ],
+    "phase": {
+      "phase": "done",
+      "loop_count": 2,
+      "final_response": "Done."
+    },
+    "event_kinds": [
+      "step_started",
+      "model_call",
+      "tool_call",
+      "tool_result",
+      "verification_suppressed",
+      "verification_started",
+      "verification_result:syntax_check:failed",
+      "verification_result:lint:skipped",
+      "recovery_decision",
+      "verification_finished",
+      "recovery_routed",
+      "recovery_routed",
+      "step_started",
+      "model_call",
+      "step_finished"
+    ],
+    "ledger": [
+      "calc.py"
+    ]
+  },
+  "sample no check": {
+    "text": [
+      "Done."
+    ],
+    "phase": {
+      "phase": "done",
+      "loop_count": 2,
+      "final_response": "Done."
+    },
+    "event_kinds": [
+      "step_started",
+      "model_call",
+      "tool_call",
+      "tool_result",
+      "verification_suppressed",
+      "verification_suppressed",
+      "verification_started",
+      "verification_result:syntax_check:skipped",
+      "verification_result:lint:skipped",
+      "verification_finished",
+      "recovery_routed",
+      "recovery_routed",
+      "step_started",
+      "model_call",
+      "step_finished"
+    ],
+    "ledger": [
+      "calc.py"
+    ]
+  },
+  "ledger after two turns of one session": [
+    "a.py",
+    "b.py"
+  ],
+  "auto-commit after a normal finish (check failed)": {
+    "phase": {
+      "phase": "done",
+      "loop_count": 2,
+      "final_response": "Done."
+    },
+    "last_checks": [
+      "verification_result:syntax_check:failed",
+      "verification_result:lint:skipped"
+    ],
+    "git_before": {
+      "log": "7729a10 add calc.py\n6cb44d6 init",
+      "status": ""
+    },
+    "git_after": {
+      "log": "7729a10 add calc.py\n6cb44d6 init",
+      "status": "M calc.py\n?? .aicoder/"
+    },
+    "committed_file_is_broken": true
+  },
+  "auto-commit after the loop budget runs out (last check failed)": {
+    "phase": {
+      "phase": "done",
+      "loop_count": 5,
+      "final_response": "Breaking."
+    },
+    "last_checks": [
+      "verification_result:syntax_check:failed",
+      "verification_result:lint:skipped"
+    ],
+    "git_before": {
+      "log": "2e58e01 add calc.py\ncbeeb50 init",
+      "status": ""
+    },
+    "git_after": {
+      "log": "48cab3a (no commit message provided)\n2e58e01 add calc.py\ncbeeb50 init",
+      "status": "?? .aicoder/"
+    },
+    "committed_file_is_broken": true
+  },
+  "registry keys of two id-less sessions": [
+    {
+      "coder_keys": [
+        "default"
+      ],
+      "runner_keys": [
+        "default"
+      ]
+    },
+    {
+      "coder_keys": [
+        "default"
+      ],
+      "runner_keys": [
+        "default"
+      ]
+    }
+  ],
+  "llm error": {
+    "text": [
+      null
+    ],
+    "phase": null,
+    "event_kinds": []
+  },
+  "model says done without any change": {
+    "text": [
+      "Done."
+    ],
+    "phase": {
+      "phase": "done",
+      "loop_count": 1,
+      "final_response": "Done."
+    },
+    "ledger": [],
+    "event_kinds": [
+      "step_started",
+      "model_call",
+      "step_finished"
+    ]
+  }
+}

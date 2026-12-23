@@ -1,0 +1,103 @@
+{
+  "workspaces": [
+    {
+      "name": "divider-a",
+      "path": "<tmp>/aicoder-w7-evidence-kbw14k43/copies/divider-a",
+      "script": "<repo>/aicoder-server/samples/scripts/divider-a.fix.json",
+      "approve": "edit"
+    },
+    {
+      "name": "iso-a",
+      "path": "<tmp>/aicoder-w7-evidence-kbw14k43/copies/iso-a",
+      "script": "<repo>/aicoder-server/samples/scripts/divider-a.fix.json",
+      "approve": "edit"
+    },
+    {
+      "name": "iso-b",
+      "path": "<tmp>/aicoder-w7-evidence-kbw14k43/copies/iso-b",
+      "script": "<repo>/aicoder-server/samples/scripts/divider-b.fix.json",
+      "approve": "edit"
+    },
+    {
+      "name": "fill-1",
+      "path": "<tmp>/aicoder-w7-evidence-kbw14k43/copies/fill-1",
+      "script": "<repo>/aicoder-server/samples/scripts/divider-a.slow.json",
+      "approve": "edit"
+    },
+    {
+      "name": "fill-2",
+      "path": "<tmp>/aicoder-w7-evidence-kbw14k43/copies/fill-2",
+      "script": "<repo>/aicoder-server/samples/scripts/divider-a.slow.json",
+      "approve": "edit"
+    },
+    {
+      "name": "fill-3",
+      "path": "<tmp>/aicoder-w7-evidence-kbw14k43/copies/fill-3",
+      "script": "<repo>/aicoder-server/samples/scripts/divider-a.slow.json",
+      "approve": "edit"
+    },
+    {
+      "name": "overflow-target",
+      "path": "<tmp>/aicoder-w7-evidence-kbw14k43/copies/overflow-target",
+      "script": "<repo>/aicoder-server/samples/scripts/divider-a.fix.json",
+      "approve": "edit"
+    },
+    {
+      "name": "queue-target",
+      "path": "<tmp>/aicoder-w7-evidence-kbw14k43/copies/queue-target",
+      "script": "<repo>/aicoder-server/samples/scripts/divider-a.fix.json",
+      "approve": "edit"
+    },
+    {
+      "name": "sse-sample",
+      "path": "<tmp>/aicoder-w7-evidence-kbw14k43/copies/sse-sample",
+      "script": "<repo>/aicoder-server/samples/scripts/divider-a.slow.json",
+      "approve": "edit"
+    },
+    {
+      "name": "cancel-sample",
+      "path": "<tmp>/aicoder-w7-evidence-kbw14k43/copies/cancel-sample",
+      "script": "<repo>/aicoder-server/samples/scripts/divider-a.slow.json",
+      "approve": "edit"
+    },
+    {
+      "name": "hold-cancel",
+      "path": "<tmp>/aicoder-w7-evidence-kbw14k43/copies/hold-cancel",
+      "script": "<repo>/aicoder-server/samples/scripts/divider-a.hold.json",
+      "approve": "edit"
+    },
+    {
+      "name": "kill-sample",
+      "path": "<tmp>/aicoder-w7-evidence-kbw14k43/copies/kill-sample",
+      "script": "<repo>/aicoder-server/samples/scripts/divider-a.slow.json",
+      "approve": "edit"
+    },
+    {
+      "name": "crash-sample",
+      "path": "<tmp>/aicoder-w7-evidence-kbw14k43/copies/crash-sample",
+      "script": "<repo>/aicoder-server/samples/scripts/divider-a.fix.json",
+      "approve": "edit",
+      "env": {
+        "AICODER_FAULT": "w5_after_write"
+      }
+    },
+    {
+      "name": "restart-hold",
+      "path": "<tmp>/aicoder-w7-evidence-kbw14k43/copies/restart-hold",
+      "script": "<repo>/aicoder-server/samples/scripts/divider-a.hold.json",
+      "approve": "edit"
+    },
+    {
+      "name": "restart-hold-2",
+      "path": "<tmp>/aicoder-w7-evidence-kbw14k43/copies/restart-hold-2",
+      "script": "<repo>/aicoder-server/samples/scripts/divider-a.hold.json",
+      "approve": "edit"
+    },
+    {
+      "name": "restart-queued",
+      "path": "<tmp>/aicoder-w7-evidence-kbw14k43/copies/restart-queued",
+      "script": "<repo>/aicoder-server/samples/scripts/divider-a.fix.json",
+      "approve": "edit"
+    }
+  ]
+}

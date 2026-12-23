@@ -1,0 +1,22 @@
+{
+  "command": "<clean>\\.venv\\Scripts\\python.exe demos/run_demo.py all --rounds 2 --out <repo>\\docs\\stages\\evidence\\W8\\demos\\all",
+  "cwd": "<clean>",
+  "exit_code": 0,
+  "seconds": 368.1,
+  "lines": 201,
+  "output": "steps/demos-all.txt",
+  "tail": [
+    "  process_2: {\"exit_code\": 1, \"events\": 2, \"seconds\": 8.1, \"status\": \"failed\", \"finish_reason\": \"requirement_unmet\", \"reason\": \"要求修改代码，但运行结束时没有任何有效变更。\", \"recovery_report\": [\"Interrupted task task-316395ed2bc0 (run run-6465d01cc846, session 9894378eb22b) — goal: 在 notes.txt 末尾追加一行 written by the agent。如果这个文件在你上次看",
+    "  [PASS] 进程 1 以 137 退出，流里没有终态，最后一条是 edit_file 的 op_started　— exit 137, last op_started",
+    "  [PASS] 追加的那一行已经落盘（写入发生在退出之前）　— 'line one\\nline two\\nwritten by the agent\\n'",
+    "  [PASS] aicoder tasks 把这次运行列为 interrupted，并提示用 /resume-task 接续　— RUN                STATUS          OPEN  SESSION        GOAL",
+    "  [PASS] 接续的报告列出冲突：notes.txt 自运行上次看到之后被改过，当前内容保留、不覆盖　— conflicts (1):",
+    "  [PASS] 接续的报告指出 todo.md 是运行开始之后在外部改的　— changed outside the run since it started (1): todo.md (- → 75f163b87bb3)",
+    "  [PASS] 接续之后 notes.txt 逐字节等于用户的内容，不含 agent 追加的那一行　— 'line one\\nline two\\nedited by the user while the agent was down\\n'",
+    "  [PASS] todo.md 原样，Git 状态与用户离开时相同（只有用户自己的改动）　— before=[' M notes.txt', '?? todo.md'] after=[' M notes.txt', '?? todo.md']",
+    "  [PASS] 接续的流合约成立（唯一终态在末行），且不报成功　— failed / requirement_unmet — 要求修改代码，但运行结束时没有任何有效变更。",
+    "  [PASS] 中断的操作没有被重跑：接续的尝试里没有新的 op_started，中断的那次补了一条 failed / interrupted　— op_started in the resume: []",
+    "  结果　通过；证据 <repo>\\docs\\stages\\evidence\\W8\\demos\\all\\demo-3\\round-2",
+    "6 run(s): 6 passed, 0 failed — <repo>\\docs\\stages\\evidence\\W8\\demos\\all"
+  ]
+}

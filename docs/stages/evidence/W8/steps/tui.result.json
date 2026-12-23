@@ -1,0 +1,18 @@
+{
+  "exit_codes": {
+    "typecheck": 0,
+    "test": 0,
+    "build": 0
+  },
+  "seconds": {
+    "typecheck": 17.8,
+    "test": 23.5,
+    "build": 9.2
+  },
+  "tests": 76,
+  "outputs": {
+    "typecheck": "steps/tui-typecheck.txt",
+    "test": "steps/tui-test.txt",
+    "build": "steps/tui-build.txt"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "staged_unstaged_untracked": {
+    "recorded_in_run_started": {
+      "git": true,
+      "head": true,
+      "user_dirty_paths": [
+        "staged.txt",
+        "unstaged.txt",
+        "untracked.txt"
+      ],
+      "staged": [
+        "staged.txt"
+      ],
+      "unstaged": [
+        "unstaged.txt"
+      ],
+      "untracked": [
+        "untracked.txt"
+      ]
+    },
+    "no_content_only_digests": true,
+    "the_run_changed": [
+      "staged.txt",
+      "unstaged.txt"
+    ],
+    "the_users_staging_is_kept": true,
+    "untracked_file_untouched": true,
+    "digests_before": {
+      "staged": {
+        "staged.txt": "c16536a72c4b"
+      },
+      "unstaged": {
+        "unstaged.txt": "2cb5099ffe96"
+      },
+      "untracked": {
+        "untracked.txt": "171211fce210"
+      }
+    },
+    "digests_after": {
+      "staged": {
+        "staged.txt": "0b55c4ed877a"
+      },
+      "unstaged": {
+        "staged.txt": "0b55c4ed877a",
+        "unstaged.txt": "e5730bf427bd"
+      },
+      "untracked": {
+        "untracked.txt": "171211fce210"
+      }
+    },
+    "git_status_after": [
+      "MM staged.txt",
+      " M unstaged.txt",
+      "?? untracked.txt"
+    ]
+  },
+  "shell_write_command": {
+    "effects": [
+      {
+        "action": "created",
+        "path": "out.txt",
+        "before": "",
+        "after": "d0896b5ba588",
+        "tool": "run_shell"
+      },
+      {
+        "action": "unknown",
+        "path": "",
+        "before": "",
+        "after": "",
+        "tool": "run_shell"
+      }
+    ],
+    "changed_files": [
+      "out.txt"
+    ],
+    "unresolved_changes_in_the_result": 1,
+    "status": "unverified / unknown_change_scope",
+    "rule": "git 看到的差异记为真实效果；除 mkdir/touch 这类“整件事就是改工作区文件”的命令外，保留一条 unknown"
+  },
+  "a_command_with_no_visible_effect": {
+    "unresolved_changes_in_the_result": 1,
+    "unresolved_changes_in_run_finished": 1,
+    "unmet": [
+      "要求修改代码，但没有任何有效变更",
+      "1 条 shell 命令可能修改了文件，变更范围未知"
+    ],
+    "before_w5_the_result_said": "unresolved_changes 0 — the empty ledger counted as false (see baseline.md item 4)"
+  }
+}

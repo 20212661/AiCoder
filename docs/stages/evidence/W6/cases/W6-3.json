@@ -1,0 +1,73 @@
+{
+  "cwd_unchanged": true,
+  "main_repo_unchanged_while_they_ran": true,
+  "tasks": {
+    "twin_add": {
+      "goal": "fix twin_add",
+      "status": "succeeded/checks_passed",
+      "judge_passed": true,
+      "exit_code": 0,
+      "run_id": "run-0c517fc68e24",
+      "session_id": "cdccc722309f",
+      "workspace_files": {
+        "__pycache__/calc.cpython-312.pyc": "16553cb319c1",
+        "calc.py": "7213eb5f107d",
+        "common.py": "d3ea5e1fc47d"
+      },
+      "calc_mark": "MARK = 'add'",
+      "event_logs": [
+        ".aicoder/events/cdccc722309f.jsonl"
+      ],
+      "runs_opened_in_its_log": 1,
+      "run_ids_in_its_log": [
+        "run-0c517fc68e24"
+      ],
+      "events_in_the_stream": 22,
+      "events_in_the_log": 22,
+      "foreign_runs": 0,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    "twin_sub": {
+      "goal": "fix twin_sub",
+      "status": "succeeded/checks_passed",
+      "judge_passed": true,
+      "exit_code": 0,
+      "run_id": "run-f8192e12be33",
+      "session_id": "0acd1365c559",
+      "workspace_files": {
+        "__pycache__/calc.cpython-312.pyc": "cf1447a7cb49",
+        "calc.py": "ca69c3bc8090",
+        "common.py": "d3ea5e1fc47d"
+      },
+      "calc_mark": "MARK = 'sub'",
+      "event_logs": [
+        ".aicoder/events/0acd1365c559.jsonl"
+      ],
+      "runs_opened_in_its_log": 1,
+      "run_ids_in_its_log": [
+        "run-f8192e12be33"
+      ],
+      "events_in_the_stream": 22,
+      "events_in_the_log": 22,
+      "foreign_runs": 0,
+      "model_calls": 2,
+      "tool_calls": 1
+    }
+  },
+  "main_repo_unchanged_after_cleanup": true,
+  "before_W6": "see baseline_probe_output.json: both runs landed in one workspace, one log held two runs",
+  "pass_conditions": {
+    "both_tasks_pass_their_own_judge": true,
+    "working_directories_are_not_mixed": true,
+    "event_logs_are_not_mixed": true,
+    "the_parent_never_changed_its_directory": true,
+    "main_repository_unchanged": true
+  },
+  "main_repo": {
+    "head_before": "0817b128a8c03dbf049466ee78557c035c12a256",
+    "head_after": "0817b128a8c03dbf049466ee78557c035c12a256",
+    "status_entries": 129,
+    "status_identical": true
+  }
+}

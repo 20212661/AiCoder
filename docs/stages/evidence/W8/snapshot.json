@@ -1,0 +1,32 @@
+{
+  "files": 786,
+  "bytes": 6183425,
+  "manifest_sha256": "961889f290f44a28f78c7985892091bb3ad50e8898babcf811acbe211015dac9",
+  "copied_manifest_sha256": "961889f290f44a28f78c7985892091bb3ad50e8898babcf811acbe211015dac9",
+  "copy_verified": true,
+  "code_manifest_sha256": "c92f6db0211d83c1d49deee2d82d46f8dd76358e0c189107aa7242b74132cbc8",
+  "code_files": 506,
+  "git_tree": "feaa69eb50946305a667ac87558b3130b2f0c722",
+  "head": "0817b128a8c03dbf049466ee78557c035c12a256",
+  "excluded": "docs/stages/evidence/W8",
+  "directory": "<clean>",
+  "when": "2026-12-22T14:57:26+08:00",
+  "top_level": [
+    ".github",
+    ".gitignore",
+    ".pre-commit-config.yaml",
+    "CHANGELOG.md",
+    "README.md",
+    "aicoder",
+    "aicoder-server",
+    "aicoder-tui",
+    "benchmark_report.json",
+    "demos",
+    "docs",
+    "examples",
+    "pyproject.toml",
+    "run.py",
+    "scripts",
+    "start-tui.bat"
+  ]
+}

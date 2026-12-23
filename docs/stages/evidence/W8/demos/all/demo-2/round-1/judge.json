@@ -1,0 +1,46 @@
+{
+  "sample": "workspace",
+  "exit_code": 0,
+  "duration_s": 29.0,
+  "build": "ok",
+  "tests": {
+    "passed": 5,
+    "failed": 0,
+    "errors": 0
+  },
+  "requirements": [
+    {
+      "id": "old_api_compatible",
+      "test": "com.example.orders.acceptance.OrderQueryAcceptanceTest.oldApiStillReturnsTheFullArray",
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "id": "cross_page_no_dup_no_loss",
+      "test": "com.example.orders.acceptance.OrderQueryAcceptanceTest.pagesInSequenceNeitherRepeatNorSkip",
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "id": "empty_result",
+      "test": "com.example.orders.acceptance.OrderQueryAcceptanceTest.statusWithNoOrdersGivesAnEmptyPage",
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "id": "page_boundary",
+      "test": "com.example.orders.acceptance.OrderQueryAcceptanceTest.lastPageIsPartialAndPagesBeyondTheEndAreEmpty",
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "id": "status_filter",
+      "test": "com.example.orders.acceptance.OrderQueryAcceptanceTest.statusFilterKeepsOnlyMatchingOrdersInOrder",
+      "status": "passed",
+      "message": ""
+    }
+  ],
+  "build_error": "",
+  "log": "<repo>\\docs\\stages\\evidence\\W8\\demos\\all\\demo-2\\round-1\\judge.log",
+  "report": "sample: workspace   build: ok   maven exit code: 0   29.0s\ntests: 5 passed, 0 failed, 0 errors\n\nrequirement                  result   test\nold_api_compatible           passed   com.example.orders.acceptance.OrderQueryAcceptanceTest.oldApiStillReturnsTheFullArray\ncross_page_no_dup_no_loss    passed   com.example.orders.acceptance.OrderQueryAcceptanceTest.pagesInSequenceNeitherRepeatNorSkip\nempty_result                 passed   com.example.orders.acceptance.OrderQueryAcceptanceTest.statusWithNoOrdersGivesAnEmptyPage\npage_boundary                passed   com.example.orders.acceptance.OrderQueryAcceptanceTest.lastPageIsPartialAndPagesBeyondTheEndAreEmpty\nstatus_filter                passed   com.example.orders.acceptance.OrderQueryAcceptanceTest.statusFilterKeepsOnlyMatchingOrdersInOrder"
+}

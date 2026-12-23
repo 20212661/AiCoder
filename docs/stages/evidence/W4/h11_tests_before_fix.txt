@@ -1,0 +1,21 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: <repo>\aicoder
+configfile: pytest.ini
+plugins: anyio-4.16.0, langsmith-0.17.0, cov-7.1.0
+collected 0 items / 1 error
+
+=================================== ERRORS ====================================
+________________ ERROR collecting tests/test_context_packer.py ________________
+aicoder\tests\test_context_packer.py:1282: in <module>
+    class TestLongOutputsInOneRun:
+aicoder\tests\test_context_packer.py:1292: in TestLongOutputsInOneRun
+    class SummaryModel:
+aicoder\tests\test_context_packer.py:1294: in SummaryModel
+    info = {"max_input_tokens": WINDOW}
+                                ^^^^^^
+E   NameError: name 'WINDOW' is not defined
+=========================== short test summary info ===========================
+ERROR aicoder\tests\test_context_packer.py - NameError: name 'WINDOW' is not ...
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+============================== 1 error in 2.24s ===============================

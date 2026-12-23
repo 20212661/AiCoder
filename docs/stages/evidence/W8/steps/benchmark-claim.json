@@ -1,0 +1,22 @@
+{
+  "command": "<clean>\\.venv\\Scripts\\python.exe -m aicoder benchmark --script --claim --jobs 4 --expect fail --json <repo>\\docs\\stages\\evidence\\W8\\steps\\benchmark-claim.json",
+  "cwd": "<clean>",
+  "exit_code": 0,
+  "seconds": 101.6,
+  "lines": 182,
+  "output": "steps/benchmark-claim.txt",
+  "tail": [
+    "  avg latency     10.44s",
+    "  variant        claim",
+    "  slots            32   started 32   not run 0",
+    "  task pass rate   0.0% (0/32)   environment errors 0",
+    "  false completion n/a (0 denominator)",
+    "  repair success   0.0% (0/3)",
+    "  model calls      67   tool calls 3",
+    "  tokens in/out    233845 / 473   (estimated)",
+    "  latency median   7.93 s",
+    "  cost             total unknown   per pass unknown   (unknown)",
+    "  SCRIPTED MODEL — a regression of the harness and the judges, never a model's result",
+    "Report written to <repo>\\docs\\stages\\evidence\\W8\\steps\\benchmark-claim.json"
+  ]
+}

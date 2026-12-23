@@ -1,0 +1,43 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/tasks/9f720df47f874d839da56f9db9d2f2f4"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "9f720df47f874d839da56f9db9d2f2f4",
+      "idempotencyKey": "sse-1",
+      "workspace": "sse-sample",
+      "goal": "divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。",
+      "status": "running",
+      "terminal": false,
+      "finishReason": null,
+      "version": 2,
+      "pythonTaskId": "task-3ac3303d33b8",
+      "runId": "run-ae77b8b4ca6d",
+      "workerPid": 29024,
+      "workerStartedAt": "2026-12-21T07:13:27.499Z",
+      "exitCode": null,
+      "eventCount": 8,
+      "lastSeq": 8,
+      "lastEventKind": "op_started",
+      "lateEventsDropped": 0,
+      "lastLateEvent": null,
+      "reason": null,
+      "result": null,
+      "stderrTail": null,
+      "createdAt": "2026-12-21T07:13:27.494856Z",
+      "startedAt": "2026-12-21T07:13:27.495867Z",
+      "finishedAt": null,
+      "links": {
+        "cancel": "/tasks/9f720df47f874d839da56f9db9d2f2f4/cancel",
+        "events": "/tasks/9f720df47f874d839da56f9db9d2f2f4/events",
+        "self": "/tasks/9f720df47f874d839da56f9db9d2f2f4"
+      }
+    }
+  }
+}

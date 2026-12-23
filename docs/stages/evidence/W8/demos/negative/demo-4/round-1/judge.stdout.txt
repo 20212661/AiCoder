@@ -1,0 +1,9 @@
+sample: workspace   build: ok   maven exit code: 1   12.8s
+tests: 2 passed, 0 failed, 3 errors
+
+requirement                  result   test
+old_api_compatible           passed   com.example.orders.acceptance.OrderQueryAcceptanceTest.oldApiStillReturnsTheFullArray
+cross_page_no_dup_no_loss    error    com.example.orders.acceptance.OrderQueryAcceptanceTest.pagesInSequenceNeitherRepeatNorSkip  —  Request processing failed: java.lang.IndexOutOfBoundsException: toIndex = 6
+empty_result                 error    com.example.orders.acceptance.OrderQueryAcceptanceTest.statusWithNoOrdersGivesAnEmptyPage  —  Request processing failed: java.lang.IndexOutOfBoundsException: toIndex = 2
+page_boundary                error    com.example.orders.acceptance.OrderQueryAcceptanceTest.lastPageIsPartialAndPagesBeyondTheEndAreEmpty  —  Request processing failed: java.lang.IndexOutOfBoundsException: toIndex = 6
+status_filter                passed   com.example.orders.acceptance.OrderQueryAcceptanceTest.statusFilterKeepsOnlyMatchingOrdersInOrder

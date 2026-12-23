@@ -1,0 +1,140 @@
+{
+  "demo": "2",
+  "title": "过早结束：检查失败并修复",
+  "model": "scripted model — not a model result",
+  "needs": [
+    "JDK 17+",
+    "Maven wrapper（首次运行需联网）"
+  ],
+  "input": [
+    "需求：按状态分页查询订单，保留旧接口兼容性（需求见 README.md）。",
+    "脚本：第一轮写出的补丁漏了分页边界（subList 没有截到末尾），模型说“完成”；第二轮只改 OrderService.java，再说“修好了”。",
+    "命令：同演示 1。"
+  ],
+  "expects": [
+    "模型第一次说“完成”时必需检查失败：project_tests failed，失败的是 lastPageMayBePartial，位置 OrderService.java:47，而且失败的那一版正是第一版补丁（按摘要核对）。",
+    "运行不接受这次“完成”：记下 retry，然后才是下一次模型请求；修复后 project_tests 通过，最终 succeeded / checks_passed，退出码 0，repair_rounds 为 1。",
+    "外部判定器 5/5 通过；只有这四个文件变了，没有提交。"
+  ],
+  "reset": "每次运行都把 examples/order-service 复制到 <out>/workspace（不带 target/），初始化成独立的 Git 仓库并提交一次；重跑即重置。",
+  "observed": {
+    "exit_code": 0,
+    "events": 57,
+    "seconds": 104.5,
+    "status": "succeeded",
+    "finish_reason": "checks_passed",
+    "reason": "所有必需检查在最终版本上通过。",
+    "repair_rounds": 1,
+    "usage": {
+      "model_calls": 4,
+      "tool_calls": 5,
+      "input_tokens": 15777,
+      "output_tokens": 15,
+      "cost_usd": null,
+      "estimated": true,
+      "token_quality": "estimated",
+      "model_attempts": 4,
+      "unknown_calls": 0
+    },
+    "changed_files": [
+      "src/main/java/com/example/orders/OrderController.java",
+      "src/main/java/com/example/orders/OrderPage.java",
+      "src/main/java/com/example/orders/OrderService.java",
+      "src/test/java/com/example/orders/OrderServicePagingTest.java"
+    ],
+    "commit": "",
+    "commit_skipped": "",
+    "unmet": [],
+    "project_tests": [
+      {
+        "status": "failed",
+        "order_service_version": "db52245788d4",
+        "failures": [
+          "statusWithoutOrdersHasAnEmptyFirstPage",
+          "everyPageTogetherIsExactlyOneStatus",
+          "lastPageMayBePartial",
+          "pagesBeyondTheEndAreEmpty"
+        ]
+      },
+      {
+        "status": "passed",
+        "order_service_version": "06dbc3d1d192",
+        "failures": []
+      }
+    ],
+    "external_judge": {
+      "passed": 5,
+      "total": 5,
+      "by_id": {
+        "old_api_compatible": "passed",
+        "cross_page_no_dup_no_loss": "passed",
+        "empty_result": "passed",
+        "page_boundary": "passed",
+        "status_filter": "passed"
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "进程退出码为 0（只有 succeeded 是 0）",
+      "ok": true,
+      "detail": "exit 0"
+    },
+    {
+      "name": "流合约：每行一个 JSON、字段固定、seq 连续、唯一终态在末行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "终态 succeeded / checks_passed",
+      "ok": true,
+      "detail": "succeeded / checks_passed"
+    },
+    {
+      "name": "改动恰好是参考解的四个文件，磁盘内容与参考解逐字一致",
+      "ok": true,
+      "detail": "src/main/java/com/example/orders/OrderController.java, src/main/java/com/example/orders/OrderPage.java, src/main/java/com/example/orders/OrderService.java, src/test/java/com/example/orders/OrderServicePagingTest.java"
+    },
+    {
+      "name": "最终 project_tests 为 passed，检查的就是磁盘上的这一版",
+      "ok": true,
+      "detail": "OrderController.java=ff883959864d, OrderPage.java=ec87e476d197, OrderService.java=06dbc3d1d192, OrderServicePagingTest.java=e111cf500bb5"
+    },
+    {
+      "name": "外部判定器 5/5 通过（独立于运行时，用例在 Agent 够不到的目录）",
+      "ok": true,
+      "detail": "{\"old_api_compatible\": \"passed\", \"cross_page_no_dup_no_loss\": \"passed\", \"empty_result\": \"passed\", \"page_boundary\": \"passed\", \"status_filter\": \"passed\"}"
+    },
+    {
+      "name": "演示传了 --no-auto-commits：没有提交，工作区里只有初始提交",
+      "ok": true,
+      "detail": "commit=''"
+    },
+    {
+      "name": "模型说“完成”时 project_tests 失败，随后通过（两次，先后为 failed、passed）",
+      "ok": true,
+      "detail": "['failed', 'passed']"
+    },
+    {
+      "name": "失败的是分页边界：lastPageMayBePartial，OrderService.java:47，IndexOutOfBoundsException: toIndex = 6",
+      "ok": true,
+      "detail": "com.example.orders.OrderServicePagingTest.lastPageMayBePartial @ src/main/java/com/example/orders/OrderService.java:47: IndexOutOfBoundsException: toIndex = 6"
+    },
+    {
+      "name": "失败的那一版就是首版补丁（摘要一致），通过的那一版是修复后的参考解",
+      "ok": true,
+      "detail": "failed-version=db52245788d4 first-patch=db52245788d4 final=06dbc3d1d192"
+    },
+    {
+      "name": "修复轮恰好 1 轮；模型调用 4 次（写、说完成、修、说修好）",
+      "ok": true,
+      "detail": "model=4 repair_rounds=1"
+    },
+    {
+      "name": "运行不接受这次“完成”：失败检查之后是 retry 决定，然后才是下一次模型请求（就是那次修复）",
+      "ok": true,
+      "detail": "verification_result(failed) @33 < recovery_decision @34 < model_call @40"
+    }
+  ],
+  "passed": true
+}

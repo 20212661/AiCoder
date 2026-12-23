@@ -1,0 +1,58 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: <repo>\aicoder
+configfile: pytest.ini
+plugins: anyio-4.16.0, langsmith-0.17.0, cov-7.1.0
+collected 27 items
+
+aicoder\tests\test_workspace_baseline.py ....FF......F........FF.FF.     [100%]
+
+================================== FAILURES ===================================
+E   AssertionError: assert ({} == {}
+      
+      Use -v to get more diff and {} == {}
+      
+      Use -v to get more diff and {'.gitignore'...d9836e9abb1')} == {}
+      
+      Left contains 1 more item:
+      {'.gitignore': FileVersion(worktree='32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b',
+                                 index='7fa2327ecc6df2f3ab3d6f3aa6eab6c748e94369c837ef99d28b3d9836e9abb1',
+                                 head='7fa2327ecc6df2f3ab3d6f3aa6eab6c748e94369c837ef99d28b3d9836e9abb1')}
+      Use -v to get more diff)
+<repo>\aicoder\tests\test_workspace_baseline.py:101: AssertionError: assert ({} == {}
+E   AssertionError: assert '680df8de3e5c...cca6f1d19a725' == 'ba1a531f581d...692f7f18bc772'
+      
+      - ba1a531f581d2e6094e978ed6f7aca7a8d92eeb62c6e7ad73ee692f7f18bc772
+      + 680df8de3e5c095d92660cec6dbc7bc25af0ccd1151d6666441cca6f1d19a725
+<repo>\aicoder\tests\test_workspace_baseline.py:107: AssertionError: assert '680df8de3e5c...cca6f1d19a725' == 'ba1a531f581d...692f7f18bc772'
+E   AssertionError: assert '680df8de3e5c...cca6f1d19a725' == 'ba1a531f581d...692f7f18bc772'
+      
+      - ba1a531f581d2e6094e978ed6f7aca7a8d92eeb62c6e7ad73ee692f7f18bc772
+      + 680df8de3e5c095d92660cec6dbc7bc25af0ccd1151d6666441cca6f1d19a725
+<repo>\aicoder\tests\test_workspace_baseline.py:180: AssertionError: assert '680df8de3e5c...cca6f1d19a725' == 'ba1a531f581d...692f7f18bc772'
+E   AssertionError: 要求修改代码，但运行结束时没有任何有效变更。
+    assert [('unknown', '')] == [('created', ...unknown', '')]
+      
+      At index 0 diff: ('unknown', '') != ('created', 'out.txt')
+      Right contains one more item: ('unknown', '')
+      Use -v to get more diff
+<repo>\aicoder\tests\test_workspace_baseline.py:226: AssertionError: 要求修改代码，但运行结束时没有任何有效变更。
+E   AssertionError: assert 0 == 1
+     +  where 0 = RunResult(run_id='run-0f9e0159ef2f', status='failed', finish_reason='requirement_unmet', final_response='done', reason... 'warn_at': 2}}, phase='done', error='', started_at=1797554151.380442, finished_at=1797554151.5824947, duration_ms=202).unresolved_changes
+<repo>\aicoder\tests\test_workspace_baseline.py:241: AssertionError: assert 0 == 1
+E   AssertionError: assert [('unknown', '')] == [('created', 'made.txt')]
+      
+      At index 0 diff: ('unknown', '') != ('created', 'made.txt')
+      Use -v to get more diff
+<repo>\aicoder\tests\test_workspace_baseline.py:255: AssertionError: assert [('unknown', '')] == [('created', 'made.txt')]
+E   assert ([])
+<repo>\aicoder\tests\test_workspace_baseline.py:267: assert ([])
+=========================== short test summary info ===========================
+FAILED aicoder\tests\test_workspace_baseline.py::TestCapture::test_the_agents_own_state_is_not_the_users_work
+FAILED aicoder\tests\test_workspace_baseline.py::TestCapture::test_clean_tracked_paths_asked_about_are_seen
+FAILED aicoder\tests\test_workspace_baseline.py::TestDelta::test_shell_effects_created_modified_deleted
+FAILED aicoder\tests\test_workspace_baseline.py::TestShellDiffInARun::test_any_other_write_command_reports_the_diff_and_keeps_the_unknown_marker
+FAILED aicoder\tests\test_workspace_baseline.py::TestShellDiffInARun::test_a_command_with_no_visible_effect_still_reports_its_unknown_scope
+FAILED aicoder\tests\test_workspace_baseline.py::TestShellDiffInARun::test_a_routine_creation_command_is_attributed
+FAILED aicoder\tests\test_workspace_baseline.py::TestShellDiffInARun::test_the_diff_sees_the_files_the_run_already_changed
+======================== 7 failed, 20 passed in 42.58s ========================

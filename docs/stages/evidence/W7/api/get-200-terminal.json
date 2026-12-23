@@ -1,0 +1,121 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/tasks/bd018807e443438f98a30f053a749da5"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "bd018807e443438f98a30f053a749da5",
+      "idempotencyKey": "demo-42",
+      "workspace": "divider-a",
+      "goal": "divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。",
+      "status": "succeeded",
+      "terminal": true,
+      "finishReason": "checks_passed",
+      "version": 3,
+      "pythonTaskId": "task-8300ad1abc19",
+      "runId": "run-d8358f7116ab",
+      "workerPid": 31396,
+      "workerStartedAt": "2026-12-21T07:13:01.360Z",
+      "exitCode": 0,
+      "eventCount": 22,
+      "lastSeq": 22,
+      "lastEventKind": "run_finished",
+      "lateEventsDropped": 0,
+      "lastLateEvent": null,
+      "reason": "所有必需检查在最终版本上通过。",
+      "result": {
+        "run_id": "run-d8358f7116ab",
+        "status": "succeeded",
+        "finish_reason": "checks_passed",
+        "final_response": "Done. divider.py raises ValueError('b must not be zero') when b is 0.",
+        "reason": "所有必需检查在最终版本上通过。",
+        "session_id": "f42caf0869b2",
+        "task_id": "task-8300ad1abc19",
+        "turn_id": "",
+        "changed_files": {
+          "divider.py": "5ff01bb2dab85aa0590275e6531db25bfe823d43754ce83721cc412ff7227039"
+        },
+        "unresolved_changes": 0,
+        "checks": [
+          {
+            "task_id": "syntax_check",
+            "status": "passed",
+            "required": true,
+            "exit_code": 0,
+            "reason": "",
+            "files": {
+              "divider.py": "5ff01bb2dab85aa0590275e6531db25bfe823d43754ce83721cc412ff7227039"
+            },
+            "reused": false
+          }
+        ],
+        "unmet": [],
+        "rejected": [],
+        "usage": {
+          "model_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 6939,
+          "output_tokens": 30,
+          "cost_usd": null,
+          "estimated": true,
+          "token_quality": "estimated",
+          "model_attempts": 2,
+          "unknown_calls": 0
+        },
+        "commit": "",
+        "commit_skipped": "",
+        "repair_rounds": 0,
+        "preexisting_failures": [],
+        "budget": {
+          "limits": {
+            "max_model_calls": 12,
+            "max_tool_calls": 60,
+            "max_repairs": 2,
+            "max_seconds": 900.0,
+            "max_stall_repeats": 3,
+            "stall_warn_at": 2
+          },
+          "used": {
+            "model_calls": 2,
+            "tool_calls": 1,
+            "repairs": 0,
+            "seconds": 0.438
+          },
+          "remaining": {
+            "model_calls": 10,
+            "tool_calls": 59,
+            "seconds": 899.562
+          },
+          "stopped": "",
+          "stop_detail": "",
+          "stall": {
+            "repeats": 0,
+            "action": "write_file divider.py",
+            "limit": 3,
+            "warn_at": 2
+          }
+        },
+        "phase": "done",
+        "error": "",
+        "resumed_from": "",
+        "started_at": 1797837184.202779,
+        "finished_at": 1797837184.6309502,
+        "duration_ms": 428
+      },
+      "stderrTail": "stop file: <tmp>\\aicoder-w7-evidence-kbw14k43\\data\\stop\\bd018807e443438f98a30f053a749da5.stop (creating it asks the run to stop)\nmodel: scripted (divider-a.fix.json)\nworkspace: <tmp>\\aicoder-w7-evidence-kbw14k43\\copies\\divider-a\napprove: edit   budget: max_model_calls=12, max_tool_calls=60, max_repairs=2, max_seconds=900.0, max_stall_repeats=3, stall_warn_at=2\n[thought] Fixing divider.py: divide must refuse a zero divisor.\nExecuting: write_file\n  Updated divider.py (97 bytes)\n  The file content was successfully saved.\n[observation] Updated divider.py (97 bytes)\n\nThe file content was successfully saved.\nDone. divider.py raises ValueError('b must not be zero') when b is 0.\n[run] succeeded — 1 file(s) changed (所有必需检查在最终版本上通过。)\nusage: 2 model calls, 1 tool call, ~6939 in / ~30 out (estimated)\nscripted run: no provider module was loaded",
+      "createdAt": "2026-12-21T07:13:01.279541Z",
+      "startedAt": "2026-12-21T07:13:01.318343Z",
+      "finishedAt": "2026-12-21T07:13:04.863486Z",
+      "links": {
+        "cancel": "/tasks/bd018807e443438f98a30f053a749da5/cancel",
+        "events": "/tasks/bd018807e443438f98a30f053a749da5/events",
+        "self": "/tasks/bd018807e443438f98a30f053a749da5"
+      }
+    }
+  }
+}

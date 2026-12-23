@@ -1,0 +1,330 @@
+{
+  "model_cap_2_third_call_requested": {
+    "status": "budget_exhausted",
+    "finish_reason": "loops_exhausted",
+    "reason": "循环预算用完（2/2 轮）时模型尚未结束。任务未完成。",
+    "changed_files": {},
+    "unmet": [
+      "要求修改代码，但没有任何有效变更"
+    ],
+    "model_calls": 2,
+    "tool_calls": 2,
+    "usage": {
+      "model_calls": 2,
+      "tool_calls": 2,
+      "input_tokens": 209,
+      "output_tokens": 26,
+      "cost_usd": null,
+      "estimated": true,
+      "token_quality": "estimated",
+      "model_attempts": 2,
+      "unknown_calls": 0
+    },
+    "budget": {
+      "limits": {
+        "max_model_calls": 2,
+        "max_tool_calls": 60,
+        "max_repairs": 2,
+        "max_seconds": 900.0,
+        "max_stall_repeats": 3,
+        "stall_warn_at": 2
+      },
+      "used": {
+        "model_calls": 2,
+        "tool_calls": 2,
+        "repairs": 0,
+        "seconds": 6.515
+      },
+      "stopped": "model_calls",
+      "stall": {
+        "repeats": 1,
+        "action": "read_file f1.txt",
+        "limit": 3,
+        "warn_at": 2
+      }
+    },
+    "model_calls_requested_by_script": 4,
+    "model_calls_made": 2,
+    "terminal_events": 1,
+    "budget_exhausted": [
+      {
+        "dimension": "model_calls",
+        "detail": "",
+        "limits": {
+          "max_model_calls": 2,
+          "max_tool_calls": 60,
+          "max_repairs": 2,
+          "max_seconds": 900.0,
+          "max_stall_repeats": 3,
+          "stall_warn_at": 2
+        },
+        "used": {
+          "model_calls": 2,
+          "tool_calls": 2,
+          "repairs": 0,
+          "seconds": 6.515
+        },
+        "remaining": {
+          "model_calls": 0,
+          "tool_calls": 58,
+          "seconds": 893.485
+        },
+        "stopped": "model_calls",
+        "stop_detail": "",
+        "stall": {
+          "repeats": 1,
+          "action": "read_file f1.txt",
+          "limit": 3,
+          "warn_at": 2
+        }
+      }
+    ]
+  },
+  "a_reminder_cannot_buy_a_call_past_the_cap": {
+    "status": "budget_exhausted",
+    "finish_reason": "loops_exhausted",
+    "reason": "循环预算用完（5/5 轮）时模型尚未结束。任务未完成。",
+    "changed_files": {},
+    "unmet": [
+      "要求修改代码，但没有任何有效变更"
+    ],
+    "model_calls": 5,
+    "tool_calls": 4,
+    "usage": {
+      "model_calls": 5,
+      "tool_calls": 4,
+      "input_tokens": 671,
+      "output_tokens": 53,
+      "cost_usd": null,
+      "estimated": true,
+      "token_quality": "estimated",
+      "model_attempts": 5,
+      "unknown_calls": 0
+    },
+    "budget": {
+      "limits": {
+        "max_model_calls": 5,
+        "max_tool_calls": 60,
+        "max_repairs": 2,
+        "max_seconds": 900.0,
+        "max_stall_repeats": 3,
+        "stall_warn_at": 2
+      },
+      "used": {
+        "model_calls": 5,
+        "tool_calls": 4,
+        "repairs": 0,
+        "seconds": 0.062
+      },
+      "stopped": "model_calls",
+      "stall": {
+        "repeats": 1,
+        "action": "read_file f3.txt",
+        "limit": 3,
+        "warn_at": 2
+      }
+    },
+    "model_calls_made": 5,
+    "baseline_made": 6,
+    "terminal_events": 1
+  },
+  "tool_cap_1": {
+    "status": "budget_exhausted",
+    "finish_reason": "tool_calls_exhausted",
+    "reason": "工具调用预算用完（1/1 次），模型请求的其余工具调用没有执行。任务未完成。",
+    "changed_files": {},
+    "unmet": [
+      "要求修改代码，但没有任何有效变更"
+    ],
+    "model_calls": 2,
+    "tool_calls": 1,
+    "usage": {
+      "model_calls": 2,
+      "tool_calls": 1,
+      "input_tokens": 209,
+      "output_tokens": 26,
+      "cost_usd": null,
+      "estimated": true,
+      "token_quality": "estimated",
+      "model_attempts": 2,
+      "unknown_calls": 0
+    },
+    "budget": {
+      "limits": {
+        "max_model_calls": 12,
+        "max_tool_calls": 1,
+        "max_repairs": 2,
+        "max_seconds": 900.0,
+        "max_stall_repeats": 3,
+        "stall_warn_at": 2
+      },
+      "used": {
+        "model_calls": 2,
+        "tool_calls": 1,
+        "repairs": 0,
+        "seconds": 0.032
+      },
+      "stopped": "tool_calls",
+      "stall": {
+        "repeats": 1,
+        "action": "read_file f0.txt",
+        "limit": 3,
+        "warn_at": 2
+      }
+    },
+    "tool_calls_requested_by_script": 4,
+    "model_calls_made": 2,
+    "terminal_events": 1,
+    "tool_skipped": [
+      {
+        "step_id": "33403853-747d-4cd4-b9c4-985837b87efc",
+        "tool_name": "read_file",
+        "tool_call_id": "tc_0",
+        "reason": "Not executed: the run's tool-call budget is used up (1/1)."
+      }
+    ]
+  },
+  "time_budget_10s_6s_per_model_call_fake_clock": {
+    "status": "budget_exhausted",
+    "finish_reason": "time_exhausted",
+    "reason": "运行时间达到上限（12/10 秒），运行停止。任务未完成。",
+    "changed_files": {},
+    "unmet": [
+      "要求修改代码，但没有任何有效变更"
+    ],
+    "model_calls": 2,
+    "tool_calls": 1,
+    "usage": {
+      "model_calls": 2,
+      "tool_calls": 1,
+      "input_tokens": 209,
+      "output_tokens": 26,
+      "cost_usd": null,
+      "estimated": true,
+      "token_quality": "estimated",
+      "model_attempts": 2,
+      "unknown_calls": 0
+    },
+    "budget": {
+      "limits": {
+        "max_model_calls": 12,
+        "max_tool_calls": 60,
+        "max_repairs": 2,
+        "max_seconds": 10,
+        "max_stall_repeats": 3,
+        "stall_warn_at": 2
+      },
+      "used": {
+        "model_calls": 2,
+        "tool_calls": 1,
+        "repairs": 0,
+        "seconds": 12.0
+      },
+      "stopped": "time",
+      "stall": {
+        "repeats": 1,
+        "action": "read_file f0.txt",
+        "limit": 3,
+        "warn_at": 2
+      }
+    },
+    "model_calls_requested_by_script": 4,
+    "model_calls_made": 2,
+    "clock_at_end_seconds": 12.0,
+    "terminal_events": 1
+  },
+  "default_budget_lets_the_repair_policy_finish": {
+    "status": "succeeded",
+    "finish_reason": "checks_passed",
+    "reason": "所有必需检查在最终版本上通过。",
+    "changed_files": {
+      "calc.py": "680df8de3e5c095d92660cec6dbc7bc25af0ccd1151d6666441cca6f1d19a725"
+    },
+    "unmet": [],
+    "model_calls": 6,
+    "tool_calls": 3,
+    "usage": {
+      "model_calls": 6,
+      "tool_calls": 3,
+      "input_tokens": 1546,
+      "output_tokens": 81,
+      "cost_usd": null,
+      "estimated": true,
+      "token_quality": "estimated",
+      "model_attempts": 6,
+      "unknown_calls": 0
+    },
+    "budget": {
+      "limits": {
+        "max_model_calls": 12,
+        "max_tool_calls": 60,
+        "max_repairs": 2,
+        "max_seconds": 900.0,
+        "max_stall_repeats": 3,
+        "stall_warn_at": 2
+      },
+      "used": {
+        "model_calls": 6,
+        "tool_calls": 3,
+        "repairs": 2,
+        "seconds": 0.532
+      },
+      "stopped": "",
+      "stall": {
+        "repeats": 0,
+        "action": "write_file calc.py",
+        "limit": 3,
+        "warn_at": 2
+      }
+    },
+    "repair_rounds": 2,
+    "old_fixed_cap_was": 5
+  },
+  "a_budget_of_40_through_the_graph": {
+    "status": "budget_exhausted",
+    "finish_reason": "loops_exhausted",
+    "reason": "循环预算用完（40/40 轮）时模型尚未结束。任务未完成。",
+    "changed_files": {},
+    "unmet": [
+      "要求修改代码，但没有任何有效变更"
+    ],
+    "model_calls": 40,
+    "tool_calls": 40,
+    "usage": {
+      "model_calls": 40,
+      "tool_calls": 40,
+      "input_tokens": 18945,
+      "output_tokens": 520,
+      "cost_usd": null,
+      "estimated": true,
+      "token_quality": "estimated",
+      "model_attempts": 40,
+      "unknown_calls": 0
+    },
+    "budget": {
+      "limits": {
+        "max_model_calls": 40,
+        "max_tool_calls": 60,
+        "max_repairs": 2,
+        "max_seconds": 900.0,
+        "max_stall_repeats": 3,
+        "stall_warn_at": 2
+      },
+      "used": {
+        "model_calls": 40,
+        "tool_calls": 40,
+        "repairs": 0,
+        "seconds": 0.484
+      },
+      "stopped": "model_calls",
+      "stall": {
+        "repeats": 1,
+        "action": "read_file f39.txt",
+        "limit": 3,
+        "warn_at": 2
+      }
+    },
+    "graph_recursion_limit": 289,
+    "terminal_events": 1
+  }
+}

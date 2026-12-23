@@ -1,0 +1,14 @@
+{
+  "scanned_files": 856,
+  "hits": [],
+  "stray_logs_or_config_in_release": [],
+  "release_files": 786,
+  "needles": [
+    "clean",
+    "home",
+    "host",
+    "projects",
+    "repo",
+    "user"
+  ]
+}

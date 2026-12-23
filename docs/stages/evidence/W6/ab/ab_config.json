@@ -1,0 +1,32 @@
+{
+  "name": "repair-loop",
+  "question": "Does the bounded repair loop make more tasks pass the external judge?",
+  "tasks": [
+    "repair_pop_order",
+    "repair_syntax_error",
+    "repair_discount_bounds",
+    "fix_in_billing_project",
+    "move_helper_module",
+    "add_validation"
+  ],
+  "model": "",
+  "repeats": 3,
+  "seed": 20261218,
+  "groups": {
+    "A": {
+      "label": "repair off",
+      "budget": [
+        "max_repairs=0"
+      ]
+    },
+    "B": {
+      "label": "repair on (default)",
+      "budget": [
+        "max_repairs=2"
+      ]
+    }
+  },
+  "approve": "edit",
+  "max_total_usd": null,
+  "timeout_s": 1200.0
+}

@@ -1,0 +1,459 @@
+{
+  "cot_runner_four_28kb_reads": {
+    "window_tokens": 12000,
+    "reserve_tokens": 4096,
+    "limit_tokens": 7904,
+    "tool_output_budget_tokens": 8000,
+    "requests": [
+      {
+        "tokens": 7744,
+        "goal_present": true,
+        "tool_results": 1,
+        "latest_result_intact": true,
+        "stray_results": 0,
+        "unanswered_calls": 0
+      },
+      {
+        "tokens": 7798,
+        "goal_present": true,
+        "tool_results": 2,
+        "latest_result_intact": true,
+        "stray_results": 0,
+        "unanswered_calls": 0
+      },
+      {
+        "tokens": 7836,
+        "goal_present": true,
+        "tool_results": 3,
+        "latest_result_intact": true,
+        "stray_results": 0,
+        "unanswered_calls": 0
+      },
+      {
+        "tokens": 7873,
+        "goal_present": true,
+        "tool_results": 4,
+        "latest_result_intact": true,
+        "stray_results": 0,
+        "unanswered_calls": 0
+      }
+    ],
+    "summary_model_calls": 0,
+    "status": "succeeded",
+    "compactions": [
+      {
+        "budget_tokens": 7904,
+        "tool_output_budget": 8000,
+        "before_tokens": 15388,
+        "after_tokens": 7798,
+        "tool_output_tokens_after": 7694,
+        "sections": {
+          "norms": 56,
+          "goal": 5,
+          "instructions": 30,
+          "failures": 0,
+          "latest_results": 7643,
+          "tool_output": 53,
+          "other": 8
+        },
+        "kept": {
+          "goal": true,
+          "norms": true,
+          "instructions": true,
+          "last_failure": null
+        },
+        "truncated": 1,
+        "dropped_rounds": 0,
+        "over_budget": false,
+        "actions": [
+          {
+            "index": 7,
+            "kind": "truncate",
+            "reason": "tool_trace_budget: recent output",
+            "before": 7641,
+            "after": 51
+          }
+        ]
+      },
+      {
+        "budget_tokens": 7904,
+        "tool_output_budget": 8000,
+        "before_tokens": 15442,
+        "after_tokens": 7836,
+        "tool_output_tokens_after": 7729,
+        "sections": {
+          "norms": 56,
+          "goal": 5,
+          "instructions": 30,
+          "failures": 0,
+          "latest_results": 7643,
+          "tool_output": 90,
+          "other": 8
+        },
+        "kept": {
+          "goal": true,
+          "norms": true,
+          "instructions": true,
+          "last_failure": null
+        },
+        "truncated": 2,
+        "dropped_rounds": 0,
+        "over_budget": false,
+        "actions": [
+          {
+            "index": 7,
+            "kind": "truncate",
+            "reason": "tool_trace_budget: old output",
+            "before": 51,
+            "after": 35
+          },
+          {
+            "index": 9,
+            "kind": "truncate",
+            "reason": "tool_trace_budget: recent output",
+            "before": 7641,
+            "after": 51
+          }
+        ]
+      },
+      {
+        "budget_tokens": 7904,
+        "tool_output_budget": 8000,
+        "before_tokens": 15479,
+        "after_tokens": 7873,
+        "tool_output_tokens_after": 7764,
+        "sections": {
+          "norms": 56,
+          "goal": 5,
+          "instructions": 30,
+          "failures": 0,
+          "latest_results": 7643,
+          "tool_output": 127,
+          "other": 8
+        },
+        "kept": {
+          "goal": true,
+          "norms": true,
+          "instructions": true,
+          "last_failure": null
+        },
+        "truncated": 2,
+        "dropped_rounds": 0,
+        "over_budget": false,
+        "actions": [
+          {
+            "index": 9,
+            "kind": "truncate",
+            "reason": "tool_trace_budget: old output",
+            "before": 51,
+            "after": 35
+          },
+          {
+            "index": 11,
+            "kind": "truncate",
+            "reason": "tool_trace_budget: recent output",
+            "before": 7641,
+            "after": 51
+          }
+        ]
+      }
+    ]
+  },
+  "fc_runner_four_28kb_reads": {
+    "window_tokens": 12000,
+    "reserve_tokens": 4096,
+    "limit_tokens": 7904,
+    "tool_output_budget_tokens": 8000,
+    "requests": [
+      {
+        "tokens": 7740,
+        "goal_present": true,
+        "tool_results": 1,
+        "latest_result_intact": true,
+        "stray_results": 0,
+        "unanswered_calls": 0
+      },
+      {
+        "tokens": 7794,
+        "goal_present": true,
+        "tool_results": 2,
+        "latest_result_intact": true,
+        "stray_results": 0,
+        "unanswered_calls": 0
+      },
+      {
+        "tokens": 7832,
+        "goal_present": true,
+        "tool_results": 3,
+        "latest_result_intact": true,
+        "stray_results": 0,
+        "unanswered_calls": 0
+      },
+      {
+        "tokens": 7869,
+        "goal_present": true,
+        "tool_results": 4,
+        "latest_result_intact": true,
+        "stray_results": 0,
+        "unanswered_calls": 0
+      }
+    ],
+    "summary_model_calls": 0,
+    "status": "succeeded",
+    "compactions": [
+      {
+        "budget_tokens": 7904,
+        "tool_output_budget": 8000,
+        "before_tokens": 15380,
+        "after_tokens": 7794,
+        "tool_output_tokens_after": 7690,
+        "sections": {
+          "norms": 56,
+          "goal": 5,
+          "instructions": 30,
+          "failures": 0,
+          "latest_results": 7639,
+          "tool_output": 53,
+          "other": 8
+        },
+        "kept": {
+          "goal": true,
+          "norms": true,
+          "instructions": true,
+          "last_failure": null
+        },
+        "truncated": 1,
+        "dropped_rounds": 0,
+        "over_budget": false,
+        "actions": [
+          {
+            "index": 7,
+            "kind": "truncate",
+            "reason": "tool_trace_budget: recent output",
+            "before": 7637,
+            "after": 51
+          }
+        ]
+      },
+      {
+        "budget_tokens": 7904,
+        "tool_output_budget": 8000,
+        "before_tokens": 15434,
+        "after_tokens": 7832,
+        "tool_output_tokens_after": 7725,
+        "sections": {
+          "norms": 56,
+          "goal": 5,
+          "instructions": 30,
+          "failures": 0,
+          "latest_results": 7639,
+          "tool_output": 90,
+          "other": 8
+        },
+        "kept": {
+          "goal": true,
+          "norms": true,
+          "instructions": true,
+          "last_failure": null
+        },
+        "truncated": 2,
+        "dropped_rounds": 0,
+        "over_budget": false,
+        "actions": [
+          {
+            "index": 7,
+            "kind": "truncate",
+            "reason": "tool_trace_budget: old output",
+            "before": 51,
+            "after": 35
+          },
+          {
+            "index": 9,
+            "kind": "truncate",
+            "reason": "tool_trace_budget: recent output",
+            "before": 7637,
+            "after": 51
+          }
+        ]
+      },
+      {
+        "budget_tokens": 7904,
+        "tool_output_budget": 8000,
+        "before_tokens": 15471,
+        "after_tokens": 7869,
+        "tool_output_tokens_after": 7760,
+        "sections": {
+          "norms": 56,
+          "goal": 5,
+          "instructions": 30,
+          "failures": 0,
+          "latest_results": 7639,
+          "tool_output": 127,
+          "other": 8
+        },
+        "kept": {
+          "goal": true,
+          "norms": true,
+          "instructions": true,
+          "last_failure": null
+        },
+        "truncated": 2,
+        "dropped_rounds": 0,
+        "over_budget": false,
+        "actions": [
+          {
+            "index": 9,
+            "kind": "truncate",
+            "reason": "tool_trace_budget: old output",
+            "before": 51,
+            "after": 35
+          },
+          {
+            "index": 11,
+            "kind": "truncate",
+            "reason": "tool_trace_budget: recent output",
+            "before": 7637,
+            "after": 51
+          }
+        ]
+      }
+    ]
+  },
+  "before_after_sample": {
+    "file": "samples/W4-3-before.txt, samples/W4-3-after.txt",
+    "before_tokens": 15388,
+    "after_tokens": 7798,
+    "budget_tokens": 7904,
+    "tool_output_budget": 8000,
+    "tool_output_tokens_after": 7694,
+    "kept": {
+      "goal": true,
+      "norms": true,
+      "instructions": true,
+      "last_failure": null
+    },
+    "sections": {
+      "norms": 56,
+      "goal": 5,
+      "instructions": 30,
+      "failures": 0,
+      "latest_results": 7643,
+      "tool_output": 53,
+      "other": 8
+    },
+    "over_budget": false,
+    "actions": [
+      {
+        "index": 7,
+        "kind": "truncate",
+        "reason": "tool_trace_budget: recent output",
+        "before": 7641,
+        "after": 51
+      }
+    ],
+    "before": [
+      {
+        "role": "system",
+        "chars": 3,
+        "start": "sys"
+      },
+      {
+        "role": "system",
+        "chars": 160,
+        "start": "CURRENT RUNTIME STATE:⏎- Current model: test-model⏎- Current mode: act⏎If the user asks what model or mode is currently active, answer using these exact values."
+      },
+      {
+        "role": "system",
+        "chars": 65,
+        "start": "Current plan (maintain via the update_plan tool):⏎(0/0 completed)"
+      },
+      {
+        "role": "user",
+        "chars": 122,
+        "start": "# Project Map⏎- big0.txt — shallow_match⏎- big1.txt — shallow_match⏎- big2.txt — shallow_match⏎- big3.txt — shallow_match⏎"
+      },
+      {
+        "role": "assistant",
+        "chars": 32,
+        "start": "Ok, I see the project structure."
+      },
+      {
+        "role": "user",
+        "chars": 23,
+        "start": "summarise the big files"
+      },
+      {
+        "role": "assistant",
+        "chars": 10,
+        "start": "Reading 0."
+      },
+      {
+        "role": "user",
+        "chars": 30564,
+        "start": "[read_file] Result:⏎1 | line 0000 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx⏎    2 | line 0001 xxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      {
+        "role": "assistant",
+        "chars": 10,
+        "start": "Reading 1."
+      },
+      {
+        "role": "user",
+        "chars": 30564,
+        "start": "[read_file] Result:⏎1 | line 0000 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx⏎    2 | line 0001 xxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    ],
+    "after": [
+      {
+        "role": "system",
+        "chars": 3,
+        "start": "sys"
+      },
+      {
+        "role": "system",
+        "chars": 160,
+        "start": "CURRENT RUNTIME STATE:⏎- Current model: test-model⏎- Current mode: act⏎If the user asks what model or mode is currently active, answer using these exact values."
+      },
+      {
+        "role": "system",
+        "chars": 65,
+        "start": "Current plan (maintain via the update_plan tool):⏎(0/0 completed)"
+      },
+      {
+        "role": "user",
+        "chars": 122,
+        "start": "# Project Map⏎- big0.txt — shallow_match⏎- big1.txt — shallow_match⏎- big2.txt — shallow_match⏎- big3.txt — shallow_match⏎"
+      },
+      {
+        "role": "assistant",
+        "chars": 32,
+        "start": "Ok, I see the project structure."
+      },
+      {
+        "role": "user",
+        "chars": 23,
+        "start": "summarise the big files"
+      },
+      {
+        "role": "assistant",
+        "chars": 10,
+        "start": "Reading 0."
+      },
+      {
+        "role": "user",
+        "chars": 206,
+        "start": "[read_file] Result:⏎1 | line 0000 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx⏎...[output truncated: 120 of 30564 chars kept — tool_trace_budget: recent outpu"
+      },
+      {
+        "role": "assistant",
+        "chars": 10,
+        "start": "Reading 1."
+      },
+      {
+        "role": "user",
+        "chars": 30564,
+        "start": "[read_file] Result:⏎1 | line 0000 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx⏎    2 | line 0001 xxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    ]
+  }
+}

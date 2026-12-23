@@ -1,0 +1,100 @@
+{
+  "three_outcomes": {
+    "success": {
+      "cli_run_line": "[run] succeeded — 1 file(s) changed (所有必需检查在最终版本上通过。)",
+      "rpc_status": "succeeded",
+      "rpc_finish_reason": "checks_passed",
+      "tui_panel": [
+        "■ succeeded (checks_passed) — 所有必需检查在最终版本上通过。",
+        "  1 file changed: calc.py",
+        "  checks: ✓ syntax_check",
+        "  budget: model 2/12 · tools 1/60 · time 0:00/15:00",
+        "  usage: 2 model calls, 1 tool call, ~165 in / ~29 out (estimated)"
+      ]
+    },
+    "failed": {
+      "cli_run_line": "[run] failed — 1 file(s) changed — missing: 必需检查未通过：syntax_check calc.py (必需检查再次失败，且上次提醒后工作区没有变化（同一错误、没有进展），停止重试：syntax error)",
+      "rpc_status": "failed",
+      "rpc_finish_reason": "checks_failed",
+      "tui_panel": [
+        "■ failed (checks_failed) — 必需检查再次失败，且上次提醒后工作区没有变化（同一错误、没有进展），停止重试：syntax error",
+        "  1 file changed: calc.py",
+        "  checks: ✗ syntax_check (1 failed)",
+        "  unmet: 必需检查未通过：syntax_check calc.py",
+        "  budget: model 3/12 · tools 1/60 · time 0:00/15:00",
+        "  usage: 3 model calls, 1 tool call, ~458 in / ~28 out (estimated)"
+      ]
+    },
+    "budget": {
+      "cli_run_line": "[run] budget_exhausted — missing: 要求修改代码，但没有任何有效变更 (循环预算用完（2/2 轮）时模型尚未结束。任务未完成。)",
+      "rpc_status": "budget_exhausted",
+      "rpc_finish_reason": "loops_exhausted",
+      "tui_panel": [
+        "■ budget_exhausted (loops_exhausted) — 循环预算用完（2/2 轮）时模型尚未结束。任务未完成。",
+        "  no files changed",
+        "  unmet: 要求修改代码，但没有任何有效变更",
+        "  budget: model 2/2 · tools 2/60 · time 0:00/15:00 · stopped by model-call budget",
+        "  usage: 2 model calls, 2 tool calls, ~234 in / ~26 out (estimated)"
+      ]
+    },
+    "distinct": {
+      "cli": true,
+      "rpc": true,
+      "tui": true
+    }
+  },
+  "no_usage_numbers_every_request_fails": {
+    "requests_sent_to_provider": 6,
+    "cli_usage_line": "",
+    "rpc_usage": {
+      "model_calls": 1,
+      "tool_calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null,
+      "estimated": false,
+      "token_quality": "unknown",
+      "model_attempts": 3,
+      "unknown_calls": 3
+    },
+    "tui_panel": [
+      "■ failed (llm_error) — 运行出错，未能完成：[test-model] API down",
+      "  no files changed",
+      "  budget: model 1/12 · tools 0/60 · time 0:00/15:00",
+      "  usage: 1 model call (3 requests, 2 retried), 0 tool calls, tokens unknown (3 requests without usage data)"
+    ],
+    "shown_as_a_real_zero": false
+  },
+  "record_without_a_usage_section": {
+    "tui_panel": [
+      "■ succeeded (checks_passed) — 所有必需检查在最终版本上通过。",
+      "  1 file changed: calc.py",
+      "  checks: ✓ syntax_check",
+      "  budget: model 0/12 · tools 0/60 · time 0:00/15:00",
+      "  usage: 0 model calls, 0 tool calls, tokens unknown"
+    ],
+    "usage_line": "  usage: 0 model calls, 0 tool calls, tokens unknown",
+    "shown_as_unknown": true,
+    "shown_as_a_real_zero": false
+  },
+  "approval_refused_over_rpc": {
+    "approval_requests": [
+      {
+        "id": "b1a92371-2c6d-4cd4-a278-8f51a23eab27",
+        "question": "[write_file]",
+        "diff": "{'path': 'calc.py', 'content': 'def add(a, b):\\n    return a - b\\n'}"
+      }
+    ],
+    "file_unchanged": true,
+    "status": "blocked",
+    "finish_reason": "key_operation_rejected",
+    "tui_panel": [
+      "■ blocked (key_operation_rejected) — 用户拒绝了关键操作：write_file（User rejected the tool call.）。没有可行的替代操作，运行停止。",
+      "  no files changed",
+      "  unmet: 要求修改代码，但没有任何有效变更",
+      "  budget: model 1/12 · tools 0/60 · time 0:00/15:00",
+      "  usage: 1 model call, 0 tool calls, ~78 in / ~26 out (estimated)"
+    ],
+    "status_bar_when_idle": "● blocked"
+  }
+}

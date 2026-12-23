@@ -1,0 +1,29 @@
+{
+  "case": "W1-4-rejected-write",
+  "phase": "done",
+  "loop_count": 1,
+  "files": {},
+  "ledger": {
+    "created": [],
+    "modified": [],
+    "deleted": [],
+    "versions": {},
+    "unresolved": 0
+  },
+  "subprocess_calls": [],
+  "verification_events": [],
+  "tool_events": [
+    {
+      "iteration": 0,
+      "kind": "tool_call",
+      "payload": {
+        "step_id": "e7af8763-12a0-47e8-a453-db8974d9912e",
+        "tool_name": "write_file",
+        "tool_input": {
+          "path": "bad.py",
+          "content": "def x(:"
+        }
+      }
+    }
+  ]
+}

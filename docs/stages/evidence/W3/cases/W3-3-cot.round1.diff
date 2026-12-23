@@ -1,0 +1,60 @@
+diff --git a/src/main/java/com/example/orders/OrderController.java b/src/main/java/com/example/orders/OrderController.java
+index 295d4e3..438be48 100644
+--- a/src/main/java/com/example/orders/OrderController.java
++++ b/src/main/java/com/example/orders/OrderController.java
+@@ -3,6 +3,7 @@ package com.example.orders;
+ import java.util.List;
+ import org.springframework.web.bind.annotation.GetMapping;
+ import org.springframework.web.bind.annotation.RequestMapping;
++import org.springframework.web.bind.annotation.RequestParam;
+ import org.springframework.web.bind.annotation.RestController;
+ 
+ @RestController
+@@ -23,4 +24,15 @@ public class OrderController {
+     public List<Order> listAll() {
+         return orderService.listAll();
+     }
++
++    /**
++     * v2 接口：GET /api/orders?status=PAID&page=0&size=2 返回一页订单。
++     * 只有带 status 参数的请求才会到这里，所以 v1 的响应不变。
++     */
++    @GetMapping(params = "status")
++    public OrderPage listByStatus(@RequestParam OrderStatus status,
++                                  @RequestParam(defaultValue = "0") int page,
++                                  @RequestParam(defaultValue = "20") int size) {
++        return orderService.listByStatus(status, page, size);
++    }
+ }
+diff --git a/src/main/java/com/example/orders/OrderService.java b/src/main/java/com/example/orders/OrderService.java
+index ac73ade..d866d1e 100644
+--- a/src/main/java/com/example/orders/OrderService.java
++++ b/src/main/java/com/example/orders/OrderService.java
+@@ -26,6 +26,27 @@ public class OrderService {
+         return orders;
+     }
+ 
++    /**
++     * v2 接口：按状态分页。先筛选再分页，所以 {@code total} 是该状态的总数。
++     */
++    public OrderPage listByStatus(OrderStatus status, int page, int size) {
++        if (status == null) {
++            throw new IllegalArgumentException("status is required");
++        }
++        if (page < 0) {
++            throw new IllegalArgumentException("page must be >= 0");
++        }
++        if (size < 1) {
++            throw new IllegalArgumentException("size must be >= 1");
++        }
++        List<Order> matched = orders.stream()
++                .filter(order -> order.status() == status)
++                .toList();
++        int from = page * size;
++        int to = from + size;
++        return new OrderPage(matched.subList(from, to), page, size, matched.size());
++    }
++
+     /** 演示数据：5 条 PAID、4 条 NEW、3 条 SHIPPED，没有 CANCELLED。 */
+     static List<Order> defaultOrders() {
+         return List.of(

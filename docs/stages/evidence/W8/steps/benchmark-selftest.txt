@@ -1,0 +1,38 @@
+task                      kind         initial  reference  bad samples
+fix_import_error           single-file   rejected accepted   rejected
+add_validation             single-file   rejected accepted   rejected
+rename_symbol              single-file   rejected accepted   rejected
+fix_off_by_one             single-file   rejected accepted   rejected
+write_new_module           single-file   rejected accepted   rejected
+fix_loop_bound             single-file   rejected accepted   rejected
+fix_string_concat          single-file   rejected accepted   rejected
+fix_exception_type         single-file   rejected accepted   rejected
+fix_mutable_default        single-file   rejected accepted   rejected
+fix_dict_get               single-file   rejected accepted   rejected
+fix_slice_bound            single-file   rejected accepted   rejected
+fix_conditional            single-file   rejected accepted   rejected
+add_keyword_arg            single-file   rejected accepted   rejected
+fix_fstring                single-file   rejected accepted   rejected
+fix_missing_return         single-file   rejected accepted   rejected
+dedupe_list                single-file   rejected accepted   rejected
+fix_class_attribute        single-file   rejected accepted   rejected
+fix_strip                  single-file   rejected accepted   rejected
+fix_max_min                single-file   rejected accepted   rejected
+countdown_range            single-file   rejected accepted   rejected
+move_helper_module         multi-file    rejected accepted   rejected rejected
+rename_in_package          multi-file    rejected accepted   rejected rejected
+add_field_through_stack    multi-file    rejected accepted   rejected rejected
+fix_in_billing_project     subproject    rejected accepted   rejected rejected rejected
+fix_in_shipping_project    subproject    rejected accepted   rejected rejected
+fix_in_nested_project      subproject    rejected accepted   rejected rejected rejected
+repair_pop_order           repair        rejected accepted   rejected rejected
+repair_syntax_error        repair        rejected accepted   rejected rejected
+repair_discount_bounds     repair        rejected accepted   rejected rejected
+recover_after_write        recovery      rejected accepted   rejected rejected
+recover_before_write       recovery      rejected accepted   rejected rejected
+recover_keep_user_edit     recovery      rejected accepted   rejected rejected
+
+32 tasks, 46 bad samples — every judge rejects what it must and accepts the reference
+Self-test written to <repo>\docs\stages\evidence\W8\steps\benchmark-selftest.json
+
+exit=0 seconds=163.2

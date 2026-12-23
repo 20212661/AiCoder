@@ -1,0 +1,128 @@
+{
+  "changed": [
+    "aicoder/_w3_probe.py",
+    "aicoder-tui/src/_W3Probe.tsx",
+    "aicoder-tui/src/w3ProbeData.ts"
+  ],
+  "plan": [
+    {
+      "task_id": "syntax_check",
+      "cwd": "<repo>",
+      "argv": [
+        "<python>",
+        "-m",
+        "py_compile",
+        "aicoder/_w3_probe.py"
+      ],
+      "files": {
+        "aicoder/_w3_probe.py": "4ff905adce07d6f49783b7ced6e40c36c6f4f0fcb1bbfd957014edb878227834"
+      },
+      "required": true
+    },
+    {
+      "task_id": "type_check",
+      "cwd": "<repo>\\aicoder-tui",
+      "argv": [
+        "<node-dir>\\node.EXE",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--pretty",
+        "false"
+      ],
+      "files": {
+        "aicoder-tui/src/_W3Probe.tsx": "c564bf747056ef3dbf29b9a43d4d6a38ada8cbc07a26712b92b3043feaf3848d",
+        "aicoder-tui/src/w3ProbeData.ts": "99ca29cdb7d293a260280044299c0b9d8598853b7eb660e1a2b75dbff9004867"
+      },
+      "required": true
+    }
+  ],
+  "runs": [
+    {
+      "broken_side": "ts",
+      "tsc_cwd": [
+        "<repo>\\aicoder-tui"
+      ],
+      "results": [
+        {
+          "task_id": "syntax_check",
+          "status": "passed",
+          "exit_code": 0,
+          "cwd": "<repo>",
+          "project": "",
+          "files": {
+            "aicoder/_w3_probe.py": "4ff905adce07d6f49783b7ced6e40c36c6f4f0fcb1bbfd957014edb878227834"
+          },
+          "failures": [],
+          "output_preview": "",
+          "duration_ms": 141
+        },
+        {
+          "task_id": "type_check",
+          "status": "failed",
+          "exit_code": 2,
+          "cwd": "<repo>\\aicoder-tui",
+          "project": "aicoder-tui",
+          "files": {
+            "aicoder-tui/src/_W3Probe.tsx": "356dde0dd574e81b44f8802ac63bf45baac4d90cfaa4656f38c6d9710bb9d8df",
+            "aicoder-tui/src/w3ProbeData.ts": "99ca29cdb7d293a260280044299c0b9d8598853b7eb660e1a2b75dbff9004867"
+          },
+          "failures": [
+            {
+              "test": "src/_W3Probe.tsx(1,14)",
+              "kind": "types",
+              "message": "TS2322: Type 'string' is not assignable to type 'number'.",
+              "location": "aicoder-tui/src/_W3Probe.tsx:1",
+              "detail": ""
+            }
+          ],
+          "output_preview": "src/_W3Probe.tsx(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+          "duration_ms": 1468
+        }
+      ]
+    },
+    {
+      "broken_side": "python",
+      "tsc_cwd": [
+        "<repo>\\aicoder-tui"
+      ],
+      "results": [
+        {
+          "task_id": "syntax_check",
+          "status": "failed",
+          "exit_code": 1,
+          "cwd": "<repo>",
+          "project": "",
+          "files": {
+            "aicoder/_w3_probe.py": "3b0806fbd6ebd99e1134ff9f5f4ec06a40e58e5ccabe090533d5d0537124c633"
+          },
+          "failures": [
+            {
+              "test": "aicoder/_w3_probe.py",
+              "kind": "syntax",
+              "message": "SyntaxError: '(' was never closed",
+              "location": "aicoder/_w3_probe.py:1",
+              "detail": "x = (1, 2\n        ^"
+            }
+          ],
+          "output_preview": "File \"aicoder/_w3_probe.py\", line 1\n    x = (1, 2\n        ^\nSyntaxError: '(' was never closed",
+          "duration_ms": 171
+        },
+        {
+          "task_id": "type_check",
+          "status": "passed",
+          "exit_code": 0,
+          "cwd": "<repo>\\aicoder-tui",
+          "project": "aicoder-tui",
+          "files": {
+            "aicoder-tui/src/_W3Probe.tsx": "c564bf747056ef3dbf29b9a43d4d6a38ada8cbc07a26712b92b3043feaf3848d",
+            "aicoder-tui/src/w3ProbeData.ts": "99ca29cdb7d293a260280044299c0b9d8598853b7eb660e1a2b75dbff9004867"
+          },
+          "failures": [],
+          "output_preview": "",
+          "duration_ms": 1672
+        }
+      ]
+    }
+  ],
+  "note": "Each run: one py_compile at the repository root and ONE tsc in aicoder-tui/ for both the .tsx and the .ts; whichever side is broken is the only result that fails."
+}

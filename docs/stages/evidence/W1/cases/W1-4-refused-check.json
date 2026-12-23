@@ -1,0 +1,163 @@
+{
+  "case": "W1-4-refused-check",
+  "phase": "done",
+  "loop_count": 2,
+  "files": {
+    "bad.py": {
+      "sha256": "39348d60f3fd0b56ccf18826d478926598a652ccd4687afbadf2d9a5f497d5d1",
+      "bytes": 7
+    }
+  },
+  "ledger": {
+    "created": [
+      "bad.py"
+    ],
+    "modified": [],
+    "deleted": [],
+    "versions": {
+      "bad.py": "39348d60f3fd0b56ccf18826d478926598a652ccd4687afbadf2d9a5f497d5d1"
+    },
+    "unresolved": 0
+  },
+  "subprocess_calls": [],
+  "verification_events": [
+    {
+      "iteration": 1,
+      "kind": "verification_suppressed",
+      "payload": {
+        "task_id": "syntax_check",
+        "reason": "not_authorized",
+        "files": {
+          "bad.py": "39348d60f3fd0b56ccf18826d478926598a652ccd4687afbadf2d9a5f497d5d1"
+        },
+        "detail": "requires approval (safe risk)"
+      }
+    },
+    {
+      "iteration": 1,
+      "kind": "verification_suppressed",
+      "payload": {
+        "task_id": "lint",
+        "reason": "not_authorized",
+        "files": {
+          "bad.py": "39348d60f3fd0b56ccf18826d478926598a652ccd4687afbadf2d9a5f497d5d1"
+        },
+        "detail": "requires approval (medium risk)"
+      }
+    },
+    {
+      "iteration": 1,
+      "kind": "verification_started",
+      "payload": {
+        "task_count": 0,
+        "tasks": [],
+        "changed_files": {
+          "bad.py": "39348d60f3fd0b56ccf18826d478926598a652ccd4687afbadf2d9a5f497d5d1"
+        },
+        "mode": "act",
+        "reused_count": 0,
+        "not_authorized_count": 2
+      }
+    },
+    {
+      "iteration": 1,
+      "kind": "verification_result",
+      "payload": {
+        "task_id": "syntax_check",
+        "status": "skipped",
+        "exit_code": null,
+        "duration_ms": 0,
+        "output_preview": "",
+        "error_message": "requires approval (safe risk)",
+        "reason": "not_authorized",
+        "required": true,
+        "files": {
+          "bad.py": "39348d60f3fd0b56ccf18826d478926598a652ccd4687afbadf2d9a5f497d5d1"
+        },
+        "argv": [
+          "<python>",
+          "-m",
+          "py_compile",
+          "bad.py"
+        ],
+        "cwd": "<root>",
+        "reused": false
+      }
+    },
+    {
+      "iteration": 1,
+      "kind": "verification_result",
+      "payload": {
+        "task_id": "lint",
+        "status": "skipped",
+        "exit_code": null,
+        "duration_ms": 0,
+        "output_preview": "",
+        "error_message": "requires approval (medium risk)",
+        "reason": "not_authorized",
+        "required": false,
+        "files": {
+          "bad.py": "39348d60f3fd0b56ccf18826d478926598a652ccd4687afbadf2d9a5f497d5d1"
+        },
+        "argv": [
+          "<python>",
+          "-m",
+          "flake8",
+          "bad.py",
+          "--max-line-length=120"
+        ],
+        "cwd": "<root>",
+        "reused": false
+      }
+    },
+    {
+      "iteration": 1,
+      "kind": "verification_finished",
+      "payload": {
+        "all_passed": false,
+        "pass_count": 0,
+        "fail_count": 0,
+        "error_count": 0,
+        "skip_count": 2,
+        "executed_count": 0
+      }
+    }
+  ],
+  "tool_events": [
+    {
+      "iteration": 0,
+      "kind": "tool_call",
+      "payload": {
+        "step_id": "eb334f4f-d767-4a30-893c-558ce15f866d",
+        "tool_name": "write_file",
+        "tool_input": {
+          "path": "bad.py",
+          "content": "def x(:"
+        }
+      }
+    },
+    {
+      "iteration": 0,
+      "kind": "tool_result",
+      "payload": {
+        "step_id": "eb334f4f-d767-4a30-893c-558ce15f866d",
+        "observation": "Created bad.py (7 bytes)\n\nThe file content was successfully saved.",
+        "tool_meta": {
+          "success": true,
+          "rejected": false,
+          "tool_name": "write_file",
+          "summary": "Tool 'write_file' succeeded.",
+          "effects": [
+            {
+              "action": "created",
+              "path": "bad.py",
+              "before": "",
+              "after": "39348d60f3fd0b56ccf18826d478926598a652ccd4687afbadf2d9a5f497d5d1",
+              "tool": "write_file"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

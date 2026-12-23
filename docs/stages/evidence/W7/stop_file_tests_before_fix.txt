@@ -1,0 +1,42 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: <repo>\aicoder
+configfile: pytest.ini
+plugins: anyio-4.16.0, langsmith-0.17.0, cov-7.1.0
+collected 32 items / 28 deselected / 4 selected
+
+aicoder\tests\test_exec.py FF.F                                          [100%]
+
+================================== FAILURES ===================================
+__ TestStopFile.test_the_file_ends_the_run_cancelled_at_the_next_safe_point ___
+aicoder\tests\test_exec.py:304: in test_the_file_ends_the_run_cancelled_at_the_next_safe_point
+    stream = assert_contract(proc, "cancelled", 6)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+aicoder\tests\test_exec.py:136: in assert_contract
+    assert stream.problems == [], stream.problems
+E   AssertionError: ['no events']
+E   assert ['no events'] == []
+E     
+E     Left contains one more item: 'no events'
+E     Use -v to get more diff
+_ TestStopFile.test_a_file_that_is_already_there_cancels_before_any_tool_runs _
+aicoder\tests\test_exec.py:319: in test_a_file_that_is_already_there_cancels_before_any_tool_runs
+    stream = assert_contract(proc, "cancelled", 6)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+aicoder\tests\test_exec.py:136: in assert_contract
+    assert stream.problems == [], stream.problems
+E   AssertionError: ['no events']
+E   assert ['no events'] == []
+E     
+E     Left contains one more item: 'no events'
+E     Use -v to get more diff
+___________ TestStopFile.test_the_flag_is_the_file_and_nothing_else ___________
+aicoder\tests\test_exec.py:333: in test_the_flag_is_the_file_and_nothing_else
+    io = ExecIO(stop_file=stop)
+         ^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: ExecIO.__init__() got an unexpected keyword argument 'stop_file'
+=========================== short test summary info ===========================
+FAILED aicoder\tests\test_exec.py::TestStopFile::test_the_file_ends_the_run_cancelled_at_the_next_safe_point
+FAILED aicoder\tests\test_exec.py::TestStopFile::test_a_file_that_is_already_there_cancels_before_any_tool_runs
+FAILED aicoder\tests\test_exec.py::TestStopFile::test_the_flag_is_the_file_and_nothing_else
+================= 3 failed, 1 passed, 28 deselected in 6.92s ==================

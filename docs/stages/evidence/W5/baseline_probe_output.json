@@ -1,0 +1,604 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "node": "v26.12.1",
+    "packages": {
+      "langgraph": "1.3.3",
+      "pytest": "9.2.0",
+      "litellm": "1.113.5",
+      "GitPython": "3.2.1"
+    },
+    "head": "0817b128a8c03dbf049466ee78557c035c12a256"
+  },
+  "baseline": {
+    "staged, unstaged and untracked files before and after a run": {
+      "before": {
+        "worktree": {
+          "staged.txt": "c16536a72c4b",
+          "unstaged.txt": "2cb5099ffe96",
+          "untracked.txt": "171211fce210",
+          "calc.py": "680df8de3e5c"
+        },
+        "index": {
+          "staged.txt": "c16536a72c4b"
+        },
+        "git_status": [
+          "M  staged.txt",
+          " M unstaged.txt",
+          "?? untracked.txt"
+        ]
+      },
+      "after": {
+        "worktree": {
+          "staged.txt": "0b55c4ed877a",
+          "unstaged.txt": "e5730bf427bd",
+          "untracked.txt": "171211fce210",
+          "calc.py": "680df8de3e5c"
+        },
+        "index": {
+          "staged.txt": "c16536a72c4b"
+        },
+        "git_status": [
+          "MM staged.txt",
+          " M unstaged.txt",
+          "?? untracked.txt"
+        ]
+      },
+      "run_started_payload_keys": [
+        "budget",
+        "expect_change",
+        "goal",
+        "required_checks",
+        "run_id",
+        "session_id",
+        "started_at",
+        "task_id",
+        "turn_id"
+      ],
+      "changed_files": {
+        "unstaged.txt": "e5730bf427bd",
+        "staged.txt": "0b55c4ed877a"
+      },
+      "status": "succeeded",
+      "events_carrying_a_digest_of_the_users_files": [
+        "tool_result",
+        "tool_result"
+      ],
+      "distinguishes_user_diff_from_run_diff": "no: only the run's own paths are recorded",
+      "api": {
+        "workspace_baseline": false
+      }
+    },
+    "a shell command that writes a file": {
+      "file_exists_after": true,
+      "effects_reported": [
+        {
+          "action": "unknown",
+          "path": "",
+          "before": "",
+          "after": "",
+          "tool": "run_shell"
+        }
+      ],
+      "ledger_changed_files": [],
+      "ledger_unresolved_after": 1,
+      "unresolved_changes_in_the_result": 0,
+      "status": "failed",
+      "finish_reason": "requirement_unmet",
+      "reason": "要求修改代码，但运行结束时没有任何有效变更。"
+    },
+    "what records the progress of a run": {
+      "event_kinds": [
+        "budget_updated",
+        "model_call",
+        "run_finished",
+        "run_started",
+        "step_finished",
+        "step_started"
+      ],
+      "a_progress_or_checkpoint_record": [],
+      "journal_api": false
+    }
+  },
+  "interruption": {
+    "W5-1: the process ends before write": {
+      "case": "W5-1",
+      "after_the_process_ended": {
+        "child_exit_code": 137,
+        "ended_hard": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "run_started",
+            "run_id": "run-7f8dc990ad49"
+          },
+          {
+            "seq": 2,
+            "kind": "budget_updated"
+          },
+          {
+            "seq": 3,
+            "kind": "step_started"
+          },
+          {
+            "seq": 4,
+            "kind": "model_call"
+          },
+          {
+            "seq": 5,
+            "kind": "tool_call",
+            "tool": "edit_file"
+          },
+          {
+            "seq": 6,
+            "kind": "budget_updated"
+          }
+        ],
+        "targets": {
+          "log.py": "5b76d0962c09"
+        },
+        "git_status": [],
+        "terminal_events": 0
+      },
+      "content_is_the_original": true,
+      "content_is_the_appended_version": false,
+      "after_a_plain_message": {
+        "message": "please continue",
+        "status": "failed",
+        "finish_reason": "requirement_unmet",
+        "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+        "error": "",
+        "changed_files": [],
+        "unresolved_changes": 0,
+        "io_lines": [
+          "Done.",
+          "done",
+          "[run] failed — missing: 要求修改代码，但没有任何有效变更 (要求修改代码，但运行结束时没有任何有效变更。)",
+          "usage: 2 model calls, 0 tool calls, ~229 in / ~2 out (estimated)"
+        ],
+        "lines_about_the_interrupted_run": [],
+        "pending_graph_tasks_after": null
+      },
+      "content_after_restart": {
+        "log.py": "5b76d0962c09"
+      },
+      "when_the_model_repeats_its_last_action": {
+        "g_count_on_disk": 1,
+        "status": "succeeded",
+        "changed_files": [
+          "log.py"
+        ]
+      }
+    },
+    "W5-2: the process ends after write": {
+      "case": "W5-2",
+      "after_the_process_ended": {
+        "child_exit_code": 137,
+        "ended_hard": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "run_started",
+            "run_id": "run-cd464ed9502c"
+          },
+          {
+            "seq": 2,
+            "kind": "budget_updated"
+          },
+          {
+            "seq": 3,
+            "kind": "step_started"
+          },
+          {
+            "seq": 4,
+            "kind": "model_call"
+          },
+          {
+            "seq": 5,
+            "kind": "tool_call",
+            "tool": "edit_file"
+          },
+          {
+            "seq": 6,
+            "kind": "budget_updated"
+          }
+        ],
+        "targets": {
+          "log.py": "04974a019433"
+        },
+        "git_status": [
+          " M log.py"
+        ],
+        "terminal_events": 0
+      },
+      "content_is_the_original": false,
+      "content_is_the_appended_version": true,
+      "after_a_plain_message": {
+        "message": "please continue",
+        "status": "failed",
+        "finish_reason": "requirement_unmet",
+        "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+        "error": "",
+        "changed_files": [],
+        "unresolved_changes": 0,
+        "io_lines": [
+          "Done.",
+          "done",
+          "[run] failed — missing: 要求修改代码，但没有任何有效变更 (要求修改代码，但运行结束时没有任何有效变更。)",
+          "usage: 2 model calls, 0 tool calls, ~229 in / ~2 out (estimated)"
+        ],
+        "lines_about_the_interrupted_run": [],
+        "pending_graph_tasks_after": null
+      },
+      "content_after_restart": {
+        "log.py": "04974a019433"
+      },
+      "when_the_model_repeats_its_last_action": {
+        "g_count_on_disk": 2,
+        "status": "succeeded",
+        "changed_files": [
+          "log.py"
+        ]
+      }
+    },
+    "W5-3: the process ends after result": {
+      "case": "W5-3",
+      "after_the_process_ended": {
+        "child_exit_code": 137,
+        "ended_hard": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "run_started",
+            "run_id": "run-3236dd69a0bc"
+          },
+          {
+            "seq": 2,
+            "kind": "budget_updated"
+          },
+          {
+            "seq": 3,
+            "kind": "step_started"
+          },
+          {
+            "seq": 4,
+            "kind": "model_call"
+          },
+          {
+            "seq": 5,
+            "kind": "tool_call",
+            "tool": "edit_file"
+          },
+          {
+            "seq": 6,
+            "kind": "budget_updated"
+          },
+          {
+            "seq": 7,
+            "kind": "tool_result",
+            "tool": "edit_file",
+            "effects": [
+              {
+                "action": "modified",
+                "path": "log.py",
+                "before": "5b76d0962c09",
+                "after": "04974a019433",
+                "tool": "edit_file"
+              }
+            ]
+          }
+        ],
+        "targets": {
+          "log.py": "04974a019433"
+        },
+        "git_status": [
+          " M log.py"
+        ],
+        "terminal_events": 0
+      },
+      "content_is_the_original": false,
+      "content_is_the_appended_version": true,
+      "after_a_plain_message": {
+        "message": "please continue",
+        "status": "failed",
+        "finish_reason": "requirement_unmet",
+        "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+        "error": "",
+        "changed_files": [],
+        "unresolved_changes": 0,
+        "io_lines": [
+          "Done.",
+          "done",
+          "[run] failed — missing: 要求修改代码，但没有任何有效变更 (要求修改代码，但运行结束时没有任何有效变更。)",
+          "usage: 2 model calls, 0 tool calls, ~246 in / ~2 out (estimated)"
+        ],
+        "lines_about_the_interrupted_run": [],
+        "pending_graph_tasks_after": null
+      },
+      "content_after_restart": {
+        "log.py": "04974a019433"
+      },
+      "when_the_model_repeats_its_last_action": {
+        "g_count_on_disk": 2,
+        "status": "succeeded",
+        "changed_files": [
+          "log.py"
+        ]
+      }
+    },
+    "W5-4: the user edits the same file while the agent is down": {
+      "before_restart": {
+        "targets": {
+          "log.py": "407558c0cd12"
+        },
+        "others": {
+          "staged.txt": "c16536a72c4b",
+          "unstaged.txt": "2cb5099ffe96",
+          "untracked.txt": "171211fce210",
+          "keep.py": "dd529bd901fa"
+        },
+        "index": {
+          "staged.txt": "c16536a72c4b",
+          "unstaged.txt": "d3a90e8aa378",
+          "untracked.txt": "-",
+          "keep.py": "d3082ba10d58"
+        },
+        "git_status": [
+          " M log.py",
+          "A  staged.txt",
+          " M unstaged.txt",
+          "?? untracked.txt"
+        ]
+      },
+      "after_a_plain_message": {
+        "message": "please continue",
+        "status": "failed",
+        "finish_reason": "requirement_unmet",
+        "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+        "error": "",
+        "changed_files": [],
+        "unresolved_changes": 0,
+        "io_lines": [
+          "Done.",
+          "done",
+          "[run] failed — missing: 要求修改代码，但没有任何有效变更 (要求修改代码，但运行结束时没有任何有效变更。)",
+          "usage: 2 model calls, 0 tool calls, ~275 in / ~2 out (estimated)"
+        ],
+        "lines_about_the_interrupted_run": [],
+        "pending_graph_tasks_after": null
+      },
+      "after_restart": {
+        "targets": {
+          "log.py": "407558c0cd12"
+        },
+        "others": {
+          "staged.txt": "c16536a72c4b",
+          "unstaged.txt": "2cb5099ffe96",
+          "untracked.txt": "171211fce210",
+          "keep.py": "dd529bd901fa"
+        },
+        "index": {
+          "staged.txt": "c16536a72c4b",
+          "unstaged.txt": "d3a90e8aa378",
+          "untracked.txt": "-",
+          "keep.py": "d3082ba10d58"
+        },
+        "git_status": [
+          " M log.py",
+          "A  staged.txt",
+          " M unstaged.txt",
+          "?? untracked.txt"
+        ]
+      },
+      "user_content_kept": true,
+      "other_files_kept": true,
+      "index_kept": true,
+      "conflict_reported": false
+    },
+    "a shell command whose result is unknown": {
+      "after_the_process_ended": {
+        "child_exit_code": 137,
+        "ended_hard": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "run_started",
+            "run_id": "run-5f3d75d56142"
+          },
+          {
+            "seq": 2,
+            "kind": "budget_updated"
+          },
+          {
+            "seq": 3,
+            "kind": "step_started"
+          },
+          {
+            "seq": 4,
+            "kind": "model_call"
+          },
+          {
+            "seq": 5,
+            "kind": "tool_call",
+            "tool": "run_shell"
+          },
+          {
+            "seq": 6,
+            "kind": "budget_updated"
+          }
+        ],
+        "targets": {
+          "made.txt": "e3b0c44298fc"
+        },
+        "git_status": [
+          "?? made.txt"
+        ],
+        "terminal_events": 0
+      },
+      "after_a_plain_message": {
+        "message": "please continue",
+        "status": "failed",
+        "finish_reason": "requirement_unmet",
+        "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+        "error": "",
+        "changed_files": [],
+        "unresolved_changes": 0,
+        "io_lines": [
+          "Done.",
+          "done",
+          "[run] failed — missing: 要求修改代码，但没有任何有效变更 (要求修改代码，但运行结束时没有任何有效变更。)",
+          "usage: 2 model calls, 0 tool calls, ~217 in / ~2 out (estimated)"
+        ],
+        "lines_about_the_interrupted_run": [],
+        "pending_graph_tasks_after": null
+      },
+      "file_created_by_the_plain_message": false
+    }
+  },
+  "approval": {
+    "ends while waiting for approval (blocking prompt); plain message afterwards": {
+      "ended_while_waiting": {
+        "child_exit_code": 137,
+        "ended_hard": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "run_started",
+            "run_id": "run-5fa115f6dc43"
+          },
+          {
+            "seq": 2,
+            "kind": "budget_updated"
+          },
+          {
+            "seq": 3,
+            "kind": "step_started"
+          },
+          {
+            "seq": 4,
+            "kind": "model_call"
+          },
+          {
+            "seq": 5,
+            "kind": "tool_call",
+            "tool": "write_file"
+          }
+        ],
+        "targets": {
+          "notes.txt": "-"
+        },
+        "git_status": [],
+        "terminal_events": 0
+      },
+      "file_exists_after_restart": false,
+      "after_a_plain_message": {
+        "message": "please continue",
+        "status": "failed",
+        "finish_reason": "requirement_unmet",
+        "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+        "error": "",
+        "changed_files": [],
+        "unresolved_changes": 0,
+        "io_lines": [
+          "Done.",
+          "done",
+          "[run] failed — missing: 要求修改代码，但没有任何有效变更 (要求修改代码，但运行结束时没有任何有效变更。)",
+          "usage: 2 model calls, 0 tool calls, ~217 in / ~2 out (estimated)"
+        ],
+        "lines_about_the_interrupted_run": [],
+        "pending_graph_tasks_after": null
+      }
+    },
+    "ends while waiting for approval (LangGraph interrupt); plain message afterwards": {
+      "how_the_run_ended": {
+        "exit_code": 0,
+        "terminal_events": 1,
+        "last_event": {
+          "seq": 6,
+          "kind": "run_finished",
+          "run_id": "run-61fa36b6207c",
+          "status": "failed/no_result"
+        }
+      },
+      "after_a_plain_message": {
+        "message": "please continue",
+        "status": "succeeded",
+        "finish_reason": "checks_passed",
+        "reason": "所有必需检查在最终版本上通过。",
+        "error": "",
+        "changed_files": [
+          "notes.txt"
+        ],
+        "unresolved_changes": 0,
+        "io_lines": [
+          "Executing: write_file",
+          "  Created notes.txt (18 bytes)",
+          "  ",
+          "  The file content was successfully saved.",
+          "[run] succeeded — 1 file(s) changed (所有必需检查在最终版本上通过。)",
+          "usage: 0 model calls, 0 tool calls, tokens unknown"
+        ],
+        "lines_about_the_interrupted_run": [],
+        "pending_graph_tasks_after": []
+      },
+      "file_created_by_the_plain_message": true,
+      "the_approval_was": "granted by the plain message (Command(resume=True)) — the write ran"
+    },
+    "identity of tool calls": {
+      "ids_of_two_cot_rounds": [
+        "tc_0",
+        "tc_0"
+      ],
+      "cot_ids_unique_per_call": false,
+      "second_identical_request_skipped_by_a_guard_without_ids": true,
+      "second_round_call_mistaken_for_the_first": true,
+      "guard_completed_count": 1
+    },
+    "two legitimate identical requests in one session": {
+      "tool_calls_executed_per_run": [
+        1,
+        1
+      ],
+      "both_executed": true
+    }
+  },
+  "commands": {
+    "commands": [
+      "act",
+      "add",
+      "approval",
+      "budget",
+      "clear",
+      "commit",
+      "diff",
+      "drop",
+      "git",
+      "help",
+      "ls",
+      "map",
+      "model",
+      "plan",
+      "resume",
+      "run",
+      "safe",
+      "save",
+      "sessions",
+      "sniff",
+      "undo",
+      "yolo"
+    ],
+    "wanted": {
+      "list tasks": false,
+      "task diff": false,
+      "resume by task": false,
+      "aicoder tasks subcommand": false
+    },
+    "missing": [
+      "aicoder tasks subcommand",
+      "list tasks",
+      "resume by task",
+      "task diff"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "command": "<node-dir>\\npm.CMD ci",
+  "cwd": "<clean>\\aicoder-tui",
+  "exit_code": 0,
+  "seconds": 26.3,
+  "lines": 14,
+  "output": "steps/install-npm-ci.txt",
+  "tail": [
+    "  run `npm fund` for details",
+    "8 vulnerabilities (1 low, 1 moderate, 2 high, 4 critical)",
+    "To address issues that do not require attention, run:",
+    "  npm audit fix",
+    "To address all issues (including breaking changes), run:",
+    "  npm audit fix --force",
+    "Run `npm audit` for details.",
+    "npm warn install-scripts 2 packages have install scripts not yet covered by allowScripts:",
+    "npm warn install-scripts   esbuild@0.27.7 (postinstall: node install.js)",
+    "npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)",
+    "npm warn install-scripts",
+    "npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow."
+  ]
+}

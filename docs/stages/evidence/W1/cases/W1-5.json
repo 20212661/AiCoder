@@ -1,0 +1,178 @@
+{
+  "case": "W1-5",
+  "phase": "done",
+  "loop_count": 2,
+  "files": {
+    "a/config.py": {
+      "sha256": "5d51eb2857a20ccf636f995d626569aa5237da347cf4c682e5d83611db36e189",
+      "bytes": 11
+    },
+    "b/config.py": {
+      "sha256": "603f07c14978e83fb4eaaa3fb4a68091e5bebed59d682ed2c11f72bc287806a4",
+      "bytes": 11
+    }
+  },
+  "ledger": {
+    "created": [],
+    "modified": [
+      "b/config.py"
+    ],
+    "deleted": [],
+    "versions": {
+      "b/config.py": "603f07c14978e83fb4eaaa3fb4a68091e5bebed59d682ed2c11f72bc287806a4"
+    },
+    "unresolved": 0
+  },
+  "subprocess_calls": [
+    {
+      "argv": [
+        "<python>",
+        "-m",
+        "py_compile",
+        "b/config.py"
+      ],
+      "shell": false,
+      "cwd": "<root>"
+    }
+  ],
+  "verification_events": [
+    {
+      "iteration": 1,
+      "kind": "verification_suppressed",
+      "payload": {
+        "task_id": "lint",
+        "reason": "not_authorized",
+        "files": {
+          "b/config.py": "603f07c14978e83fb4eaaa3fb4a68091e5bebed59d682ed2c11f72bc287806a4"
+        },
+        "detail": "requires approval (medium risk)"
+      }
+    },
+    {
+      "iteration": 1,
+      "kind": "verification_started",
+      "payload": {
+        "task_count": 1,
+        "tasks": [
+          {
+            "task_id": "syntax_check",
+            "argv": [
+              "<python>",
+              "-m",
+              "py_compile",
+              "b/config.py"
+            ],
+            "cwd": "<root>"
+          }
+        ],
+        "changed_files": {
+          "b/config.py": "603f07c14978e83fb4eaaa3fb4a68091e5bebed59d682ed2c11f72bc287806a4"
+        },
+        "mode": "act",
+        "reused_count": 0,
+        "not_authorized_count": 1
+      }
+    },
+    {
+      "iteration": 1,
+      "kind": "verification_result",
+      "payload": {
+        "task_id": "syntax_check",
+        "status": "passed",
+        "exit_code": 0,
+        "duration_ms": 156,
+        "output_preview": "",
+        "error_message": "",
+        "reason": "",
+        "required": true,
+        "files": {
+          "b/config.py": "603f07c14978e83fb4eaaa3fb4a68091e5bebed59d682ed2c11f72bc287806a4"
+        },
+        "argv": [
+          "<python>",
+          "-m",
+          "py_compile",
+          "b/config.py"
+        ],
+        "cwd": "<root>",
+        "reused": false
+      }
+    },
+    {
+      "iteration": 1,
+      "kind": "verification_result",
+      "payload": {
+        "task_id": "lint",
+        "status": "skipped",
+        "exit_code": null,
+        "duration_ms": 0,
+        "output_preview": "",
+        "error_message": "requires approval (medium risk)",
+        "reason": "not_authorized",
+        "required": false,
+        "files": {
+          "b/config.py": "603f07c14978e83fb4eaaa3fb4a68091e5bebed59d682ed2c11f72bc287806a4"
+        },
+        "argv": [
+          "<python>",
+          "-m",
+          "flake8",
+          "b/config.py",
+          "--max-line-length=120"
+        ],
+        "cwd": "<root>",
+        "reused": false
+      }
+    },
+    {
+      "iteration": 1,
+      "kind": "verification_finished",
+      "payload": {
+        "all_passed": true,
+        "pass_count": 1,
+        "fail_count": 0,
+        "error_count": 0,
+        "skip_count": 1,
+        "executed_count": 1
+      }
+    }
+  ],
+  "tool_events": [
+    {
+      "iteration": 0,
+      "kind": "tool_call",
+      "payload": {
+        "step_id": "9567bb1c-7e47-42bf-b991-ae164f5c174e",
+        "tool_name": "edit_file",
+        "tool_input": {
+          "path": "b/config.py",
+          "search": "VALUE = 1",
+          "replace": "VALUE = 2"
+        }
+      }
+    },
+    {
+      "iteration": 0,
+      "kind": "tool_result",
+      "payload": {
+        "step_id": "9567bb1c-7e47-42bf-b991-ae164f5c174e",
+        "observation": "Updated b/config.py",
+        "tool_meta": {
+          "success": true,
+          "rejected": false,
+          "tool_name": "edit_file",
+          "summary": "Tool 'edit_file' succeeded.",
+          "effects": [
+            {
+              "action": "modified",
+              "path": "b/config.py",
+              "before": "5d51eb2857a20ccf636f995d626569aa5237da347cf4c682e5d83611db36e189",
+              "after": "603f07c14978e83fb4eaaa3fb4a68091e5bebed59d682ed2c11f72bc287806a4",
+              "tool": "edit_file"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

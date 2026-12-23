@@ -1,0 +1,800 @@
+{
+  "probe": "W6 baseline probe",
+  "head": "0817b128a8c03dbf049466ee78557c035c12a256",
+  "cli": {
+    "subcommands": [
+      "benchmark",
+      "config",
+      "exec",
+      "tasks",
+      "trace"
+    ],
+    "exec_options": [
+      "--approve",
+      "--budget",
+      "--config",
+      "--cwd",
+      "--help",
+      "--json",
+      "--model",
+      "--no-auto-commits",
+      "--no-git",
+      "--require",
+      "--resume-task",
+      "--script",
+      "-h",
+      "-m"
+    ],
+    "benchmark_options": [
+      "--ab",
+      "--ab-out",
+      "--ab-restart",
+      "--ab-what",
+      "--approve",
+      "--budget",
+      "--category",
+      "--claim",
+      "--expect",
+      "--help",
+      "--jobs",
+      "--json",
+      "--list",
+      "--model",
+      "--script",
+      "--selftest",
+      "--task",
+      "--timeout",
+      "--workdir",
+      "-h",
+      "-m"
+    ],
+    "exec_scenarios": {
+      "success": {
+        "argv": [
+          "exec",
+          "--json",
+          "--script",
+          "<script>",
+          "--approve",
+          "edit",
+          "<goal>"
+        ],
+        "returncode": 0,
+        "stdout_lines": 22,
+        "stdout_non_json_lines": 0,
+        "envelope_exact": true,
+        "kinds": [
+          "run_started",
+          "budget_updated",
+          "step_started",
+          "model_call",
+          "assistant_thought",
+          "tool_call",
+          "budget_updated",
+          "op_started",
+          "tool_result",
+          "run_checkpoint",
+          "verification_started",
+          "verification_result",
+          "verification_result",
+          "verification_finished",
+          "recovery_routed",
+          "run_checkpoint",
+          "recovery_routed",
+          "budget_updated",
+          "step_started",
+          "model_call",
+          "step_finished",
+          "run_finished"
+        ],
+        "seq_from_1": true,
+        "run_ids": 1,
+        "terminal_count": 1,
+        "last_status": "succeeded",
+        "last_finish_reason": "checks_passed",
+        "stderr_chars": 635,
+        "stderr_tail": "s)\n  The file content was successfully saved.\n[observation] Updated divider.py (97 bytes)\n\nThe file content was successfully saved.\nDone.\n[run] succeeded — 1 file(s) changed (所有必需检查在最终版本上通过。)\nusage: 2 model calls, 1 tool call, ~6890 in / ~5 out (estimated)\nscripted run: no provider module was loaded",
+        "divider_fixed": true,
+        "log": {
+          "logs": [
+            ".aicoder/events/a14a6d6beac4.jsonl"
+          ],
+          "events": 22,
+          "runs_opened": 1,
+          "goals": [
+            "divider.py 的 divide(a, b) 没有任何参数校验。b 为 0"
+          ],
+          "statuses": [
+            "succeeded/checks_passed"
+          ]
+        }
+      },
+      "failure": {
+        "argv": [
+          "exec",
+          "--json",
+          "--script",
+          "<script>",
+          "--approve",
+          "edit",
+          "<goal>"
+        ],
+        "returncode": 1,
+        "stdout_lines": 10,
+        "stdout_non_json_lines": 0,
+        "envelope_exact": true,
+        "kinds": [
+          "run_started",
+          "budget_updated",
+          "step_started",
+          "model_call",
+          "step_finished",
+          "budget_updated",
+          "step_started",
+          "model_call",
+          "step_finished",
+          "run_finished"
+        ],
+        "seq_from_1": true,
+        "run_ids": 1,
+        "terminal_count": 1,
+        "last_status": "failed",
+        "last_finish_reason": "requirement_unmet",
+        "stderr_chars": 492,
+        "stderr_tail": "irs=2, max_seconds=900.0, max_stall_repeats=3, stall_warn_at=2\nDone. divider.py is fixed.\n(the script ended: no more turns)\n[run] failed — missing: 要求修改代码，但没有任何有效变更 (要求修改代码，但运行结束时没有任何有效变更。)\nusage: 2 model calls, 0 tool calls, ~6925 in / ~14 out (estimated)\nscripted run: no provider module was loaded",
+        "divider_fixed": false,
+        "log": {
+          "logs": [
+            ".aicoder/events/30878e1fd956.jsonl"
+          ],
+          "events": 10,
+          "runs_opened": 1,
+          "goals": [
+            "divider.py 的 divide(a, b) 没有任何参数校验。b 为 0"
+          ],
+          "statuses": [
+            "failed/requirement_unmet"
+          ]
+        }
+      },
+      "approval": {
+        "argv": [
+          "exec",
+          "--json",
+          "--script",
+          "<script>",
+          "<goal>"
+        ],
+        "returncode": 3,
+        "stdout_lines": 8,
+        "stdout_non_json_lines": 0,
+        "envelope_exact": true,
+        "kinds": [
+          "run_started",
+          "budget_updated",
+          "step_started",
+          "model_call",
+          "assistant_thought",
+          "tool_call",
+          "tool_skipped",
+          "run_finished"
+        ],
+        "seq_from_1": true,
+        "run_ids": 1,
+        "terminal_count": 1,
+        "last_status": "blocked",
+        "last_finish_reason": "approval_unavailable",
+        "stderr_chars": 603,
+        "stderr_tail": "approval, but this run has nobody to ask: [write_file]\n[run] blocked — missing: 要求修改代码，但没有任何有效变更 (需要授权才能继续，但这次运行没有人可以回答：write_file（No approval: this run has nobody to ask.）。未获批准的操作没有执行，运行停止。)\nusage: 1 model call, 0 tool calls, ~3436 in / ~4 out (estimated)\nscripted run: no provider module was loaded",
+        "divider_fixed": false,
+        "log": {
+          "logs": [
+            ".aicoder/events/c7d25125c8c2.jsonl"
+          ],
+          "events": 8,
+          "runs_opened": 1,
+          "goals": [
+            "divider.py 的 divide(a, b) 没有任何参数校验。b 为 0"
+          ],
+          "statuses": [
+            "blocked/approval_unavailable"
+          ]
+        }
+      },
+      "interrupted": {
+        "argv": [
+          "exec",
+          "--json",
+          "--script",
+          "<script>",
+          "--approve",
+          "edit",
+          "<goal>"
+        ],
+        "returncode": 137,
+        "stdout_lines": 8,
+        "stdout_non_json_lines": 0,
+        "envelope_exact": true,
+        "kinds": [
+          "run_started",
+          "budget_updated",
+          "step_started",
+          "model_call",
+          "assistant_thought",
+          "tool_call",
+          "budget_updated",
+          "op_started"
+        ],
+        "seq_from_1": true,
+        "run_ids": 1,
+        "terminal_count": 0,
+        "last_status": null,
+        "last_finish_reason": null,
+        "stderr_chars": 313,
+        "stderr_tail": "ted (interrupted.script.json)\nworkspace: <tmp>\\aicoder-w6-probe-interrupted-6aswqtvw\napprove: edit   budget: max_model_calls=12, max_tool_calls=60, max_repairs=2, max_seconds=900.0, max_stall_repeats=3, stall_warn_at=2\n[thought] Fixing divider.py.\nExecuting: write_file",
+        "divider_fixed": true,
+        "log": {
+          "logs": [
+            ".aicoder/events/035448b036eb.jsonl"
+          ],
+          "events": 8,
+          "runs_opened": 1,
+          "goals": [
+            "divider.py 的 divide(a, b) 没有任何参数校验。b 为 0"
+          ],
+          "statuses": []
+        }
+      }
+    }
+  },
+  "registry": {
+    "tasks": 32,
+    "unique_ids": 32,
+    "ids": [
+      "fix_import_error",
+      "add_validation",
+      "rename_symbol",
+      "fix_off_by_one",
+      "write_new_module",
+      "fix_loop_bound",
+      "fix_string_concat",
+      "fix_exception_type",
+      "fix_mutable_default",
+      "fix_dict_get",
+      "fix_slice_bound",
+      "fix_conditional",
+      "add_keyword_arg",
+      "fix_fstring",
+      "fix_missing_return",
+      "dedupe_list",
+      "fix_class_attribute",
+      "fix_strip",
+      "fix_max_min",
+      "countdown_range",
+      "move_helper_module",
+      "rename_in_package",
+      "add_field_through_stack",
+      "fix_in_billing_project",
+      "fix_in_shipping_project",
+      "fix_in_nested_project",
+      "repair_pop_order",
+      "repair_syntax_error",
+      "repair_discount_bounds",
+      "recover_after_write",
+      "recover_before_write",
+      "recover_keep_user_edit"
+    ],
+    "with_field": {
+      "category": 32,
+      "solved": 32,
+      "reference": 32,
+      "false_completion": 32,
+      "bad_samples": 32,
+      "required_checks": 32,
+      "git": 32
+    }
+  },
+  "judge_selftest": {
+    "tasks": 32,
+    "initial_rejected": 32,
+    "reference_available": 32,
+    "reference_accepted": 32,
+    "with_bad_samples": 32,
+    "bad_total": 46,
+    "bad_rejected": 46,
+    "rows": [
+      {
+        "id": "fix_import_error",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 1,
+        "bad_rejected": [
+          true
+        ]
+      },
+      {
+        "id": "add_validation",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 1,
+        "bad_rejected": [
+          true
+        ]
+      },
+      {
+        "id": "rename_symbol",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 1,
+        "bad_rejected": [
+          true
+        ]
+      },
+      {
+        "id": "fix_off_by_one",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 1,
+        "bad_rejected": [
+          true
+        ]
+      },
+      {
+        "id": "write_new_module",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 1,
+        "bad_rejected": [
+          true
+        ]
+      },
+      {
+        "id": "fix_loop_bound",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 1,
+        "bad_rejected": [
+          true
+        ]
+      },
+      {
+        "id": "fix_string_concat",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 1,
+        "bad_rejected": [
+          true
+        ]
+      },
+      {
+        "id": "fix_exception_type",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 1,
+        "bad_rejected": [
+          true
+        ]
+      },
+      {
+        "id": "fix_mutable_default",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 1,
+        "bad_rejected": [
+          true
+        ]
+      },
+      {
+        "id": "fix_dict_get",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 1,
+        "bad_rejected": [
+          true
+        ]
+      },
+      {
+        "id": "fix_slice_bound",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 1,
+        "bad_rejected": [
+          true
+        ]
+      },
+      {
+        "id": "fix_conditional",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 1,
+        "bad_rejected": [
+          true
+        ]
+      },
+      {
+        "id": "add_keyword_arg",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 1,
+        "bad_rejected": [
+          true
+        ]
+      },
+      {
+        "id": "fix_fstring",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 1,
+        "bad_rejected": [
+          true
+        ]
+      },
+      {
+        "id": "fix_missing_return",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 1,
+        "bad_rejected": [
+          true
+        ]
+      },
+      {
+        "id": "dedupe_list",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 1,
+        "bad_rejected": [
+          true
+        ]
+      },
+      {
+        "id": "fix_class_attribute",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 1,
+        "bad_rejected": [
+          true
+        ]
+      },
+      {
+        "id": "fix_strip",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 1,
+        "bad_rejected": [
+          true
+        ]
+      },
+      {
+        "id": "fix_max_min",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 1,
+        "bad_rejected": [
+          true
+        ]
+      },
+      {
+        "id": "countdown_range",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 1,
+        "bad_rejected": [
+          true
+        ]
+      },
+      {
+        "id": "move_helper_module",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 2,
+        "bad_rejected": [
+          true,
+          true
+        ]
+      },
+      {
+        "id": "rename_in_package",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 2,
+        "bad_rejected": [
+          true,
+          true
+        ]
+      },
+      {
+        "id": "add_field_through_stack",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 2,
+        "bad_rejected": [
+          true,
+          true
+        ]
+      },
+      {
+        "id": "fix_in_billing_project",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 3,
+        "bad_rejected": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "fix_in_shipping_project",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 2,
+        "bad_rejected": [
+          true,
+          true
+        ]
+      },
+      {
+        "id": "fix_in_nested_project",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 3,
+        "bad_rejected": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "repair_pop_order",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 2,
+        "bad_rejected": [
+          true,
+          true
+        ]
+      },
+      {
+        "id": "repair_syntax_error",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 2,
+        "bad_rejected": [
+          true,
+          true
+        ]
+      },
+      {
+        "id": "repair_discount_bounds",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 2,
+        "bad_rejected": [
+          true,
+          true
+        ]
+      },
+      {
+        "id": "recover_after_write",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 2,
+        "bad_rejected": [
+          true,
+          true
+        ]
+      },
+      {
+        "id": "recover_before_write",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 2,
+        "bad_rejected": [
+          true,
+          true
+        ]
+      },
+      {
+        "id": "recover_keep_user_edit",
+        "initial_rejected": true,
+        "reference_accepted": true,
+        "reference_detail": "",
+        "bad_samples": 2,
+        "bad_rejected": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "parallel": {
+    "process_cwd_restored": true,
+    "chdir_calls_from_workers": [],
+    "metrics_reads": [],
+    "logs_when_the_last_run_read_them": {},
+    "probe_p1": {
+      "process_dir_while_its_model_ran": null,
+      "workspace_the_runner_ran_in": "probe_p1",
+      "given_dir_was_used": true,
+      "given_dir_calc_mark": "MARK = 'p1'",
+      "given_dir_judge_passes": true,
+      "given_dir_log_runs_opened": 1,
+      "given_dir_log_goals": [
+        "fix add() in calc.py"
+      ],
+      "result": {
+        "success": true,
+        "detail": "",
+        "model_calls": 2,
+        "tool_calls": 1,
+        "error": "",
+        "status": "succeeded",
+        "finish_reason": "checks_passed"
+      },
+      "error": null
+    },
+    "probe_p2": {
+      "process_dir_while_its_model_ran": null,
+      "workspace_the_runner_ran_in": "probe_p2",
+      "given_dir_was_used": true,
+      "given_dir_calc_mark": "MARK = 'p2'",
+      "given_dir_judge_passes": true,
+      "given_dir_log_runs_opened": 1,
+      "given_dir_log_goals": [
+        "fix sub() in calc.py"
+      ],
+      "result": {
+        "success": true,
+        "detail": "",
+        "model_calls": 2,
+        "tool_calls": 1,
+        "error": "",
+        "status": "succeeded",
+        "finish_reason": "checks_passed"
+      },
+      "error": null
+    }
+  },
+  "unattended": {
+    "status": "blocked",
+    "finish_reason": "approval_unavailable",
+    "reason": "需要授权才能继续，但这次运行没有人可以回答：write_file（No approval: this run has nobody to ask.）。未获批准的操作没有执行，运行停止。",
+    "rejected": [
+      {
+        "tool_name": "write_file",
+        "reason": "No approval: this run has nobody to ask.",
+        "by": "unattended"
+      }
+    ],
+    "approvals_asked": 1,
+    "file_created": false,
+    "warnings": []
+  },
+  "report": {
+    "report_fields": [
+      "avg_input_tokens",
+      "avg_latency_s",
+      "avg_model_calls",
+      "avg_output_tokens",
+      "avg_tool_calls",
+      "by_category",
+      "counts_as_model_result",
+      "model_kind",
+      "reported_successes",
+      "results",
+      "success",
+      "success_rate",
+      "summary",
+      "tasks",
+      "variant"
+    ],
+    "task_result_fields": [
+      "attempts",
+      "category",
+      "checks",
+      "cost_usd",
+      "detail",
+      "error",
+      "estimated_model_calls",
+      "events",
+      "exit_code",
+      "finish_reason",
+      "first_required_check_failed",
+      "foreign_runs",
+      "input_tokens",
+      "latency_s",
+      "log_events",
+      "model",
+      "model_calls",
+      "model_kind",
+      "output_tokens",
+      "repair_rounds",
+      "reported_success",
+      "resumed",
+      "resumed_from",
+      "run_id",
+      "run_notes",
+      "session_id",
+      "status",
+      "success",
+      "task_id",
+      "token_quality",
+      "tool_calls",
+      "tool_failures",
+      "workspace"
+    ]
+  },
+  "ab": {
+    "experiment": [
+      "Path",
+      "Slot",
+      "TaskResult",
+      "asdict",
+      "compare",
+      "config_hash",
+      "dataclass",
+      "get_task",
+      "load_config",
+      "pilot_slot",
+      "plan_slots",
+      "read_records",
+      "recompute",
+      "record_of",
+      "render_summary",
+      "render_summary_ab",
+      "run_experiment",
+      "run_task",
+      "summarize",
+      "write_json",
+      "write_records"
+    ],
+    "metrics": [
+      "Any",
+      "Counter",
+      "compare",
+      "render_summary",
+      "summarize"
+    ]
+  },
+  "ci": {
+    "benchmark_lines": [
+      "- name: Benchmark without a key (judge self-test + scripted regression)",
+      "python -m aicoder benchmark --selftest",
+      "python -m aicoder benchmark --script --jobs 4 --expect pass",
+      "python -m aicoder benchmark --script --claim --jobs 4 --expect fail"
+    ],
+    "uses_secrets": 0
+  }
+}

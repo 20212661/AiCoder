@@ -1,0 +1,14 @@
+:open: events after 0
+
+id:1
+event:run_started
+data:{"schema_version": 1, "task_id": "task-3ac3303d33b8", "run_id": "run-ae77b8b4ca6d", "seq": 1, "kind": "run_started", "payload": {"run_id": "run-ae77b8b4ca6d", "session_id": "626feac308e2", "task_id": "task-3ac3303d33b8", "turn_id": "", "goal": "divider.py \u7684 divide(a, b) \u6ca1\u6709\u53c2\u6570\u6821\u9a8c\uff1ab \u4e3a 0 \u65f6\u629b\u51fa ValueError('b must not be zero')\u3002", "expect_change": true, "required_checks": ["syntax_check", "type_check", "project_tests"], "started_at": 1797837210.1070554, "pid": 21848, "resumed_from": "", "budget": {"max_model_calls": 12, "max_tool_calls": 60, "max_repairs": 2, "max_seconds": 900.0, "max_stall_repeats": 3, "stall_warn_at": 2}}}
+
+id:2
+event:budget_updated
+data:{"schema_version": 1, "task_id": "task-3ac3303d33b8", "run_id": "run-ae77b8b4ca6d", "seq": 2, "kind": "budget_updated", "payload": {"dimension": "model_calls", "limits": {"max_model_calls": 12, "max_tool_calls": 60, "max_repairs": 2, "max_seconds": 900.0, "max_stall_repeats": 3, "stall_warn_at": 2}, "used": {"model_calls": 1, "tool_calls": 0, "repairs": 0, "seconds": 0.188}, "remaining": {"model_calls": 11, "tool_calls": 60, "seconds": 899.812}, "stopped": "", "stop_detail": "", "stall": {"repeats": 0, "action": "", "limit": 3, "warn_at": 2}}}
+
+id:3
+event:step_started
+data:{"schema_version": 1, "task_id": "task-3ac3303d33b8", "run_id": "run-ae77b8b4ca6d", "seq": 3, "kind": "step_started", "payload": {"step_id": "76e22992-d8d0-4eaf-9403-4f73e13f7e22", "mode": "act", "runner_type": "function-calling"}}
+

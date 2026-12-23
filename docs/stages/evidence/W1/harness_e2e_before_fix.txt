@@ -1,0 +1,101 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: <repo>\aicoder
+configfile: pytest.ini
+plugins: anyio-4.16.0, langsmith-0.17.0, cov-7.1.0
+collected 9 items
+
+aicoder\tests\test_harness_e2e.py 01:17:30 - LiteLLM:WARNING: fetch.rs:115 - LiteLLM: model cost map fetch attempt 1/3 failed (error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: could not reach the provider: error sending request: client error (Connect): 远程主机强迫关闭了一个现有的连接。 (os error 10054)); retrying in 3.9s
+FFFFFF.FF                              [100%]01:17:35 - LiteLLM:WARNING: fetch.rs:115 - LiteLLM: model cost map fetch attempt 2/3 failed (error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: could not reach the provider: error sending request: client error (Connect): 远程主机强迫关闭了一个现有的连接。 (os error 10054)); retrying in 5.5s
+
+
+================================== FAILURES ===================================
+_ TestW1_1_BrokenPythonInSpacedDirectory.test_syntax_check_really_fails_and_names_the_file _
+aicoder\tests\test_harness_e2e.py:249: in test_syntax_check_really_fails_and_names_the_file
+    assert len(syntax) == 1, (
+E   AssertionError: a real write of broken Python must produce exactly one syntax_check result.
+E     phase=done loop_count=2
+E     ledger={'created': ['<tmp>\\pytest-of-<user>\\pytest-4\\test_syntax_check_really_fails0\\work space\\bad.py'], 'modified': [], 'deleted': []}
+E     subprocess calls=[]
+E     event kinds=['step_started', 'model_call', 'tool_call', 'tool_result', 'recovery_routed', 'step_started', 'model_call', 'step_finished']
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ TestW1_2_EachFileVersionGetsItsOwnResult.test_broken_version_fails_fixed_version_passes _
+aicoder\tests\test_harness_e2e.py:291: in test_broken_version_fails_fixed_version_passes
+    assert [r["status"] for r in results] == ["failed", "passed"], turn.explain()
+E   AssertionError: phase=done loop_count=3
+E     ledger={'created': [], 'modified': ['<tmp>\\pytest-of-<user>\\pytest-4\\test_broken_version_fails_fixe0\\calc.py'], 'deleted': []}
+E     subprocess calls=[]
+E     event kinds=['step_started', 'model_call', 'tool_call', 'tool_result', 'recovery_routed', 'step_started', 'model_call', 'tool_call', 'tool_result', 'recovery_routed', 'step_started', 'model_call', 'step_finished']
+E   assert [] == ['failed', 'passed']
+E     
+E     Right contains 2 more items, first extra item: 'failed'
+E     Use -v to get more diff
+_ TestW1_2_EachFileVersionGetsItsOwnResult.test_identical_version_is_not_checked_twice _
+aicoder\tests\test_harness_e2e.py:320: in test_identical_version_is_not_checked_twice
+    assert [r["status"] for r in results] == ["failed", "passed", "failed"], turn.explain()
+E   AssertionError: phase=done loop_count=4
+E     ledger={'created': [], 'modified': ['<tmp>\\pytest-of-<user>\\pytest-4\\test_identical_version_is_not_0\\calc.py'], 'deleted': []}
+E     subprocess calls=[]
+E     event kinds=['step_started', 'model_call', 'tool_call', 'tool_result', 'recovery_routed', 'step_started', 'model_call', 'tool_call', 'tool_result', 'recovery_routed', 'step_started', 'model_call', 'tool_call', 'tool_result', 'recovery_routed', 'step_started', 'model_call', 'step_finished']
+E   assert [] == ['failed', 'passed', 'failed']
+E     
+E     Right contains 3 more items, first extra item: 'failed'
+E     Use -v to get more diff
+______ TestW1_3_NoRealChangeMeansNoVerification.test_symbol_lookup_alone ______
+aicoder\tests\test_harness_e2e.py:345: in test_symbol_lookup_alone
+    assert turn.subprocess_calls == [], turn.explain()
+E   AssertionError: phase=done loop_count=2
+E     ledger={'created': [], 'modified': [], 'deleted': []}
+E     subprocess calls=[{"argv": ["python -m py_compile calc.py"], "shell": true, "cwd": "<tmp>\\pytest-of-<user>\\pytest-4\\test_symbol_lookup_alone0"}, {"argv": ["python -m flake8 calc.py --max-line-length=120"], "shell": true, "cwd": "<tmp>\\pytest-of-<user>\\pytest-4\\test_symbol_lookup_alone0"}]
+E     event kinds=['step_started', 'model_call', 'tool_call', 'tool_result', 'verification_started', 'verification_result', 'verification_result', 'recovery_decision', 'verification_finished', 'recovery_routed', 'recovery_routed', 'step_started', 'model_call', 'step_finished']
+E     verification_result 1: {"task_id": "syntax_check", "status": "passed", "exit_code": 0, "duration_ms": 281, "output_preview": "", "error_message": ""}
+E     verification_result 1: {"task_id": "lint", "status": "failed", "exit_code": 1, "duration_ms": 171, "output_preview": "<home>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe: No module named flake8", "error_message": ""}
+E   assert [['python -m ...-length=120']] == []
+E     
+E     Left contains 2 more items, first extra item: ['python -m py_compile calc.py']
+E     Use -v to get more diff
+__ TestW1_3_NoRealChangeMeansNoVerification.test_rewriting_identical_content __
+aicoder\tests\test_harness_e2e.py:359: in test_rewriting_identical_content
+    assert len(turn.touched) == 0, "same content is not a change"
+E   AssertionError: same content is not a change
+E   assert 1 == 0
+E    +  where 1 = len(TouchedFiles(created=set(), modified={'<tmp>\\pytest-of-<user>\\pytest-4\\test_rewriting_identical_conte0\\calc.py'}, deleted=set()))
+E    +    where TouchedFiles(created=set(), modified={'<tmp>\\pytest-of-<user>\\pytest-4\\test_rewriting_identical_conte0\\calc.py'}, deleted=set()) = Turn(case='W1-3-identical', root=WindowsPath('<tmp>/pytest-of-<user>/pytest-4/test_re...<tmp>\\pytest-of-<user>\\pytest-4\\test_rewriting_identical_conte0\\calc.py'}, deleted=set())).touched
+_ TestW1_3_NoRealChangeMeansNoVerification.test_second_identical_write_adds_nothing _
+aicoder\tests\test_harness_e2e.py:376: in test_second_identical_write_adds_nothing
+    assert turn.touched.all() == ["calc.py"]
+E   AssertionError: assert ['C:\\Users\\...ad0\\calc.py'] == ['calc.py']
+E     
+E     At index 0 diff: '<tmp>\\pytest-of-<user>\\pytest-4\\test_second_identical_write_ad0\\calc.py' != 'calc.py'
+E     Use -v to get more diff
+_ TestW1_4_RejectionsLeaveNoEvidence.test_refused_verification_command_spawns_no_process _
+aicoder\tests\test_harness_e2e.py:414: in test_refused_verification_command_spawns_no_process
+    assert len(syntax) == 1, turn.explain()
+E   AssertionError: phase=done loop_count=2
+E     ledger={'created': ['<tmp>\\pytest-of-<user>\\pytest-4\\test_refused_verification_comm0\\bad.py'], 'modified': [], 'deleted': []}
+E     subprocess calls=[]
+E     event kinds=['step_started', 'model_call', 'tool_call', 'tool_result', 'recovery_routed', 'step_started', 'model_call', 'step_finished']
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ TestW1_5_SameNameDifferentDirectories.test_only_the_edited_path_is_recorded_and_checked _
+aicoder\tests\test_harness_e2e.py:439: in test_only_the_edited_path_is_recorded_and_checked
+    assert turn.touched.all() == ["b/config.py"], turn.explain()
+E   AssertionError: phase=done loop_count=2
+E     ledger={'created': [], 'modified': ['<tmp>\\pytest-of-<user>\\pytest-4\\test_only_the_edited_path_is_r0\\b\\config.py'], 'deleted': []}
+E     subprocess calls=[]
+E     event kinds=['step_started', 'model_call', 'tool_call', 'tool_result', 'recovery_routed', 'step_started', 'model_call', 'step_finished']
+E   assert ['C:\\Users\\...b\\config.py'] == ['b/config.py']
+E     
+E     At index 0 diff: '<tmp>\\pytest-of-<user>\\pytest-4\\test_only_the_edited_path_is_r0\\b\\config.py' != 'b/config.py'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED aicoder\tests\test_harness_e2e.py::TestW1_1_BrokenPythonInSpacedDirectory::test_syntax_check_really_fails_and_names_the_file
+FAILED aicoder\tests\test_harness_e2e.py::TestW1_2_EachFileVersionGetsItsOwnResult::test_broken_version_fails_fixed_version_passes
+FAILED aicoder\tests\test_harness_e2e.py::TestW1_2_EachFileVersionGetsItsOwnResult::test_identical_version_is_not_checked_twice
+FAILED aicoder\tests\test_harness_e2e.py::TestW1_3_NoRealChangeMeansNoVerification::test_symbol_lookup_alone
+FAILED aicoder\tests\test_harness_e2e.py::TestW1_3_NoRealChangeMeansNoVerification::test_rewriting_identical_content
+FAILED aicoder\tests\test_harness_e2e.py::TestW1_3_NoRealChangeMeansNoVerification::test_second_identical_write_adds_nothing
+FAILED aicoder\tests\test_harness_e2e.py::TestW1_4_RejectionsLeaveNoEvidence::test_refused_verification_command_spawns_no_process
+FAILED aicoder\tests\test_harness_e2e.py::TestW1_5_SameNameDifferentDirectories::test_only_the_edited_path_is_recorded_and_checked
+======================== 8 failed, 1 passed in 17.20s =========================

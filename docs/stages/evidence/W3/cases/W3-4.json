@@ -1,0 +1,183 @@
+{
+  "three_wrong_answers_pytest": {
+    "outcome": {
+      "status": "failed",
+      "finish_reason": "checks_failed",
+      "reason": "必需检查连续 3 轮未通过，超过修复上限（2）：test_calc.test_add, test_calc.test_add_negative",
+      "final_response": "Done.",
+      "changed_files": {
+        "calc.py": "e54f8c71942156992451383ed192f05b21a2775327c4a5e04e803a5cc93b31d2"
+      },
+      "checks": [
+        {
+          "task_id": "syntax_check",
+          "status": "passed",
+          "required": true,
+          "exit_code": 0,
+          "reason": "",
+          "files": {
+            "calc.py": "e54f8c71942156992451383ed192f05b21a2775327c4a5e04e803a5cc93b31d2"
+          },
+          "reused": false
+        },
+        {
+          "task_id": "test_subset",
+          "status": "failed",
+          "required": true,
+          "exit_code": 1,
+          "reason": "",
+          "files": {
+            "calc.py": "e54f8c71942156992451383ed192f05b21a2775327c4a5e04e803a5cc93b31d2"
+          },
+          "reused": false,
+          "failures": [
+            {
+              "test": "test_calc.test_add",
+              "kind": "failed",
+              "message": "assert 0.5 == 3\n +  where 0.5 = add(1, 2)",
+              "location": "test_calc.py:5",
+              "function": "",
+              "detail": "test_calc.py:5: in test_add\n    assert add(1, 2) == 3\nE   assert 0.5 == 3\nE    +  where 0.5 = add(1, 2)"
+            },
+            {
+              "test": "test_calc.test_add_negative",
+              "kind": "failed",
+              "message": "assert 0.5 == -3\n +  where 0.5 = add(-1, -2)",
+              "location": "test_calc.py:9",
+              "function": "",
+              "detail": "test_calc.py:9: in test_add_negative\n    assert add(-1, -2) == -3\nE   assert 0.5 == -3\nE    +  where 0.5 = add(-1, -2)"
+            }
+          ],
+          "preexisting": []
+        }
+      ],
+      "unmet": [
+        "必需检查未通过：test_subset calc.py"
+      ],
+      "repair_rounds": 3,
+      "preexisting_failures": [
+        {
+          "project": "",
+          "task_id": "test_subset",
+          "status": "passed",
+          "tests": [],
+          "reason": ""
+        }
+      ],
+      "model_calls": 4,
+      "tool_calls": 3,
+      "commit": "",
+      "duration_ms": 10816
+    },
+    "pytest_runs": 4,
+    "head_unchanged": true,
+    "test_subset_results": [
+      {
+        "status": "failed",
+        "failures": [
+          "test_calc.test_add",
+          "test_calc.test_add_negative"
+        ]
+      },
+      {
+        "status": "failed",
+        "failures": [
+          "test_calc.test_add",
+          "test_calc.test_add_negative"
+        ]
+      },
+      {
+        "status": "failed",
+        "failures": [
+          "test_calc.test_add",
+          "test_calc.test_add_negative"
+        ]
+      }
+    ]
+  },
+  "same_failure_unchanged_maven": {
+    "outcome": {
+      "status": "failed",
+      "finish_reason": "checks_failed",
+      "reason": "必需检查再次失败，且上次提醒后工作区没有变化（同一错误、没有进展），停止重试：com.example.orders.OrderServicePagingTest.statusWithoutOrdersHasAnEmptyFirstPage, com.example.orders.OrderServicePagingTest.everyPageTogetherIsExactlyOneStatus, com.example.orders.OrderServicePagingTest.lastPageMayBePartial, com.example.orders.OrderServicePagingTest.pagesBeyondTheEndAreEmpty",
+      "final_response": "done.",
+      "changed_files": {
+        "src/main/java/com/example/orders/OrderPage.java": "ec87e476d1970447f8b40312ba66f13164e69d912e4eecf05c31200782f2cc65",
+        "src/main/java/com/example/orders/OrderService.java": "db52245788d4bb3508b2bbd16cd3e05b8631b0c5354bef97f841730a42e37976",
+        "src/main/java/com/example/orders/OrderController.java": "ff883959864df5b6ec9544e0f4b95dbb2c4e8fdb1b962cce882f781f457f014c",
+        "src/test/java/com/example/orders/OrderServicePagingTest.java": "e111cf500bb529f1643a958b644964f0cc7cdcbf98fa5060bb1a750c58235aac"
+      },
+      "checks": [
+        {
+          "task_id": "project_tests",
+          "status": "failed",
+          "required": true,
+          "exit_code": 1,
+          "reason": "",
+          "files": {
+            "src/main/java/com/example/orders/OrderPage.java": "ec87e476d1970447f8b40312ba66f13164e69d912e4eecf05c31200782f2cc65",
+            "src/main/java/com/example/orders/OrderService.java": "db52245788d4bb3508b2bbd16cd3e05b8631b0c5354bef97f841730a42e37976",
+            "src/main/java/com/example/orders/OrderController.java": "ff883959864df5b6ec9544e0f4b95dbb2c4e8fdb1b962cce882f781f457f014c",
+            "src/test/java/com/example/orders/OrderServicePagingTest.java": "e111cf500bb529f1643a958b644964f0cc7cdcbf98fa5060bb1a750c58235aac"
+          },
+          "reused": false,
+          "failures": [
+            {
+              "test": "com.example.orders.OrderServicePagingTest.statusWithoutOrdersHasAnEmptyFirstPage",
+              "kind": "error",
+              "message": "IndexOutOfBoundsException: toIndex = 2",
+              "location": "src/main/java/com/example/orders/OrderService.java:47",
+              "function": "OrderService.listByStatus",
+              "detail": "java.lang.IndexOutOfBoundsException: toIndex = 2\n\tat java.base/java.util.ImmutableCollections$AbstractImmutableList.subListRangeCheck(ImmutableCollections.java:276)\n\tat java.base/java.util.ImmutableCollections$AbstractImmutableList.subList(ImmutableCollections.java:268)\n\tat com.example.orders.OrderService.listByStatus(OrderService.java:47)\n\tat com.example.orders.OrderServicePagingTest.statusWithoutOrdersHasAnEmptyFirstPage(OrderServicePagingTest.java:57)\n\tat java.base/java.lang.reflect.Method..."
+            },
+            {
+              "test": "com.example.orders.OrderServicePagingTest.everyPageTogetherIsExactlyOneStatus",
+              "kind": "error",
+              "message": "IndexOutOfBoundsException: toIndex = 6",
+              "location": "src/main/java/com/example/orders/OrderService.java:47",
+              "function": "OrderService.listByStatus",
+              "detail": "java.lang.IndexOutOfBoundsException: toIndex = 6\n\tat java.base/java.util.ImmutableCollections$AbstractImmutableList.subListRangeCheck(ImmutableCollections.java:276)\n\tat java.base/java.util.ImmutableCollections$AbstractImmutableList.subList(ImmutableCollections.java:268)\n\tat com.example.orders.OrderService.listByStatus(OrderService.java:47)\n\tat com.example.orders.OrderServicePagingTest.everyPageTogetherIsExactlyOneStatus(OrderServicePagingTest.java:47)\n\tat java.base/java.lang.reflect.Method.in..."
+            },
+            {
+              "test": "com.example.orders.OrderServicePagingTest.lastPageMayBePartial",
+              "kind": "error",
+              "message": "IndexOutOfBoundsException: toIndex = 6",
+              "location": "src/main/java/com/example/orders/OrderService.java:47",
+              "function": "OrderService.listByStatus",
+              "detail": "java.lang.IndexOutOfBoundsException: toIndex = 6\n\tat java.base/java.util.ImmutableCollections$AbstractImmutableList.subListRangeCheck(ImmutableCollections.java:276)\n\tat java.base/java.util.ImmutableCollections$AbstractImmutableList.subList(ImmutableCollections.java:268)\n\tat com.example.orders.OrderService.listByStatus(OrderService.java:47)\n\tat com.example.orders.OrderServicePagingTest.lastPageMayBePartial(OrderServicePagingTest.java:26)\n\tat java.base/java.lang.reflect.Method.invoke(Method.jav..."
+            },
+            {
+              "test": "com.example.orders.OrderServicePagingTest.pagesBeyondTheEndAreEmpty",
+              "kind": "error",
+              "message": "IndexOutOfBoundsException: toIndex = 8",
+              "location": "src/main/java/com/example/orders/OrderService.java:47",
+              "function": "OrderService.listByStatus",
+              "detail": "java.lang.IndexOutOfBoundsException: toIndex = 8\n\tat java.base/java.util.ImmutableCollections$AbstractImmutableList.subListRangeCheck(ImmutableCollections.java:276)\n\tat java.base/java.util.ImmutableCollections$AbstractImmutableList.subList(ImmutableCollections.java:268)\n\tat com.example.orders.OrderService.listByStatus(OrderService.java:47)\n\tat com.example.orders.OrderServicePagingTest.pagesBeyondTheEndAreEmpty(OrderServicePagingTest.java:34)\n\tat java.base/java.lang.reflect.Method.invoke(Metho..."
+            }
+          ],
+          "preexisting": []
+        }
+      ],
+      "unmet": [
+        "必需检查未通过：project_tests src/main/java/com/example/orders/OrderController.java, src/main/java/com/example/orders/OrderPage.java, src/main/java/com/example/orders/OrderService.java, src/test/java/com/example/orders/OrderServicePagingTest.java"
+      ],
+      "repair_rounds": 1,
+      "preexisting_failures": [
+        {
+          "project": "",
+          "task_id": "project_tests",
+          "status": "passed",
+          "tests": [],
+          "reason": ""
+        }
+      ],
+      "model_calls": 3,
+      "tool_calls": 1,
+      "commit": "",
+      "duration_ms": 18692
+    },
+    "maven_runs": 2,
+    "head_unchanged": true,
+    "stop_reason": "必需检查再次失败，且上次提醒后工作区没有变化（同一错误、没有进展），停止重试：com.example.orders.OrderServicePagingTest.statusWithoutOrdersHasAnEmptyFirstPage, com.example.orders.OrderServicePagingTest.everyPageTogetherIsExactlyOneStatus, com.example.orders.OrderServicePagingTest.lastPageMayBePartial, com.example.orders.OrderServicePagingTest.pagesBeyondTheEndAreEmpty"
+  }
+}

@@ -1,0 +1,353 @@
+{
+  "experiment": "repair-loop",
+  "slots": 36,
+  "config_hash": "86bfe09416d36519",
+  "commit": "0817b128a8c0 + uncommitted changes",
+  "model": "",
+  "model_kind": "",
+  "counts_as_model_result": false,
+  "comparable": true,
+  "complete": false,
+  "not_run_reasons": {
+    "no API key configured for the model": 36
+  },
+  "failure_classes": {},
+  "all": {
+    "slots": 36,
+    "started": 0,
+    "not_run": 36,
+    "not_run_reasons": {
+      "no API key configured for the model": 36
+    },
+    "complete": false,
+    "judge_passed": 0,
+    "task_pass_rate": {
+      "numerator": 0,
+      "denominator": 0,
+      "rate": null
+    },
+    "environment_errors": 0,
+    "reported_successes": 0,
+    "false_completions": 0,
+    "false_completion_rate": {
+      "numerator": 0,
+      "denominator": 0,
+      "rate": null
+    },
+    "first_check_failed": 0,
+    "repaired": 0,
+    "repair_success_rate": {
+      "numerator": 0,
+      "denominator": 0,
+      "rate": null
+    },
+    "model_calls": 0,
+    "tool_calls": 0,
+    "input_tokens": null,
+    "output_tokens": null,
+    "token_quality": null,
+    "latency_median_s": null,
+    "cost_total_usd": null,
+    "cost_per_pass_usd": null,
+    "cost_quality": null,
+    "model_kind": null,
+    "failure_classes": {}
+  },
+  "groups": {
+    "A": {
+      "slots": 18,
+      "started": 0,
+      "not_run": 18,
+      "not_run_reasons": {
+        "no API key configured for the model": 18
+      },
+      "complete": false,
+      "judge_passed": 0,
+      "task_pass_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "environment_errors": 0,
+      "reported_successes": 0,
+      "false_completions": 0,
+      "false_completion_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "first_check_failed": 0,
+      "repaired": 0,
+      "repair_success_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "model_calls": 0,
+      "tool_calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "token_quality": null,
+      "latency_median_s": null,
+      "cost_total_usd": null,
+      "cost_per_pass_usd": null,
+      "cost_quality": null,
+      "model_kind": null,
+      "failure_classes": {}
+    },
+    "B": {
+      "slots": 18,
+      "started": 0,
+      "not_run": 18,
+      "not_run_reasons": {
+        "no API key configured for the model": 18
+      },
+      "complete": false,
+      "judge_passed": 0,
+      "task_pass_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "environment_errors": 0,
+      "reported_successes": 0,
+      "false_completions": 0,
+      "false_completion_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "first_check_failed": 0,
+      "repaired": 0,
+      "repair_success_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "model_calls": 0,
+      "tool_calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "token_quality": null,
+      "latency_median_s": null,
+      "cost_total_usd": null,
+      "cost_per_pass_usd": null,
+      "cost_quality": null,
+      "model_kind": null,
+      "failure_classes": {}
+    }
+  },
+  "comparison": {
+    "groups": {
+      "A": {
+        "slots": 18,
+        "started": 0,
+        "not_run": 18,
+        "not_run_reasons": {
+          "no API key configured for the model": 18
+        },
+        "complete": false,
+        "judge_passed": 0,
+        "task_pass_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "environment_errors": 0,
+        "reported_successes": 0,
+        "false_completions": 0,
+        "false_completion_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "first_check_failed": 0,
+        "repaired": 0,
+        "repair_success_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "model_calls": 0,
+        "tool_calls": 0,
+        "input_tokens": null,
+        "output_tokens": null,
+        "token_quality": null,
+        "latency_median_s": null,
+        "cost_total_usd": null,
+        "cost_per_pass_usd": null,
+        "cost_quality": null,
+        "model_kind": null,
+        "failure_classes": {}
+      },
+      "B": {
+        "slots": 18,
+        "started": 0,
+        "not_run": 18,
+        "not_run_reasons": {
+          "no API key configured for the model": 18
+        },
+        "complete": false,
+        "judge_passed": 0,
+        "task_pass_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "environment_errors": 0,
+        "reported_successes": 0,
+        "false_completions": 0,
+        "false_completion_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "first_check_failed": 0,
+        "repaired": 0,
+        "repair_success_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "model_calls": 0,
+        "tool_calls": 0,
+        "input_tokens": null,
+        "output_tokens": null,
+        "token_quality": null,
+        "latency_median_s": null,
+        "cost_total_usd": null,
+        "cost_per_pass_usd": null,
+        "cost_quality": null,
+        "model_kind": null,
+        "failure_classes": {}
+      }
+    },
+    "task_pass_rate": {
+      "A": null,
+      "B": null,
+      "B_minus_A": null,
+      "A_fraction": "0/0",
+      "B_fraction": "0/0",
+      "applicable": false
+    },
+    "false_completion_rate": {
+      "A": null,
+      "B": null,
+      "B_minus_A": null,
+      "A_fraction": "0/0",
+      "B_fraction": "0/0",
+      "applicable": false
+    },
+    "repair_success_rate": {
+      "A": null,
+      "B": null,
+      "B_minus_A": null,
+      "A_fraction": "0/0",
+      "B_fraction": "0/0",
+      "applicable": false
+    },
+    "model_calls": {
+      "A": 0,
+      "B": 0,
+      "B_minus_A": 0
+    },
+    "input_tokens": {
+      "A": null,
+      "B": null,
+      "B_minus_A": null
+    },
+    "output_tokens": {
+      "A": null,
+      "B": null,
+      "B_minus_A": null
+    },
+    "latency_median_s": {
+      "A": null,
+      "B": null,
+      "B_minus_A": null
+    },
+    "cost_total_usd": {
+      "A": null,
+      "B": null,
+      "B_minus_A": null
+    },
+    "cost_per_pass_usd": {
+      "A": null,
+      "B": null,
+      "B_minus_A": null
+    },
+    "environment_errors": {
+      "A": 0,
+      "B": 0,
+      "B_minus_A": 0
+    },
+    "judge_passed": {
+      "A": 0,
+      "B": 0,
+      "B_minus_A": 0
+    }
+  },
+  "per_task": {
+    "add_validation": {
+      "A": {
+        "passed": 0,
+        "started": 0
+      },
+      "B": {
+        "passed": 0,
+        "started": 0
+      }
+    },
+    "fix_in_billing_project": {
+      "A": {
+        "passed": 0,
+        "started": 0
+      },
+      "B": {
+        "passed": 0,
+        "started": 0
+      }
+    },
+    "move_helper_module": {
+      "A": {
+        "passed": 0,
+        "started": 0
+      },
+      "B": {
+        "passed": 0,
+        "started": 0
+      }
+    },
+    "repair_discount_bounds": {
+      "A": {
+        "passed": 0,
+        "started": 0
+      },
+      "B": {
+        "passed": 0,
+        "started": 0
+      }
+    },
+    "repair_pop_order": {
+      "A": {
+        "passed": 0,
+        "started": 0
+      },
+      "B": {
+        "passed": 0,
+        "started": 0
+      }
+    },
+    "repair_syntax_error": {
+      "A": {
+        "passed": 0,
+        "started": 0
+      },
+      "B": {
+        "passed": 0,
+        "started": 0
+      }
+    }
+  },
+  "conclusion": "INCOMPLETE: 36 of 36 slots did not run ({'no API key configured for the model': 36}). Nothing is claimed about the difference between the groups."
+}

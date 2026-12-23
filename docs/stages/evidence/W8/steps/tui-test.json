@@ -1,0 +1,22 @@
+{
+  "command": "<node-dir>\\npm.CMD run test",
+  "cwd": "<clean>\\aicoder-tui",
+  "exit_code": 0,
+  "seconds": 23.5,
+  "lines": 15,
+  "output": "steps/tui-test.txt",
+  "tail": [
+    " ✓ tests/markdown.test.ts (13 tests) 17ms",
+    " ✓ tests/rpcClient.test.ts (7 tests) 14ms",
+    " ✓ tests/approvalStore.test.ts (5 tests) 11ms",
+    " ✓ tests/planStore.test.ts (4 tests) 12ms",
+    " ✓ tests/chatStore.test.ts (7 tests) 31ms",
+    " ✓ tests/runStore.test.ts (19 tests) 94ms",
+    " ✓ tests/runFixtures.test.ts (15 tests) 281ms",
+    " ✓ tests/configStore.test.ts (6 tests) 9ms",
+    " Test Files  8 passed (8)",
+    "      Tests  76 passed (76)",
+    "   Start at  14:00:46",
+    "   Duration  17.14s (transform 6.58s, setup 0ms, collect 22.08s, tests 468ms, environment 4ms, prepare 11.92s)"
+  ]
+}

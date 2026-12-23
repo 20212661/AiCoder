@@ -1,0 +1,22 @@
+{
+  "command": "<maven>\\bin\\mvn.cmd -B -f aicoder-server/pom.xml test",
+  "cwd": "<clean>",
+  "exit_code": 0,
+  "seconds": 173.6,
+  "lines": 700,
+  "output": "steps/java-mvn-test.txt",
+  "tail": [
+    "[INFO] ------------------------------------------------------------------------",
+    "[INFO] BUILD SUCCESS",
+    "[INFO] ------------------------------------------------------------------------",
+    "[INFO] Total time:  02:50 min",
+    "[INFO] Finished at: 2026-12-22T14:51:32+08:00",
+    "[INFO] ------------------------------------------------------------------------",
+    "Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3",
+    "WARNING: A Java agent has been loaded dynamically (<home>\\.m2\\repository\\net\\bytebuddy\\byte-buddy-agent\\1.17.8\\byte-buddy-agent-1.17.8.jar)",
+    "WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning",
+    "WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information",
+    "WARNING: Dynamic loading of agents will be disallowed by default in a future release",
+    "OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended"
+  ]
+}

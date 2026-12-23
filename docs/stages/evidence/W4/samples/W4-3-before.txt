@@ -1,0 +1,46 @@
+[0] system (3 chars)
+sys
+
+[1] system (160 chars)
+CURRENT RUNTIME STATE:
+- Current model: test-model
+- Current mode: act
+If the user asks what model or mode is currently active, answer using these exact values.
+
+[2] system (65 chars)
+Current plan (maintain via the update_plan tool):
+(0/0 completed)
+
+[3] user (122 chars)
+# Project Map
+- big0.txt — shallow_match
+- big1.txt — shallow_match
+- big2.txt — shallow_match
+- big3.txt — shallow_match
+
+
+[4] assistant (32 chars)
+Ok, I see the project structure.
+
+[5] user (23 chars)
+summarise the big files
+
+[6] assistant (10 chars)
+Reading 0.
+
+[7] user (30564 chars)
+[read_file] Result:
+1 | line 0000 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    2 | line 0001 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    3 | line 0002 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    4 | line 0003 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+[8] assistant (10 chars)
+Reading 1.
+
+[9] user (30564 chars)
+[read_file] Result:
+1 | line 0000 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    2 | line 0001 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    3 | line 0002 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    4 | line 0003 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx

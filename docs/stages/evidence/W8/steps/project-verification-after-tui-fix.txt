@@ -1,0 +1,12 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: <repo>\aicoder
+configfile: pytest.ini
+plugins: anyio-4.16.0, langsmith-0.17.0, cov-7.1.0
+collected 33 items
+
+aicoder\tests\test_project_verification.py ............................. [ 87%]
+....                                                                     [100%]
+
+============================= 33 passed in 38.46s =============================
+exit=0

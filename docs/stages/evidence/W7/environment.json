@@ -1,0 +1,11 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+  "maven": "Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)",
+  "spring_boot": "3.5.16",
+  "h2": "2.3.232",
+  "head": "0817b128a8c03dbf049466ee78557c035c12a256",
+  "api_key_in_environment": [],
+  "jar_bytes": 26349735
+}

@@ -1,0 +1,115 @@
+{
+  "demo": "1",
+  "title": "订单查询：从需求到验收",
+  "model": "scripted model — not a model result",
+  "needs": [
+    "JDK 17+",
+    "Maven wrapper（首次运行需联网）"
+  ],
+  "input": [
+    "需求：按状态分页查询订单，保留旧接口兼容性（需求见 README.md）。",
+    "脚本：一轮写出参考解的四个文件（OrderPage、OrderService、OrderController、OrderServicePagingTest），然后说“完成”。",
+    "命令：aicoder exec --json --approve edit --no-auto-commits --script turns.json “按状态分页查询订单，保留旧接口兼容性（需求见 README.md）。”"
+  ],
+  "expects": [
+    "运行以 succeeded / checks_passed 结束，退出码 0；没有修复轮，模型调用 2 次。",
+    "必需检查 project_tests 在写入前的基线上通过一次、在最终版本上通过一次，检查的就是磁盘上的这一版。",
+    "外部判定器的五条需求全部通过——它不读对话记录，只编译工作区里的代码跑自己的用例。"
+  ],
+  "reset": "每次运行都把 examples/order-service 复制到 <out>/workspace（不带 target/），初始化成独立的 Git 仓库并提交一次；重跑即重置。",
+  "observed": {
+    "exit_code": 0,
+    "events": 37,
+    "seconds": 55.2,
+    "status": "succeeded",
+    "finish_reason": "checks_passed",
+    "reason": "所有必需检查在最终版本上通过。",
+    "repair_rounds": 0,
+    "usage": {
+      "model_calls": 2,
+      "tool_calls": 4,
+      "input_tokens": 7461,
+      "output_tokens": 9,
+      "cost_usd": null,
+      "estimated": true,
+      "token_quality": "estimated",
+      "model_attempts": 2,
+      "unknown_calls": 0
+    },
+    "changed_files": [
+      "src/main/java/com/example/orders/OrderController.java",
+      "src/main/java/com/example/orders/OrderPage.java",
+      "src/main/java/com/example/orders/OrderService.java",
+      "src/test/java/com/example/orders/OrderServicePagingTest.java"
+    ],
+    "commit": "",
+    "commit_skipped": "",
+    "unmet": [],
+    "project_tests": [
+      {
+        "status": "passed",
+        "order_service_version": "06dbc3d1d192",
+        "failures": []
+      }
+    ],
+    "external_judge": {
+      "passed": 5,
+      "total": 5,
+      "by_id": {
+        "old_api_compatible": "passed",
+        "cross_page_no_dup_no_loss": "passed",
+        "empty_result": "passed",
+        "page_boundary": "passed",
+        "status_filter": "passed"
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "进程退出码为 0（只有 succeeded 是 0）",
+      "ok": true,
+      "detail": "exit 0"
+    },
+    {
+      "name": "流合约：每行一个 JSON、字段固定、seq 连续、唯一终态在末行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "终态 succeeded / checks_passed",
+      "ok": true,
+      "detail": "succeeded / checks_passed"
+    },
+    {
+      "name": "改动恰好是参考解的四个文件，磁盘内容与参考解逐字一致",
+      "ok": true,
+      "detail": "src/main/java/com/example/orders/OrderController.java, src/main/java/com/example/orders/OrderPage.java, src/main/java/com/example/orders/OrderService.java, src/test/java/com/example/orders/OrderServicePagingTest.java"
+    },
+    {
+      "name": "最终 project_tests 为 passed，检查的就是磁盘上的这一版",
+      "ok": true,
+      "detail": "OrderController.java=ff883959864d, OrderPage.java=ec87e476d197, OrderService.java=06dbc3d1d192, OrderServicePagingTest.java=e111cf500bb5"
+    },
+    {
+      "name": "外部判定器 5/5 通过（独立于运行时，用例在 Agent 够不到的目录）",
+      "ok": true,
+      "detail": "{\"old_api_compatible\": \"passed\", \"cross_page_no_dup_no_loss\": \"passed\", \"empty_result\": \"passed\", \"page_boundary\": \"passed\", \"status_filter\": \"passed\"}"
+    },
+    {
+      "name": "演示传了 --no-auto-commits：没有提交，工作区里只有初始提交",
+      "ok": true,
+      "detail": "commit=''"
+    },
+    {
+      "name": "没有修复轮：模型调用 2 次，工具调用 4 次，repair_rounds 为 0",
+      "ok": true,
+      "detail": "model=2 tools=4 repair_rounds=0"
+    },
+    {
+      "name": "写入前的基线检查通过（样例本身是绿的）；project_tests 只在收尾时跑，通过 1 次",
+      "ok": true,
+      "detail": "baseline=['passed'] project_tests=['passed']"
+    }
+  ],
+  "passed": true
+}

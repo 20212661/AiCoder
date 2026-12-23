@@ -1,0 +1,226 @@
+{
+  "the_same_search_six_times": {
+    "status": "budget_exhausted",
+    "finish_reason": "stalled",
+    "reason": "模型连续 3 次重复同一组动作：search_files needle，结果相同，工作区版本没有变化，运行停止。任务未完成。",
+    "changed_files": {},
+    "unmet": [
+      "要求修改代码，但没有任何有效变更"
+    ],
+    "model_calls": 3,
+    "tool_calls": 3,
+    "usage": {
+      "model_calls": 3,
+      "tool_calls": 3,
+      "input_tokens": 404,
+      "output_tokens": 54,
+      "cost_usd": null,
+      "estimated": true,
+      "token_quality": "estimated",
+      "model_attempts": 3,
+      "unknown_calls": 0
+    },
+    "budget": {
+      "limits": {
+        "max_model_calls": 12,
+        "max_tool_calls": 60,
+        "max_repairs": 2,
+        "max_seconds": 900.0,
+        "max_stall_repeats": 3,
+        "stall_warn_at": 2
+      },
+      "used": {
+        "model_calls": 3,
+        "tool_calls": 3,
+        "repairs": 0,
+        "seconds": 0.25
+      },
+      "stopped": "stalled",
+      "stall": {
+        "repeats": 3,
+        "action": "search_files needle",
+        "limit": 3,
+        "warn_at": 2
+      }
+    },
+    "identical_rounds_in_script": 6,
+    "model_calls_made": 3,
+    "stall_warnings": [
+      {
+        "repeats": 2,
+        "action": "search_files needle",
+        "limit": 3,
+        "limits": {
+          "max_model_calls": 12,
+          "max_tool_calls": 60,
+          "max_repairs": 2,
+          "max_seconds": 900.0,
+          "max_stall_repeats": 3,
+          "stall_warn_at": 2
+        },
+        "used": {
+          "model_calls": 2,
+          "tool_calls": 2,
+          "repairs": 0,
+          "seconds": 0.172
+        },
+        "remaining": {
+          "model_calls": 10,
+          "tool_calls": 58,
+          "seconds": 899.828
+        },
+        "stopped": "",
+        "stop_detail": "",
+        "stall": {
+          "repeats": 2,
+          "action": "search_files needle",
+          "limit": 3,
+          "warn_at": 2
+        }
+      }
+    ],
+    "notice_shown_to_the_model": "[stall_warning] Result:\nYou just repeated the previous action (search_files needle) and got exactly the same result; nothing in the workspace changed (2 times i",
+    "terminal_events": 1
+  },
+  "the_stop_point_is_the_setting_limit_5": {
+    "status": "budget_exhausted",
+    "finish_reason": "stalled",
+    "reason": "模型连续 5 次重复同一组动作：write_file calc.py，结果相同，工作区版本没有变化，运行停止。任务未完成。",
+    "changed_files": {},
+    "unmet": [
+      "要求修改代码，但没有任何有效变更"
+    ],
+    "model_calls": 5,
+    "tool_calls": 5,
+    "usage": {
+      "model_calls": 5,
+      "tool_calls": 5,
+      "input_tokens": 1135,
+      "output_tokens": 130,
+      "cost_usd": null,
+      "estimated": true,
+      "token_quality": "estimated",
+      "model_attempts": 5,
+      "unknown_calls": 0
+    },
+    "budget": {
+      "limits": {
+        "max_model_calls": 12,
+        "max_tool_calls": 60,
+        "max_repairs": 2,
+        "max_seconds": 900.0,
+        "max_stall_repeats": 5,
+        "stall_warn_at": 2
+      },
+      "used": {
+        "model_calls": 5,
+        "tool_calls": 5,
+        "repairs": 0,
+        "seconds": 0.093
+      },
+      "stopped": "stalled",
+      "stall": {
+        "repeats": 5,
+        "action": "write_file calc.py",
+        "limit": 5,
+        "warn_at": 2
+      }
+    },
+    "file_version_changed": false
+  },
+  "control_a_new_file_version_resets_the_count": {
+    "status": "budget_exhausted",
+    "finish_reason": "stalled",
+    "reason": "模型连续 3 次重复同一组动作：write_file calc.py，结果相同，工作区版本没有变化，运行停止。已改动文件的证据齐全，可人工复核后提交。",
+    "changed_files": {
+      "calc.py": "680df8de3e5c095d92660cec6dbc7bc25af0ccd1151d6666441cca6f1d19a725"
+    },
+    "unmet": [],
+    "model_calls": 6,
+    "tool_calls": 6,
+    "usage": {
+      "model_calls": 6,
+      "tool_calls": 6,
+      "input_tokens": 1273,
+      "output_tokens": 156,
+      "cost_usd": null,
+      "estimated": true,
+      "token_quality": "estimated",
+      "model_attempts": 6,
+      "unknown_calls": 0
+    },
+    "budget": {
+      "limits": {
+        "max_model_calls": 12,
+        "max_tool_calls": 60,
+        "max_repairs": 2,
+        "max_seconds": 900.0,
+        "max_stall_repeats": 3,
+        "stall_warn_at": 2
+      },
+      "used": {
+        "model_calls": 6,
+        "tool_calls": 6,
+        "repairs": 0,
+        "seconds": 0.25
+      },
+      "stopped": "stalled",
+      "stall": {
+        "repeats": 3,
+        "action": "write_file calc.py",
+        "limit": 3,
+        "warn_at": 2
+      }
+    },
+    "model_calls_made": 6,
+    "would_have_stopped_at_call": 3,
+    "stall_warnings": 2
+  },
+  "control_rounds_that_keep_changing_files": {
+    "status": "succeeded",
+    "finish_reason": "checks_passed",
+    "reason": "所有必需检查在最终版本上通过。",
+    "changed_files": {
+      "calc.py": "680df8de3e5c095d92660cec6dbc7bc25af0ccd1151d6666441cca6f1d19a725"
+    },
+    "unmet": [],
+    "model_calls": 13,
+    "tool_calls": 12,
+    "usage": {
+      "model_calls": 13,
+      "tool_calls": 12,
+      "input_tokens": 1836,
+      "output_tokens": 337,
+      "cost_usd": null,
+      "estimated": true,
+      "token_quality": "estimated",
+      "model_attempts": 13,
+      "unknown_calls": 0
+    },
+    "budget": {
+      "limits": {
+        "max_model_calls": 20,
+        "max_tool_calls": 60,
+        "max_repairs": 2,
+        "max_seconds": 900.0,
+        "max_stall_repeats": 3,
+        "stall_warn_at": 2
+      },
+      "used": {
+        "model_calls": 13,
+        "tool_calls": 12,
+        "repairs": 0,
+        "seconds": 1.407
+      },
+      "stopped": "",
+      "stall": {
+        "repeats": 0,
+        "action": "edit_file calc.py",
+        "limit": 3,
+        "warn_at": 2
+      }
+    },
+    "stall_warnings": 0,
+    "stall_repeats": 0
+  }
+}

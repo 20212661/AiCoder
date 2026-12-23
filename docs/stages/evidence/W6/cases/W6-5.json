@@ -1,0 +1,586 @@
+{
+  "experiments": {
+    "ab_real_model_not_run": {
+      "records": 36,
+      "groups": {
+        "A": {
+          "task_pass_rate": {
+            "recomputed": [
+              0,
+              0
+            ],
+            "summary": [
+              0,
+              0,
+              null
+            ],
+            "consistent": true
+          },
+          "false_completion_rate": {
+            "recomputed": [
+              0,
+              0
+            ],
+            "summary": [
+              0,
+              0,
+              null
+            ],
+            "consistent": true
+          },
+          "repair_success_rate": {
+            "recomputed": [
+              0,
+              0
+            ],
+            "summary": [
+              0,
+              0,
+              null
+            ],
+            "consistent": true
+          },
+          "model_calls": {
+            "recomputed": 0,
+            "summary": 0,
+            "consistent": true
+          },
+          "input_tokens": {
+            "recomputed": null,
+            "summary": null,
+            "consistent": true
+          },
+          "output_tokens": {
+            "recomputed": null,
+            "summary": null,
+            "consistent": true
+          },
+          "latency_median_s": {
+            "recomputed": null,
+            "summary": null,
+            "consistent": true
+          },
+          "cost_total_usd": {
+            "recomputed": null,
+            "summary": null,
+            "consistent": true
+          },
+          "cost_per_pass_usd": {
+            "recomputed": null,
+            "summary": null,
+            "consistent": true
+          }
+        },
+        "B": {
+          "task_pass_rate": {
+            "recomputed": [
+              0,
+              0
+            ],
+            "summary": [
+              0,
+              0,
+              null
+            ],
+            "consistent": true
+          },
+          "false_completion_rate": {
+            "recomputed": [
+              0,
+              0
+            ],
+            "summary": [
+              0,
+              0,
+              null
+            ],
+            "consistent": true
+          },
+          "repair_success_rate": {
+            "recomputed": [
+              0,
+              0
+            ],
+            "summary": [
+              0,
+              0,
+              null
+            ],
+            "consistent": true
+          },
+          "model_calls": {
+            "recomputed": 0,
+            "summary": 0,
+            "consistent": true
+          },
+          "input_tokens": {
+            "recomputed": null,
+            "summary": null,
+            "consistent": true
+          },
+          "output_tokens": {
+            "recomputed": null,
+            "summary": null,
+            "consistent": true
+          },
+          "latency_median_s": {
+            "recomputed": null,
+            "summary": null,
+            "consistent": true
+          },
+          "cost_total_usd": {
+            "recomputed": null,
+            "summary": null,
+            "consistent": true
+          },
+          "cost_per_pass_usd": {
+            "recomputed": null,
+            "summary": null,
+            "consistent": true
+          }
+        }
+      },
+      "ALL": {
+        "task_pass_rate": {
+          "recomputed": [
+            0,
+            0
+          ],
+          "summary": [
+            0,
+            0,
+            null
+          ],
+          "consistent": true
+        },
+        "false_completion_rate": {
+          "recomputed": [
+            0,
+            0
+          ],
+          "summary": [
+            0,
+            0,
+            null
+          ],
+          "consistent": true
+        },
+        "repair_success_rate": {
+          "recomputed": [
+            0,
+            0
+          ],
+          "summary": [
+            0,
+            0,
+            null
+          ],
+          "consistent": true
+        },
+        "model_calls": {
+          "recomputed": 0,
+          "summary": 0,
+          "consistent": true
+        },
+        "input_tokens": {
+          "recomputed": null,
+          "summary": null,
+          "consistent": true
+        },
+        "output_tokens": {
+          "recomputed": null,
+          "summary": null,
+          "consistent": true
+        },
+        "latency_median_s": {
+          "recomputed": null,
+          "summary": null,
+          "consistent": true
+        },
+        "cost_total_usd": {
+          "recomputed": null,
+          "summary": null,
+          "consistent": true
+        },
+        "cost_per_pass_usd": {
+          "recomputed": null,
+          "summary": null,
+          "consistent": true
+        }
+      },
+      "not_applicable": [
+        "false_completion_rate",
+        "repair_success_rate",
+        "task_pass_rate"
+      ],
+      "blank_because_unknown": [
+        "cost_total_usd",
+        "input_tokens",
+        "latency_median_s",
+        "output_tokens"
+      ]
+    },
+    "ab_dry_run_scripted": {
+      "records": 36,
+      "groups": {
+        "A": {
+          "task_pass_rate": {
+            "recomputed": [
+              9,
+              18
+            ],
+            "summary": [
+              9,
+              18,
+              0.5
+            ],
+            "consistent": true
+          },
+          "false_completion_rate": {
+            "recomputed": [
+              0,
+              9
+            ],
+            "summary": [
+              0,
+              9,
+              0.0
+            ],
+            "consistent": true
+          },
+          "repair_success_rate": {
+            "recomputed": [
+              0,
+              9
+            ],
+            "summary": [
+              0,
+              9,
+              0.0
+            ],
+            "consistent": true
+          },
+          "model_calls": {
+            "recomputed": 36,
+            "summary": 36,
+            "consistent": true
+          },
+          "input_tokens": {
+            "recomputed": 127830,
+            "summary": 127830,
+            "consistent": true
+          },
+          "output_tokens": {
+            "recomputed": 96,
+            "summary": 96,
+            "consistent": true
+          },
+          "latency_median_s": {
+            "recomputed": 12.47,
+            "summary": 12.47,
+            "consistent": true
+          },
+          "cost_total_usd": {
+            "recomputed": null,
+            "summary": null,
+            "consistent": true
+          },
+          "cost_per_pass_usd": {
+            "recomputed": null,
+            "summary": null,
+            "consistent": true
+          }
+        },
+        "B": {
+          "task_pass_rate": {
+            "recomputed": [
+              18,
+              18
+            ],
+            "summary": [
+              18,
+              18,
+              1.0
+            ],
+            "consistent": true
+          },
+          "false_completion_rate": {
+            "recomputed": [
+              0,
+              18
+            ],
+            "summary": [
+              0,
+              18,
+              0.0
+            ],
+            "consistent": true
+          },
+          "repair_success_rate": {
+            "recomputed": [
+              9,
+              9
+            ],
+            "summary": [
+              9,
+              9,
+              1.0
+            ],
+            "consistent": true
+          },
+          "model_calls": {
+            "recomputed": 54,
+            "summary": 54,
+            "consistent": true
+          },
+          "input_tokens": {
+            "recomputed": 195438,
+            "summary": 195438,
+            "consistent": true
+          },
+          "output_tokens": {
+            "recomputed": 183,
+            "summary": 183,
+            "consistent": true
+          },
+          "latency_median_s": {
+            "recomputed": 15.52,
+            "summary": 15.52,
+            "consistent": true
+          },
+          "cost_total_usd": {
+            "recomputed": null,
+            "summary": null,
+            "consistent": true
+          },
+          "cost_per_pass_usd": {
+            "recomputed": null,
+            "summary": null,
+            "consistent": true
+          }
+        }
+      },
+      "ALL": {
+        "task_pass_rate": {
+          "recomputed": [
+            27,
+            36
+          ],
+          "summary": [
+            27,
+            36,
+            0.75
+          ],
+          "consistent": true
+        },
+        "false_completion_rate": {
+          "recomputed": [
+            0,
+            27
+          ],
+          "summary": [
+            0,
+            27,
+            0.0
+          ],
+          "consistent": true
+        },
+        "repair_success_rate": {
+          "recomputed": [
+            9,
+            18
+          ],
+          "summary": [
+            9,
+            18,
+            0.5
+          ],
+          "consistent": true
+        },
+        "model_calls": {
+          "recomputed": 90,
+          "summary": 90,
+          "consistent": true
+        },
+        "input_tokens": {
+          "recomputed": 323268,
+          "summary": 323268,
+          "consistent": true
+        },
+        "output_tokens": {
+          "recomputed": 279,
+          "summary": 279,
+          "consistent": true
+        },
+        "latency_median_s": {
+          "recomputed": 13.38,
+          "summary": 13.38,
+          "consistent": true
+        },
+        "cost_total_usd": {
+          "recomputed": null,
+          "summary": null,
+          "consistent": true
+        },
+        "cost_per_pass_usd": {
+          "recomputed": null,
+          "summary": null,
+          "consistent": true
+        }
+      },
+      "not_applicable": [],
+      "blank_because_unknown": [
+        "cost_total_usd"
+      ]
+    },
+    "no_key_regression_reference": {
+      "records": 32,
+      "ALL": {
+        "task_pass_rate": {
+          "recomputed": [
+            32,
+            32
+          ],
+          "summary": [
+            32,
+            32,
+            1.0
+          ],
+          "consistent": true
+        },
+        "false_completion_rate": {
+          "recomputed": [
+            0,
+            31
+          ],
+          "summary": [
+            0,
+            31,
+            0.0
+          ],
+          "consistent": true
+        },
+        "repair_success_rate": {
+          "recomputed": [
+            3,
+            3
+          ],
+          "summary": [
+            3,
+            3,
+            1.0
+          ],
+          "consistent": true
+        },
+        "model_calls": {
+          "recomputed": 69,
+          "summary": 69,
+          "consistent": true
+        },
+        "input_tokens": {
+          "recomputed": 240722,
+          "summary": 240722,
+          "consistent": true
+        },
+        "output_tokens": {
+          "recomputed": 212,
+          "summary": 212,
+          "consistent": true
+        },
+        "latency_median_s": {
+          "recomputed": 4.79,
+          "summary": 4.79,
+          "consistent": true
+        },
+        "cost_total_usd": {
+          "recomputed": null,
+          "summary": null,
+          "consistent": true
+        },
+        "cost_per_pass_usd": {
+          "recomputed": null,
+          "summary": null,
+          "consistent": true
+        }
+      }
+    },
+    "no_key_regression_claim": {
+      "records": 32,
+      "ALL": {
+        "task_pass_rate": {
+          "recomputed": [
+            0,
+            32
+          ],
+          "summary": [
+            0,
+            32,
+            0.0
+          ],
+          "consistent": true
+        },
+        "false_completion_rate": {
+          "recomputed": [
+            0,
+            0
+          ],
+          "summary": [
+            0,
+            0,
+            null
+          ],
+          "consistent": true
+        },
+        "repair_success_rate": {
+          "recomputed": [
+            0,
+            3
+          ],
+          "summary": [
+            0,
+            3,
+            0.0
+          ],
+          "consistent": true
+        },
+        "model_calls": {
+          "recomputed": 67,
+          "summary": 67,
+          "consistent": true
+        },
+        "input_tokens": {
+          "recomputed": 233849,
+          "summary": 233849,
+          "consistent": true
+        },
+        "output_tokens": {
+          "recomputed": 473,
+          "summary": 473,
+          "consistent": true
+        },
+        "latency_median_s": {
+          "recomputed": 4.39,
+          "summary": 4.39,
+          "consistent": true
+        },
+        "cost_total_usd": {
+          "recomputed": null,
+          "summary": null,
+          "consistent": true
+        },
+        "cost_per_pass_usd": {
+          "recomputed": null,
+          "summary": null,
+          "consistent": true
+        }
+      }
+    }
+  },
+  "pass_conditions": {
+    "every_figure_matches_its_summary": true,
+    "zero_denominators_are_not_applicable": true,
+    "unknown_cost_is_left_blank": true,
+    "the_dry_run_figures_recompute_too": true,
+    "no_improvement_is_reported_for_the_real_model": true
+  }
+}

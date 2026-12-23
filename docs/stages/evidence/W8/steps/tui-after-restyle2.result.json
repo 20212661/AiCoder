@@ -1,0 +1,38 @@
+{
+  "what": "TUI typecheck / test / build (tui-after-restyle2; dev environment, the repo itself)",
+  "records": {
+    "typecheck": {
+      "exit_code": 0,
+      "seconds": 2.4,
+      "tail": [
+        "> aicoder-tui@0.2.0 typecheck",
+        "> tsc --noEmit",
+        "exit=0 seconds=2.4"
+      ]
+    },
+    "test": {
+      "exit_code": 0,
+      "seconds": 3.8,
+      "tail": [
+        "✓ tests/layout.test.tsx (19 tests) 252ms",
+        "Test Files  10 passed (10)",
+        "Tests  107 passed (107)",
+        "Start at  01:06:21",
+        "Duration  2.55s (transform 1.35s, setup 0ms, collect 5.00s, tests 490ms, environment 3ms, prepare 3.12s)",
+        "exit=0 seconds=3.8"
+      ]
+    },
+    "build": {
+      "exit_code": 0,
+      "seconds": 3.7,
+      "tail": [
+        "ESM dist\\index.js.map 180.77 KB",
+        "ESM ⚡️ Build success in 44ms",
+        "DTS Build start",
+        "DTS ⚡️ Build success in 1951ms",
+        "DTS dist\\index.d.ts 20.00 B",
+        "exit=0 seconds=3.7"
+      ]
+    }
+  }
+}

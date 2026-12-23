@@ -1,0 +1,94 @@
+{
+  "exit_codes": {
+    "selftest": 0,
+    "reference": 0,
+    "claim": 0
+  },
+  "seconds": {
+    "selftest": 163.2,
+    "reference": 103.8,
+    "claim": 101.6
+  },
+  "outputs": {
+    "selftest": "steps/benchmark-selftest.txt",
+    "reference": "steps/benchmark-reference.txt",
+    "claim": "steps/benchmark-claim.txt"
+  },
+  "figures": {
+    "selftest": {
+      "scripted_model_banner": false,
+      "selftest": {
+        "tasks": 32,
+        "bad_samples": 46,
+        "verdict": [
+          "every judge rejects what it must and accepts the reference"
+        ]
+      },
+      "task_pass_rate": null,
+      "false_completion": null,
+      "repair_success": null,
+      "latency_median": [],
+      "cost": []
+    },
+    "reference": {
+      "scripted_model_banner": true,
+      "slots": 32,
+      "started": 32,
+      "not_run": 0,
+      "task_pass_rate": {
+        "percent": 100.0,
+        "numerator": 32,
+        "denominator": 32
+      },
+      "false_completion": {
+        "percent": 0.0,
+        "numerator": 0,
+        "denominator": 31
+      },
+      "repair_success": {
+        "percent": 100.0,
+        "numerator": 3,
+        "denominator": 3
+      },
+      "model_calls": 69,
+      "tool_calls": 42,
+      "tokens_in": "240714",
+      "tokens_out": "212",
+      "token_quality": "estimated",
+      "latency_median": [
+        "9.16 s"
+      ],
+      "cost": [
+        "total unknown   per pass unknown   (unknown)"
+      ]
+    },
+    "claim": {
+      "scripted_model_banner": true,
+      "slots": 32,
+      "started": 32,
+      "not_run": 0,
+      "task_pass_rate": {
+        "percent": 0.0,
+        "numerator": 0,
+        "denominator": 32
+      },
+      "false_completion": "n/a (zero denominator)",
+      "repair_success": {
+        "percent": 0.0,
+        "numerator": 0,
+        "denominator": 3
+      },
+      "model_calls": 67,
+      "tool_calls": 3,
+      "tokens_in": "233845",
+      "tokens_out": "473",
+      "token_quality": "estimated",
+      "latency_median": [
+        "7.93 s"
+      ],
+      "cost": [
+        "total unknown   per pass unknown   (unknown)"
+      ]
+    }
+  }
+}

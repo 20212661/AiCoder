@@ -1,0 +1,10 @@
+seq  kind               what
+------------------------------------------------------------------------------
+  1  run_started        
+  2  budget_updated     dimension=model_calls
+  3  step_started       
+  4  model_call         
+  5  assistant_thought  
+  6  tool_call          tool_name=edit_file tool_call_id=call1_0
+  7  budget_updated     dimension=tool_calls
+  8  op_started         op_id=call1_0

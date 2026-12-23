@@ -1,0 +1,46 @@
+{
+  "config": {
+    "name": "timeout-kept",
+    "question": "Does the bounded repair loop make more tasks pass the external judge?",
+    "tasks": [
+      "repair_pop_order"
+    ],
+    "model": "",
+    "repeats": 1,
+    "seed": 20261218,
+    "groups": {
+      "A": {
+        "label": "repair off",
+        "budget": [
+          "max_repairs=0"
+        ]
+      },
+      "B": {
+        "label": "repair on (default)",
+        "budget": [
+          "max_repairs=2"
+        ]
+      }
+    },
+    "approve": "edit",
+    "max_total_usd": null,
+    "timeout_s": 0.5,
+    "any_size": true
+  },
+  "config_hash": "6e0f116563f7af60",
+  "commit": "0817b128a8c0 + uncommitted changes",
+  "slots": [
+    {
+      "index": 1,
+      "round": 1,
+      "task_id": "repair_pop_order",
+      "group": "A"
+    },
+    {
+      "index": 2,
+      "round": 1,
+      "task_id": "repair_pop_order",
+      "group": "B"
+    }
+  ]
+}

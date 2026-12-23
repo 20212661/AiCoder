@@ -1,0 +1,85 @@
+{
+  "status": "unverified",
+  "finish_reason": "unknown_change_scope",
+  "reason": "1 条 shell 命令可能修改了文件，变更范围未知。",
+  "final_response": "Done.",
+  "changed_files": {
+    "calc.py": "4b230fb7d3dddfdc4cf6a00dfbf4f65db4c30a0e8813b72706a3dced46fd69fc"
+  },
+  "unresolved_changes": 1,
+  "checks": [
+    {
+      "task_id": "syntax_check",
+      "status": "passed",
+      "required": true,
+      "exit_code": 0,
+      "reason": "",
+      "files": {
+        "calc.py": "b62729f99bf803f37e7e11f8c05edf7219d3773bdd178e97d69a5bcb3f4e8383"
+      },
+      "reused": false
+    }
+  ],
+  "unmet": [
+    "1 条 shell 命令可能修改了文件，变更范围未知"
+  ],
+  "rejected": [],
+  "commit": "",
+  "commit_skipped": "status is unverified; only a succeeded run is committed; a shell command may have changed files; the scope is unknown",
+  "usage": {
+    "model_calls": 3,
+    "tool_calls": 2,
+    "input_tokens": 287,
+    "output_tokens": 45,
+    "cost_usd": null,
+    "estimated": true
+  },
+  "error": "",
+  "event_kinds": [
+    "run_started",
+    "step_started",
+    "model_call",
+    "tool_call",
+    "tool_result",
+    "verification_suppressed",
+    "verification_started",
+    "verification_result:syntax_check:passed",
+    "verification_result:lint:skipped",
+    "verification_finished",
+    "recovery_routed",
+    "recovery_routed",
+    "step_started",
+    "model_call",
+    "tool_call",
+    "tool_result",
+    "recovery_routed",
+    "step_started",
+    "model_call",
+    "step_finished",
+    "verification_suppressed",
+    "verification_started",
+    "verification_result:syntax_check:passed",
+    "verification_result:lint:skipped",
+    "verification_finished",
+    "recovery_routed",
+    "run_finished"
+  ],
+  "terminal_events": 1,
+  "cli_lines": [
+    "[run] unverified — 1 file(s) changed — missing: 1 条 shell 命令可能修改了文件，变更范围未知 (1 条 shell 命令可能修改了文件，变更范围未知。)"
+  ],
+  "warnings": [
+    "Auto-commit skipped — status is unverified; only a succeeded run is committed; a shell command may have changed files; the scope is unknown. Review and commit it yourself."
+  ],
+  "git_before": {
+    "log": "b2f22eb initial",
+    "status": "",
+    "diff": ""
+  },
+  "git_after": {
+    "log": "b2f22eb initial",
+    "status": "M calc.py",
+    "diff": "diff --git a/calc.py b/calc.py\nindex 4693ad3..0359e1b 100644\n--- a/calc.py\n+++ b/calc.py\n@@ -1,2 +1,2 @@\n def add(a, b):\n-    return a + b\n+    return 0"
+  },
+  "py_compile_calls": 2
+}

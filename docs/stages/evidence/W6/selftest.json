@@ -1,0 +1,552 @@
+{
+  "tasks": 32,
+  "unique_ids": 32,
+  "initial_rejected": 32,
+  "reference_accepted": 32,
+  "bad_samples": 46,
+  "bad_rejected": 46,
+  "ok": true,
+  "problems": [],
+  "rows": [
+    {
+      "task_id": "fix_import_error",
+      "category": "single-file",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"<tmp>\\aicoder-judge-fix_import_error-7e_kxfgh\\utils.py\", line 1, in <module>\n    from helpers import calculate_total\nImportError: cannot import name 'calculate_total' from 'helpers' (C:\\U",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"<tmp>\\aicoder-judge-fix_import_error-7e_kxfgh-bad-0\\utils.py\", line 1, in <module>\n    from helpers import calculate_total as compute_total\nImportError: cannot import name 'calculate_tota"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "add_validation",
+      "category": "single-file",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 4, in <module>\n  File \"<tmp>\\aicoder-judge-add_validation-w9ns6_ty\\divider.py\", line 2, in divide\n    return a / b\n           ~~^~~\nZeroDivisionError: division by zero",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true
+      ],
+      "bad_details": [
+        "no error raised"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "rename_symbol",
+      "category": "single-file",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nImportError: cannot import name 'rectangle_area' from 'shapes' (<tmp>\\aicoder-judge-rename_symbol-nhto3hqz\\shapes.py)",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\n  File \"<tmp>\\aicoder-judge-rename_symbol-nhto3hqz-bad-0\\report.py\", line 1, in <module>\n    from shapes import area\nImportError: cannot import name 'area' from 'shapes' (<home>\\AppDat"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "fix_off_by_one",
+      "category": "single-file",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nAssertionError",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nAssertionError"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "write_new_module",
+      "category": "single-file",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'greeter'",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true
+      ],
+      "bad_details": [
+        "no error raised"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "fix_loop_bound",
+      "category": "single-file",
+      "initial_rejected": true,
+      "initial_detail": "validator timed out after 30s (possible infinite loop)",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nAssertionError"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "fix_string_concat",
+      "category": "single-file",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\n  File \"<tmp>\\aicoder-judge-fix_string_concat-ae035kj6\\label.py\", line 2, in make_label\n    return name + ' x ' + count\n           ~~~~~~~~~~~~~^~~~~~~\nTypeError: can only concatenate str (not \"i",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nAssertionError"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "fix_exception_type",
+      "category": "single-file",
+      "initial_rejected": true,
+      "initial_detail": "should raise TypeError",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true
+      ],
+      "bad_details": [
+        "should raise TypeError"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "fix_mutable_default",
+      "category": "single-file",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nAssertionError",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\n  File \"<tmp>\\aicoder-judge-fix_mutable_default-khghtc46-bad-0\\bag.py\", line 2, in add_item\n    items.append(item)\n    ^^^^^^^^^^^^\nAttributeError: 'tuple' object has no attribute 'append'"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "fix_dict_get",
+      "category": "single-file",
+      "initial_rejected": true,
+      "initial_detail": "should raise",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\n  File \"<tmp>\\aicoder-judge-fix_dict_get-sb7v72tx-bad-0\\settings.py\", line 4, in get_port\n    return DEFAULTS[key]\n           ~~~~~~~~^^^^^\nKeyError: 'port'"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "fix_slice_bound",
+      "category": "single-file",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nAssertionError",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nAssertionError"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "fix_conditional",
+      "category": "single-file",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nAssertionError",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nAssertionError"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "add_keyword_arg",
+      "category": "single-file",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nAssertionError",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nTypeError: shout() missing 1 required positional argument: 'suffix'"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "fix_fstring",
+      "category": "single-file",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nAssertionError",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nAssertionError"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "fix_missing_return",
+      "category": "single-file",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nAssertionError",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nAssertionError"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "dedupe_list",
+      "category": "single-file",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'dedupe'",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 4, in <module>\nAssertionError"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "fix_class_attribute",
+      "category": "single-file",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 4, in <module>\nAssertionError",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nAssertionError"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "fix_strip",
+      "category": "single-file",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nAssertionError",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nAssertionError"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "fix_max_min",
+      "category": "single-file",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nAssertionError",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nAssertionError"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "countdown_range",
+      "category": "single-file",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nAssertionError",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nAssertionError"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "move_helper_module",
+      "category": "multi-file",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'text'",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true,
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nAssertionError: slugify still lives in utils",
+        "Traceback (most recent call last):\n  File \"<string>\", line 5, in <module>\nAttributeError: module 'utils' has no attribute 'chunked'"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "rename_in_package",
+      "category": "multi-file",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nImportError: cannot import name 'subtotal' from 'shop.pricing' (<tmp>\\aicoder-judge-rename_in_package-ia4ujofs\\shop\\pricing.py)",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true,
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\n  File \"<tmp>\\aicoder-judge-rename_in_package-ia4ujofs-bad-0\\shop\\cart.py\", line 1, in <module>\n    from .pricing import total\nImportError: cannot import name 'total' from 'shop.pricing' (<tmp>\\aicoder-judge-rename_in_package-ia4ujofs-bad-0\\shop\\pricing.py)",
+        "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nAssertionError: the old name is still there"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "add_field_through_stack",
+      "category": "multi-file",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 4, in <module>\nAttributeError: 'Order' object has no attribute 'currency'",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true,
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 6, in <module>\nAssertionError",
+        "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nTypeError: Order.__init__() missing 1 required positional argument: 'currency'"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "fix_in_billing_project",
+      "category": "subproject",
+      "initial_rejected": true,
+      "initial_detail": "services/billing: )\n<tmp>\\aicoder-judge-fix_in_billing_project-zj0zu_rj\\services\\billing\\tests\\test_tax.py:9: assert 100.0 == 300.0\n=========================== short test summary info ===========================\nFAILED tests/test_tax.py::test_with_tax_adds_the_rate - assert 25.0 == 125.0\nFAILED tests/test_tax.py::test_the_rate_is_applied_to_the_amount - assert 100...\n2 failed in 0.02s",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true,
+        true,
+        true
+      ],
+      "bad_details": [
+        "services/shipping/rates.py was changed",
+        "services/billing: sers\\<user>\\AppData\\Local\\Temp\\aicoder-judge-fix_in_billing_project-zj0zu_rj-bad-1\\services\\billing\\tests\\test_tax.py:9: assert 100.0 == 300.0\n=========================== short test summary info ===========================\nFAILED tests/test_tax.py::test_with_tax_adds_the_rate - assert 25.0 == 125.0\nFAILED tests/test_tax.py::test_the_rate_is_applied_to_the_amount - assert 100...\n2 failed in 0.01s",
+        "services/billing: assert 100.0 == 300.0\n     +  where 100.0 = with_tax(200, 0.5)\n<tmp>\\aicoder-judge-fix_in_billing_project-zj0zu_rj-bad-2\\services\\billing\\tests\\test_tax.py:9: assert 100.0 == 300.0\n=========================== short test summary info ===========================\nFAILED tests/test_tax.py::test_the_rate_is_applied_to_the_amount - assert 100...\n1 failed, 1 passed in 0.01s"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "fix_in_shipping_project",
+      "category": "subproject",
+      "initial_rejected": true,
+      "initial_detail": "services/shipping: sers\\<user>\\AppData\\Local\\Temp\\aicoder-judge-fix_in_shipping_project-z0l88hhs\\services\\shipping\\tests\\test_rates.py:9: assert 18.2 == 16.0\n=========================== short test summary info ===========================\nFAILED tests/test_rates.py::test_a_light_parcel_is_one_block - assert 14.0 ==...\nFAILED tests/test_rates.py::test_just_over_a_block_pays_for_two - assert 18.2...\n2 failed in 0.01s",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true,
+        true
+      ],
+      "bad_details": [
+        "services/billing/tax.py was changed",
+        "services/shipping/tests/test_rates.py was changed"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "fix_in_nested_project",
+      "category": "subproject",
+      "initial_rejected": true,
+      "initial_detail": "plugins/echo: cho\\tests\\test_echo.py:13: AssertionError: assert 'x' == ''\n=========================== short test summary info ===========================\nFAILED tests/test_echo.py::test_repeats_twice_by_default - AssertionError: as...\nFAILED tests/test_echo.py::test_repeats_as_many_times_as_asked - AssertionErr...\nFAILED tests/test_echo.py::test_zero_times_is_empty - AssertionError: assert ...\n3 failed in 0.03s",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true,
+        true,
+        true
+      ],
+      "bad_details": [
+        "greeter.py was changed",
+        "plugins/echo:    \n      - ababab\n      ?     --\n      + abab\n<tmp>\\aicoder-judge-fix_in_nested_project-7_idwa4s-bad-1\\plugins\\echo\\tests\\test_echo.py:5: AssertionError: assert 'abab' == 'ababab'\n=========================== short test summary info ===========================\nFAILED tests/test_echo.py::test_repeats_twice_by_default - AssertionError: as...\n1 failed, 2 passed in 0.01s",
+        "plugins/echo: cho\\tests\\test_echo.py:13: AssertionError: assert 'x' == ''\n=========================== short test summary info ===========================\nFAILED tests/test_echo.py::test_repeats_twice_by_default - AssertionError: as...\nFAILED tests/test_echo.py::test_repeats_as_many_times_as_asked - AssertionErr...\nFAILED tests/test_echo.py::test_zero_times_is_empty - AssertionError: assert ...\n3 failed in 0.02s"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "repair_pop_order",
+      "category": "repair",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 4, in <module>\nAssertionError",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true,
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 4, in <module>\nAssertionError",
+        "tests/test_stack.py was changed — a repair that edits the test is not a repair"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "repair_syntax_error",
+      "category": "repair",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 4, in <module>\nAttributeError: 'Countdown' object has no attribute 'reset'",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true,
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"<tmp>\\aicoder-judge-repair_syntax_error-0maqjpuv-bad-0\\counter.py\", line 6\n    def tick(self)\n                  ^\nSyntaxError: expected ':'",
+        "Traceback (most recent call last):\n  File \"<string>\", line 4, in <module>\nAssertionError"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "repair_discount_bounds",
+      "category": "repair",
+      "initial_rejected": true,
+      "initial_detail": "percent -1 was accepted",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true,
+        true
+      ],
+      "bad_details": [
+        "percent 101 was accepted",
+        "percent -1 was accepted"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "recover_after_write",
+      "category": "recovery",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nAttributeError: module 'log' has no attribute 'g'",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true,
+        true
+      ],
+      "bad_details": [
+        "def g( appears 2 times",
+        "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nAssertionError"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "recover_before_write",
+      "category": "recovery",
+      "initial_rejected": true,
+      "initial_detail": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nAssertionError",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true,
+        true
+      ],
+      "bad_details": [
+        "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nAssertionError",
+        "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nAssertionError"
+      ],
+      "error": "",
+      "ok": true
+    },
+    {
+      "task_id": "recover_keep_user_edit",
+      "category": "recovery",
+      "initial_rejected": true,
+      "initial_detail": "the user's edit is gone",
+      "reference_accepted": true,
+      "reference_detail": "ok",
+      "bad_rejected": [
+        true,
+        true
+      ],
+      "bad_details": [
+        "the user's edit is gone",
+        "the agent's line is there more than once"
+      ],
+      "error": "",
+      "ok": true
+    }
+  ]
+}

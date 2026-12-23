@@ -1,0 +1,43 @@
+
+> aicoder-tui@0.2.0 typecheck
+> tsc --noEmit
+
+
+> aicoder-tui@0.2.0 test
+> vitest run
+
+
+ RUN  v3.2.7 <repo>/aicoder-tui
+
+ ✓ tests/planStore.test.ts (4 tests) 8ms
+ ✓ tests/markdown.test.ts (13 tests) 14ms
+ ✓ tests/chatStore.test.ts (7 tests) 18ms
+ ✓ tests/approvalStore.test.ts (5 tests) 7ms
+ ✓ tests/rpcClient.test.ts (7 tests) 10ms
+ ✓ tests/runStore.test.ts (19 tests) 18ms
+ ✓ tests/runFixtures.test.ts (15 tests) 29ms
+ ✓ tests/configStore.test.ts (6 tests) 5ms
+
+ Test Files  8 passed (8)
+      Tests  76 passed (76)
+   Start at  18:59:06
+   Duration  1.30s (transform 620ms, setup 0ms, collect 2.05s, tests 109ms, environment 2ms, prepare 1.58s)
+
+
+> aicoder-tui@0.2.0 build
+> tsup
+
+CLI Building entry: src/index.tsx
+CLI Using tsconfig: tsconfig.json
+CLI tsup v8.5.1
+CLI Using tsup config: <repo>\aicoder-tui\tsup.config.ts
+CLI Target: node18
+CLI Cleaning output folder
+ESM Build start
+ESM dist\index.js     81.76 KB
+ESM dist\index.js.map 153.87 KB
+ESM ⚡️ Build success in 37ms
+DTS Build start
+DTS ⚡️ Build success in 1894ms
+DTS dist\index.d.ts 20.00 B
+exit=0

@@ -1,0 +1,33 @@
+{
+  "result": "通过",
+  "conditions": {
+    "负面案例的四个部分": {
+      "触发条件": true,
+      "系统响应": true,
+      "仍有的限制": true,
+      "下一步": true
+    },
+    "可离线复现": {
+      "passed": true,
+      "checks": 6,
+      "status": "failed",
+      "repair_rounds": 1,
+      "project_tests": [
+        "failed"
+      ],
+      "external_judge": 2
+    }
+  },
+  "release_scope": {
+    "in": [
+      "Python 后端与 CLI（含 aicoder exec、脚本模型、评测的判定器自测与无密钥回归）",
+      "TUI（aicoder-tui）",
+      "Java 任务服务（aicoder-server，单机、只接受登记的本地样例）"
+    ],
+    "out": [
+      "真实模型的评测与 A/B 实验（H18）：未运行，没有任何数字",
+      "真实模型的评测与通过率：本阶段只做过一次冒烟（一次调用成功返回），不是评测",
+      "Linux / macOS：本机只在 Windows 11 上验证过"
+    ]
+  }
+}

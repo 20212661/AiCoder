@@ -1,0 +1,234 @@
+{
+  "plain_message_after_the_process_ended_waiting": {
+    "never_authorized": true,
+    "pass_conditions": {
+      "the_plain_message_approved_nothing": true,
+      "the_plain_message_started_a_new_task": true,
+      "the_notice_names_the_command": true
+    },
+    "events_when_the_process_ended": [
+      {
+        "run_id": "run-4b85ce82ed20",
+        "resumed_from": "",
+        "seq": 1,
+        "kind": "run_started"
+      },
+      {
+        "dimension": "model_calls",
+        "seq": 2,
+        "kind": "budget_updated"
+      },
+      {
+        "seq": 3,
+        "kind": "step_started"
+      },
+      {
+        "seq": 4,
+        "kind": "model_call"
+      },
+      {
+        "tool": "write_file",
+        "op": "tc_0_0",
+        "step_id": "8553d97d-f8ab-402a-be85-9e746ec1720e",
+        "seq": 5,
+        "kind": "tool_call"
+      }
+    ],
+    "what_the_plain_message_printed": [
+      "Interrupted task still open: “create notes.txt” (run run-4b85ce82ed20, 1 operation(s) without a result). A plain message starts a new task and approves none of it. Continue it with: /resume-task run-4b85ce82ed20"
+    ],
+    "result": {
+      "run_id": "run-190fb020dcc1",
+      "status": "failed",
+      "finish_reason": "requirement_unmet",
+      "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+      "changed_files": {},
+      "unresolved_changes": 0,
+      "resumed_from": "",
+      "budget_used": {
+        "model_calls": 2,
+        "tool_calls": 0,
+        "repairs": 0,
+        "seconds": 0.032
+      },
+      "tool_calls": 0
+    }
+  },
+  "resume_asks_again": {
+    "answered_no": {
+      "file_created": false,
+      "approvals_asked": 1,
+      "result": {
+        "run_id": "run-fc7f1c479c96",
+        "status": "blocked",
+        "finish_reason": "key_operation_rejected",
+        "reason": "用户拒绝了关键操作：write_file（User rejected the tool call.）。没有可行的替代操作，运行停止。",
+        "changed_files": {},
+        "unresolved_changes": 0,
+        "resumed_from": "run-79d553c4a35d",
+        "budget_used": {
+          "model_calls": 1,
+          "tool_calls": 0,
+          "repairs": 0,
+          "seconds": 0.016
+        },
+        "tool_calls": 0
+      }
+    },
+    "answered_yes": {
+      "file_created": true,
+      "approvals_asked": 1,
+      "result": {
+        "run_id": "run-60da7c2611ad",
+        "status": "succeeded",
+        "finish_reason": "checks_passed",
+        "reason": "所有必需检查在最终版本上通过。",
+        "changed_files": {
+          "notes.txt": "6612d9c94c2da8d2544e1188348fc7baf717ffff1bacde51929a166404a41ffc"
+        },
+        "unresolved_changes": 0,
+        "resumed_from": "run-6316667b017c",
+        "budget_used": {
+          "model_calls": 2,
+          "tool_calls": 1,
+          "repairs": 0,
+          "seconds": 0.031
+        },
+        "tool_calls": 1
+      }
+    },
+    "pass_conditions": {
+      "asked_again_exactly_once": true,
+      "the_answer_decides": true
+    }
+  },
+  "shell_command_whose_result_is_unknown": {
+    "events_when_the_process_ended": [
+      {
+        "run_id": "run-301457e14f0d",
+        "resumed_from": "",
+        "seq": 1,
+        "kind": "run_started"
+      },
+      {
+        "dimension": "model_calls",
+        "seq": 2,
+        "kind": "budget_updated"
+      },
+      {
+        "seq": 3,
+        "kind": "step_started"
+      },
+      {
+        "seq": 4,
+        "kind": "model_call"
+      },
+      {
+        "tool": "run_shell",
+        "op": "tc_0_0",
+        "step_id": "5c0ce857-fd8d-4d61-9b91-cddaa9e04a59",
+        "seq": 5,
+        "kind": "tool_call"
+      },
+      {
+        "dimension": "tool_calls",
+        "seq": 6,
+        "kind": "budget_updated"
+      },
+      {
+        "tool": "run_shell",
+        "op": "tc_0_0",
+        "seq": 7,
+        "kind": "op_started"
+      }
+    ],
+    "answered_no": {
+      "pass_conditions": {
+        "not_re_run_without_confirmation": true,
+        "one_explicit_question": true,
+        "unknown_scope_carried": true
+      },
+      "report": [
+        "Interrupted task task-2761efaafd03 (run run-301457e14f0d, session w5-51016da405) — goal: make made.txt",
+        "  stopped after iteration 1 at event seq 7 (no checkpoint was written; the whole log was replayed)",
+        "  completed steps (0):",
+        "  pending actions (1):",
+        "    - run_shell echo started > made.txt: outcome unknown — NOT re-run unless you say so",
+        "  remaining budget: model calls 1/12, tool calls 1/60, time 9/900.0 s — what the interrupted attempt used is not given back",
+        "  conflicts (0):",
+        "  changed outside the run since it started (1): made.txt (- → 221a4aae112b)",
+        "[run] failed — missing: 要求修改代码，但没有任何有效变更; 1 条 shell 命令可能修改了文件，变更范围未知 (要求修改代码，但运行结束时没有任何有效变更。)",
+        "usage: 0 model calls, 1 tool call, tokens unknown"
+      ],
+      "result": {
+        "run_id": "run-4465677fefd0",
+        "status": "failed",
+        "finish_reason": "requirement_unmet",
+        "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+        "changed_files": {},
+        "unresolved_changes": 1,
+        "resumed_from": "run-301457e14f0d",
+        "budget_used": {
+          "model_calls": 1,
+          "tool_calls": 1,
+          "repairs": 0,
+          "seconds": 0.015
+        },
+        "tool_calls": 1
+      }
+    },
+    "answered_yes": {
+      "pass_conditions": {
+        "ran_again_under_a_new_operation_id": true,
+        "one_result": true
+      },
+      "original_operation_id": "tc_0_0",
+      "new_operation_id": "tc_0_0~rerun",
+      "result": {
+        "run_id": "run-9ee7b4cc4481",
+        "status": "failed",
+        "finish_reason": "requirement_unmet",
+        "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+        "changed_files": {},
+        "unresolved_changes": 2,
+        "resumed_from": "run-3a8a4094ef5f",
+        "budget_used": {
+          "model_calls": 3,
+          "tool_calls": 2,
+          "repairs": 0,
+          "seconds": 0.875
+        },
+        "tool_calls": 2
+      }
+    }
+  },
+  "with_the_langgraph_checkpointer": {
+    "pass_conditions": {
+      "a_plain_message_approved_nothing": true,
+      "resume_asked_again": true
+    },
+    "what_the_plain_message_printed": [
+      "Interrupted task still open: “create notes.txt” (run run-412b30292c0d, 1 operation(s) without a result). A plain message starts a new task and approves none of it. Continue it with: /resume-task run-412b30292c0d"
+    ]
+  },
+  "two_legitimate_identical_requests_in_one_session": {
+    "tool_calls_executed_per_run": [
+      1,
+      1
+    ],
+    "operation_ids": [
+      "tc_0_0",
+      "tc_0_0"
+    ],
+    "their_runs": [
+      "run-cda438abccde",
+      "run-f7273083e8db"
+    ],
+    "note": "a CoT operation id is unique within its run (it carries the iteration); runs are told apart by run_id, and the guard and the journal only ever look at one run",
+    "pass_conditions": {
+      "both_ran": true,
+      "distinct_per_run": true
+    },
+    "a_guard_from_these_events_claims_nothing_new": true
+  }
+}

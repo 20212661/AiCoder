@@ -57,5 +57,9 @@ coverage.xml
 # AiCoder config (local only)
 .aicoder/
 
+# A/B experiment runs made with a real model (not committed; the stage's
+# evidence keeps its own copy under docs/stages/evidence/)
+ab-runs/
+
 # Security scan artifacts
 .mimosa/

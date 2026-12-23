@@ -1,0 +1,141 @@
+{
+  "selftest": {
+    "command": [
+      "python",
+      "-m",
+      "aicoder",
+      "benchmark",
+      "--selftest"
+    ],
+    "exit_code": 0,
+    "api_keys_in_the_environment": [],
+    "tasks": 32,
+    "unique_ids": 32,
+    "initial_rejected": 32,
+    "reference_accepted": 32,
+    "bad_samples": 46,
+    "bad_rejected": 46,
+    "problems": [],
+    "per_category": {
+      "single-file": 20,
+      "multi-file": 3,
+      "subproject": 3,
+      "repair": 3,
+      "recovery": 3
+    }
+  },
+  "no_key_regression": {
+    "reference": {
+      "command": [
+        "python",
+        "-m",
+        "aicoder",
+        "benchmark",
+        "--script",
+        "--jobs",
+        "4",
+        "--expect",
+        "pass"
+      ],
+      "exit_code": 0,
+      "model_kind": "scripted",
+      "counts_as_model_result": false,
+      "tasks": 32,
+      "judge_passed": 32,
+      "reported_successes": 31,
+      "environment_errors": 0,
+      "per_category": {
+        "multi-file": {
+          "judge_passed": 3,
+          "started": 3
+        },
+        "recovery": {
+          "judge_passed": 3,
+          "started": 3
+        },
+        "repair": {
+          "judge_passed": 3,
+          "started": 3
+        },
+        "single-file": {
+          "judge_passed": 20,
+          "started": 20
+        },
+        "subproject": {
+          "judge_passed": 3,
+          "started": 3
+        }
+      },
+      "latency_median_s": 4.79
+    },
+    "claim": {
+      "command": [
+        "python",
+        "-m",
+        "aicoder",
+        "benchmark",
+        "--script",
+        "--claim",
+        "--jobs",
+        "4",
+        "--expect",
+        "fail"
+      ],
+      "exit_code": 0,
+      "model_kind": "scripted",
+      "counts_as_model_result": false,
+      "tasks": 32,
+      "judge_passed": 0,
+      "reported_successes": 0,
+      "environment_errors": 0,
+      "per_category": {
+        "multi-file": {
+          "judge_passed": 0,
+          "started": 3
+        },
+        "recovery": {
+          "judge_passed": 0,
+          "started": 3
+        },
+        "repair": {
+          "judge_passed": 0,
+          "started": 3
+        },
+        "single-file": {
+          "judge_passed": 0,
+          "started": 20
+        },
+        "subproject": {
+          "judge_passed": 0,
+          "started": 3
+        }
+      },
+      "latency_median_s": 4.39
+    }
+  },
+  "ci": {
+    "benchmark_step": [
+      "- name: Benchmark without a key (judge self-test + scripted regression)",
+      "python -m aicoder benchmark --selftest",
+      "python -m aicoder benchmark --script --jobs 4 --expect pass",
+      "python -m aicoder benchmark --script --claim --jobs 4 --expect fail"
+    ],
+    "mentions_secrets": 0
+  },
+  "provider": {
+    "stderr_says_no_provider_module_was_loaded": true,
+    "exit_code": 0
+  },
+  "pass_conditions": {
+    "thirty_two_unique_task_ids": true,
+    "every_judge_rejects_the_initial_state": true,
+    "every_judge_rejects_every_bad_sample": true,
+    "every_judge_accepts_the_reference": true,
+    "no_api_key_anywhere": true,
+    "ci_makes_no_real_model_request": true,
+    "a_scripted_process_loads_no_provider_module": true,
+    "reference_solutions_all_pass_the_judges": true,
+    "false_completions_all_fail_and_none_is_believed": true,
+    "scripted_results_are_never_a_model_result": true
+  }
+}

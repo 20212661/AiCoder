@@ -1,0 +1,5 @@
+RUN                STATUS          OPEN  SESSION        GOAL
+run-25cf7518dbc6   interrupted        1  1abfaf2e1bd4   在 notes.txt 末尾追加一行 written by the agent。如果这个文件在你上次看到之后被别人改过，
+
+Interrupted attempts are continued with an explicit command — a plain message starts a new task and approves nothing:
+  /resume-task run-25cf7518dbc6    在 notes.txt 末尾追加一行 written by the agent。如果这个文件在你上次

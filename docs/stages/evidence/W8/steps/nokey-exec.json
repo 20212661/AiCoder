@@ -1,0 +1,11 @@
+{
+  "command": "<clean>\\.venv\\Scripts\\python.exe -m aicoder exec --json \"explain this codebase\"",
+  "cwd": "<clean>\\_nokey",
+  "exit_code": 2,
+  "seconds": 2.5,
+  "lines": 1,
+  "output": "steps/nokey-exec.txt",
+  "tail": [
+    "Error: exec: no API key configured for model 'deepseek/deepseek-chat' (set the key, or use --script)"
+  ]
+}

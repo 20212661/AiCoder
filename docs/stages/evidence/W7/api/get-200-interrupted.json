@@ -1,0 +1,43 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/tasks/60756ee676864ce88859cff5f8289889"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "60756ee676864ce88859cff5f8289889",
+      "idempotencyKey": "kill-1",
+      "workspace": "kill-sample",
+      "goal": "divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。",
+      "status": "interrupted",
+      "terminal": true,
+      "finishReason": "no_terminal_state",
+      "version": 3,
+      "pythonTaskId": "task-cc4f8fe0e74d",
+      "runId": "run-8d5b6ca2c19c",
+      "workerPid": 30744,
+      "workerStartedAt": "2026-12-21T07:14:15.092Z",
+      "exitCode": 1,
+      "eventCount": 19,
+      "lastSeq": 19,
+      "lastEventKind": "op_started",
+      "lateEventsDropped": 0,
+      "lastLateEvent": null,
+      "reason": "没有可信终态：进程以退出码 1 结束，最后一条入库的事件是第 19 条。 流里没有终态。 不会自动重新提交。",
+      "result": null,
+      "stderrTail": "stop file: <tmp>\\aicoder-w7-evidence-kbw14k43\\data\\stop\\60756ee676864ce88859cff5f8289889.stop (creating it asks the run to stop)\nmodel: scripted (divider-a.slow.json)\nworkspace: <tmp>\\aicoder-w7-evidence-kbw14k43\\copies\\kill-sample\napprove: edit   budget: max_model_calls=12, max_tool_calls=60, max_repairs=2, max_seconds=900.0, max_stall_repeats=3, stall_warn_at=2\n[thought] Writing a.txt.\nExecuting: write_file\n  Created a.txt (6 bytes)\n  The file content was successfully saved.\n[observation] Created a.txt (6 bytes)\n\nThe file content was successfully saved.\n[thought] Waiting.\nExecuting: run_shell",
+      "createdAt": "2026-12-21T07:14:15.086576Z",
+      "startedAt": "2026-12-21T07:14:15.088580Z",
+      "finishedAt": "2026-12-21T07:14:18.423332Z",
+      "links": {
+        "cancel": "/tasks/60756ee676864ce88859cff5f8289889/cancel",
+        "events": "/tasks/60756ee676864ce88859cff5f8289889/events",
+        "self": "/tasks/60756ee676864ce88859cff5f8289889"
+      }
+    }
+  }
+}

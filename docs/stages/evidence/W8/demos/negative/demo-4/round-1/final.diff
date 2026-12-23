@@ -1,0 +1,279 @@
+diff --git a/src/main/java/com/example/orders/OrderController.java b/src/main/java/com/example/orders/OrderController.java
+index 295d4e3..caf6655 100644
+--- a/src/main/java/com/example/orders/OrderController.java
++++ b/src/main/java/com/example/orders/OrderController.java
+@@ -1,26 +1,38 @@
+-package com.example.orders;
+-
+-import java.util.List;
+-import org.springframework.web.bind.annotation.GetMapping;
+-import org.springframework.web.bind.annotation.RequestMapping;
+-import org.springframework.web.bind.annotation.RestController;
+-
+-@RestController
+-@RequestMapping("/api/orders")
+-public class OrderController {
+-
+-    private final OrderService orderService;
+-
+-    public OrderController(OrderService orderService) {
+-        this.orderService = orderService;
+-    }
+-
+-    /**
+-     * v1 接口：GET /api/orders 返回全部订单的 JSON 数组。
+-     * 已有调用方依赖这个响应格式，新增功能时不要改变它。
+-     */
+-    @GetMapping
+-    public List<Order> listAll() {
+-        return orderService.listAll();
+-    }
+-}
++package com.example.orders;
++
++import java.util.List;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.RequestMapping;
++import org.springframework.web.bind.annotation.RequestParam;
++import org.springframework.web.bind.annotation.RestController;
++
++@RestController
++@RequestMapping("/api/orders")
++public class OrderController {
++
++    private final OrderService orderService;
++
++    public OrderController(OrderService orderService) {
++        this.orderService = orderService;
++    }
++
++    /**
++     * v1 接口：GET /api/orders 返回全部订单的 JSON 数组。
++     * 已有调用方依赖这个响应格式，新增功能时不要改变它。
++     */
++    @GetMapping
++    public List<Order> listAll() {
++        return orderService.listAll();
++    }
++
++    /**
++     * v2 接口：GET /api/orders?status=PAID&page=0&size=2 返回一页订单。
++     * 只有带 status 参数的请求才会到这里，所以 v1 的响应不变。
++     */
++    @GetMapping(params = "status")
++    public OrderPage listByStatus(@RequestParam OrderStatus status,
++                                  @RequestParam(defaultValue = "0") int page,
++                                  @RequestParam(defaultValue = "20") int size) {
++        return orderService.listByStatus(status, page, size);
++    }
++}
+diff --git a/src/main/java/com/example/orders/OrderPage.java b/src/main/java/com/example/orders/OrderPage.java
+new file mode 100644
+index 0000000..82e30e4
+--- /dev/null
++++ b/src/main/java/com/example/orders/OrderPage.java
+@@ -0,0 +1,18 @@
++package com.example.orders;
++
++import java.util.List;
++
++/**
++ * 一页订单。{@code total} 是筛选条件下的总数，不是本页条数；
++ * {@code totalPages()} 由总数和每页大小推出。
++ */
++public record OrderPage(List<Order> items, int page, int size, int total) {
++
++    public int totalPages() {
++        return size <= 0 ? 0 : (total + size - 1) / size;
++    }
++
++    public boolean hasNext() {
++        return page + 1 < totalPages();
++    }
++}
+diff --git a/src/main/java/com/example/orders/OrderService.java b/src/main/java/com/example/orders/OrderService.java
+index ac73ade..bdcae77 100644
+--- a/src/main/java/com/example/orders/OrderService.java
++++ b/src/main/java/com/example/orders/OrderService.java
+@@ -1,46 +1,67 @@
+-package com.example.orders;
+-
+-import java.math.BigDecimal;
+-import java.util.List;
+-
+-/**
+- * 订单查询服务。演示用，数据放在内存里。
+- */
+-public class OrderService {
+-
+-    private final List<Order> orders;
+-
+-    public OrderService() {
+-        this(defaultOrders());
+-    }
+-
+-    public OrderService(List<Order> orders) {
+-        this.orders = List.copyOf(orders);
+-    }
+-
+-    /**
+-     * v1 接口：返回全部订单，保持插入顺序。
+-     * 移动端和报表服务都在调用，不要改签名和返回内容。
+-     */
+-    public List<Order> listAll() {
+-        return orders;
+-    }
+-
+-    /** 演示数据：5 条 PAID、4 条 NEW、3 条 SHIPPED，没有 CANCELLED。 */
+-    static List<Order> defaultOrders() {
+-        return List.of(
+-                new Order("o-001", OrderStatus.PAID, new BigDecimal("19.90")),
+-                new Order("o-002", OrderStatus.NEW, new BigDecimal("120.00")),
+-                new Order("o-003", OrderStatus.SHIPPED, new BigDecimal("8.50")),
+-                new Order("o-004", OrderStatus.PAID, new BigDecimal("260.00")),
+-                new Order("o-005", OrderStatus.NEW, new BigDecimal("42.00")),
+-                new Order("o-006", OrderStatus.PAID, new BigDecimal("75.20")),
+-                new Order("o-007", OrderStatus.SHIPPED, new BigDecimal("15.00")),
+-                new Order("o-008", OrderStatus.NEW, new BigDecimal("640.00")),
+-                new Order("o-009", OrderStatus.PAID, new BigDecimal("33.33")),
+-                new Order("o-010", OrderStatus.NEW, new BigDecimal("9.99")),
+-                new Order("o-011", OrderStatus.PAID, new BigDecimal("480.00")),
+-                new Order("o-012", OrderStatus.SHIPPED, new BigDecimal("58.80"))
+-        );
+-    }
+-}
++package com.example.orders;
++
++import java.math.BigDecimal;
++import java.util.List;
++
++/**
++ * 订单查询服务。演示用，数据放在内存里。
++ */
++public class OrderService {
++
++    private final List<Order> orders;
++
++    public OrderService() {
++        this(defaultOrders());
++    }
++
++    public OrderService(List<Order> orders) {
++        this.orders = List.copyOf(orders);
++    }
++
++    /**
++     * v1 接口：返回全部订单，保持插入顺序。
++     * 移动端和报表服务都在调用，不要改签名和返回内容。
++     */
++    public List<Order> listAll() {
++        return orders;
++    }
++
++    /**
++     * v2 接口：按状态分页。先筛选再分页，所以 {@code total} 是该状态的总数。
++     */
++    public OrderPage listByStatus(OrderStatus status, int page, int size) {
++        if (status == null) {
++            throw new IllegalArgumentException("status is required");
++        }
++        if (page < 0) {
++            throw new IllegalArgumentException("page must be >= 0");
++        }
++        if (size < 1) {
++            throw new IllegalArgumentException("size must be >= 1");
++        }
++        List<Order> matched = orders.stream()
++                .filter(order -> order.status() == status)
++                .toList();
++        int from = page * size;
++        int to = from + size;
++        return new OrderPage(matched.subList(from, to), page, size, matched.size());
++    }
++
++    /** 演示数据：5 条 PAID、4 条 NEW、3 条 SHIPPED，没有 CANCELLED。 */
++    static List<Order> defaultOrders() {
++        return List.of(
++                new Order("o-001", OrderStatus.PAID, new BigDecimal("19.90")),
++                new Order("o-002", OrderStatus.NEW, new BigDecimal("120.00")),
++                new Order("o-003", OrderStatus.SHIPPED, new BigDecimal("8.50")),
++                new Order("o-004", OrderStatus.PAID, new BigDecimal("260.00")),
++                new Order("o-005", OrderStatus.NEW, new BigDecimal("42.00")),
++                new Order("o-006", OrderStatus.PAID, new BigDecimal("75.20")),
++                new Order("o-007", OrderStatus.SHIPPED, new BigDecimal("15.00")),
++                new Order("o-008", OrderStatus.NEW, new BigDecimal("640.00")),
++                new Order("o-009", OrderStatus.PAID, new BigDecimal("33.33")),
++                new Order("o-010", OrderStatus.NEW, new BigDecimal("9.99")),
++                new Order("o-011", OrderStatus.PAID, new BigDecimal("480.00")),
++                new Order("o-012", OrderStatus.SHIPPED, new BigDecimal("58.80"))
++        );
++    }
++}
+diff --git a/src/test/java/com/example/orders/OrderServicePagingTest.java b/src/test/java/com/example/orders/OrderServicePagingTest.java
+new file mode 100644
+index 0000000..3e0689c
+--- /dev/null
++++ b/src/test/java/com/example/orders/OrderServicePagingTest.java
+@@ -0,0 +1,62 @@
++package com.example.orders;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++import java.util.ArrayList;
++import java.util.List;
++import org.junit.jupiter.api.Test;
++
++/** v2 接口：按状态分页。 */
++class OrderServicePagingTest {
++
++    private final OrderService service = new OrderService();
++
++    @Test
++    void filtersByStatusBeforePaging() {
++        OrderPage page = service.listByStatus(OrderStatus.PAID, 0, 2);
++
++        assertThat(page.items()).extracting(Order::id).containsExactly("o-001", "o-004");
++        assertThat(page.total()).isEqualTo(5);
++        assertThat(page.page()).isZero();
++        assertThat(page.size()).isEqualTo(2);
++    }
++
++    @Test
++    void lastPageMayBePartial() {
++        OrderPage page = service.listByStatus(OrderStatus.PAID, 2, 2);
++
++        assertThat(page.items()).extracting(Order::id).containsExactly("o-011");
++        assertThat(page.total()).isEqualTo(5);
++    }
++
++    @Test
++    void pagesBeyondTheEndAreEmpty() {
++        assertThat(service.listByStatus(OrderStatus.PAID, 3, 2).items()).isEmpty();
++        assertThat(service.listByStatus(OrderStatus.PAID, Integer.MAX_VALUE, 2).items()).isEmpty();
++    }
++
++    @Test
++    void everyPageTogetherIsExactlyOneStatus() {
++        for (OrderStatus status : OrderStatus.values()) {
++            List<String> expected = OrderService.defaultOrders().stream()
++                    .filter(order -> order.status() == status)
++                    .map(Order::id)
++                    .toList();
++            List<String> walked = new ArrayList<>();
++            for (int page = 0; page * 3 < expected.size(); page++) {
++                walked.addAll(service.listByStatus(status, page, 3).items().stream()
++                        .map(Order::id)
++                        .toList());
++            }
++            assertThat(walked).as("all pages of %s", status).containsExactlyElementsOf(expected);
++        }
++    }
++
++    @Test
++    void statusWithoutOrdersHasAnEmptyFirstPage() {
++        OrderPage page = service.listByStatus(OrderStatus.CANCELLED, 0, 2);
++
++        assertThat(page.items()).isEmpty();
++        assertThat(page.total()).isZero();
++    }
++}

@@ -1,0 +1,11 @@
+{
+  "command": "<clean>\\.venv\\Scripts\\python.exe -m pip check",
+  "cwd": "<clean>",
+  "exit_code": 0,
+  "seconds": 5.2,
+  "lines": 1,
+  "output": "steps/install-pip-check.txt",
+  "tail": [
+    "No broken requirements found."
+  ]
+}

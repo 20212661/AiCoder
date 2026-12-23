@@ -1,0 +1,12 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "node": "v26.12.1",
+  "npm": "11.20.0",
+  "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+  "maven": "Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)",
+  "maven_wrapper": "distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip",
+  "spring_boot": "3.5.16 (spring-boot-starter-parent)",
+  "git": "git version 2.56.1.windows.1",
+  "head": "0817b128a8c03dbf049466ee78557c035c12a256"
+}

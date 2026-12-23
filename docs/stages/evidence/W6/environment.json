@@ -1,0 +1,16 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "packages": {
+    "langgraph": "1.3.3",
+    "pytest": "9.2.0",
+    "litellm": "1.113.5",
+    "GitPython": "3.2.1",
+    "ruff": "0.17.7",
+    "flake8": "not installed"
+  },
+  "git": "git version 2.56.1.windows.1",
+  "head": "0817b128a8c03dbf049466ee78557c035c12a256",
+  "api_key_in_environment": [],
+  "settings_file": false
+}

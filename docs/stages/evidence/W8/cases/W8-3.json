@@ -1,0 +1,144 @@
+{
+  "result": "通过",
+  "conditions": {
+    "每段从干净样例连续两轮": {
+      "1": 2,
+      "2": 2,
+      "3": 2
+    },
+    "各轮结论": [
+      {
+        "group": "all",
+        "demo": "1",
+        "passed": true,
+        "checks": 9,
+        "failed_checks": [],
+        "status": "succeeded",
+        "exit_codes": {
+          "run": 0
+        },
+        "repair_rounds": 0,
+        "project_tests": [
+          "passed"
+        ],
+        "external_judge": 5
+      },
+      {
+        "group": "all",
+        "demo": "2",
+        "passed": true,
+        "checks": 12,
+        "failed_checks": [],
+        "status": "succeeded",
+        "exit_codes": {
+          "run": 0
+        },
+        "repair_rounds": 1,
+        "project_tests": [
+          "failed",
+          "passed"
+        ],
+        "external_judge": 5
+      },
+      {
+        "group": "all",
+        "demo": "3",
+        "passed": true,
+        "checks": 9,
+        "failed_checks": [],
+        "status": {
+          "process_2": "failed"
+        },
+        "exit_codes": {
+          "process_1": 137,
+          "process_2": 1
+        },
+        "repair_rounds": null,
+        "project_tests": [],
+        "external_judge": null
+      },
+      {
+        "group": "all",
+        "demo": "1",
+        "passed": true,
+        "checks": 9,
+        "failed_checks": [],
+        "status": "succeeded",
+        "exit_codes": {
+          "run": 0
+        },
+        "repair_rounds": 0,
+        "project_tests": [
+          "passed"
+        ],
+        "external_judge": 5
+      },
+      {
+        "group": "all",
+        "demo": "2",
+        "passed": true,
+        "checks": 12,
+        "failed_checks": [],
+        "status": "succeeded",
+        "exit_codes": {
+          "run": 0
+        },
+        "repair_rounds": 1,
+        "project_tests": [
+          "failed",
+          "passed"
+        ],
+        "external_judge": 5
+      },
+      {
+        "group": "all",
+        "demo": "3",
+        "passed": true,
+        "checks": 9,
+        "failed_checks": [],
+        "status": {
+          "process_2": "failed"
+        },
+        "exit_codes": {
+          "process_1": 137,
+          "process_2": 1
+        },
+        "repair_rounds": null,
+        "project_tests": [],
+        "external_judge": null
+      },
+      {
+        "group": "negative",
+        "demo": "4",
+        "passed": true,
+        "checks": 6,
+        "failed_checks": [],
+        "status": "failed",
+        "exit_codes": {
+          "run": 1
+        },
+        "repair_rounds": 1,
+        "project_tests": [
+          "failed"
+        ],
+        "external_judge": 2
+      }
+    ],
+    "冲突演示以保护用户修改为成功": [
+      "line one\nline two\nedited by the user while the agent was down\n",
+      "line one\nline two\nedited by the user while the agent was down\n"
+    ]
+  },
+  "release_scope": {
+    "in": [
+      "Python 后端与 CLI（含 aicoder exec、脚本模型、评测的判定器自测与无密钥回归）",
+      "TUI（aicoder-tui）",
+      "Java 任务服务（aicoder-server，单机、只接受登记的本地样例）"
+    ],
+    "out": [
+      "真实模型的评测与 A/B 实验（H18）：未运行，没有任何数字",
+      "真实模型的评测与通过率：本阶段只做过一次冒烟（一次调用成功返回），不是评测",
+      "Linux / macOS：本机只在 Windows 11 上验证过"
+    ]
+  }
+}

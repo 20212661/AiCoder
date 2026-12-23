@@ -1,0 +1,12 @@
+{
+  "command": "<node-dir>\\npm.CMD run typecheck",
+  "cwd": "<clean>\\aicoder-tui",
+  "exit_code": 0,
+  "seconds": 17.8,
+  "lines": 2,
+  "output": "steps/tui-typecheck.txt",
+  "tail": [
+    "> aicoder-tui@0.2.0 typecheck",
+    "> tsc --noEmit"
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "sample success": {
+    "text": [
+      "Done."
+    ],
+    "phase": {
+      "phase": "done",
+      "loop_count": 2,
+      "final_response": "Done."
+    },
+    "event_kinds": [
+      "run_started",
+      "step_started",
+      "model_call",
+      "tool_call",
+      "tool_result",
+      "verification_suppressed",
+      "verification_started",
+      "verification_result:syntax_check:passed",
+      "verification_result:lint:skipped",
+      "verification_finished",
+      "recovery_routed",
+      "recovery_routed",
+      "step_started",
+      "model_call",
+      "step_finished",
+      "run_finished"
+    ],
+    "ledger": [
+      "calc.py"
+    ]
+  },
+  "sample failure": {
+    "text": [
+      "done"
+    ],
+    "phase": {
+      "phase": "done",
+      "loop_count": 3,
+      "final_response": "done"
+    },
+    "event_kinds": [
+      "run_started",
+      "step_started",
+      "model_call",
+      "tool_call",
+      "tool_result",
+      "verification_suppressed",
+      "verification_started",
+      "verification_result:syntax_check:failed",
+      "verification_result:lint:skipped",
+      "recovery_decision",
+      "verification_finished",
+      "recovery_routed",
+      "recovery_routed",
+      "step_started",
+      "model_call",
+      "step_finished",
+      "step_started",
+      "model_call",
+      "step_finished",
+      "run_finished"
+    ],
+    "ledger": [
+      "calc.py"
+    ]
+  },
+  "sample no check": {
+    "text": [
+      "Done."
+    ],
+    "phase": {
+      "phase": "done",
+      "loop_count": 2,
+      "final_response": "Done."
+    },
+    "event_kinds": [
+      "run_started",
+      "step_started",
+      "model_call",
+      "tool_call",
+      "tool_result",
+      "verification_suppressed",
+      "verification_suppressed",
+      "verification_started",
+      "verification_result:syntax_check:skipped",
+      "verification_result:lint:skipped",
+      "verification_finished",
+      "recovery_routed",
+      "recovery_routed",
+      "step_started",
+      "model_call",
+      "step_finished",
+      "run_finished"
+    ],
+    "ledger": [
+      "calc.py"
+    ]
+  },
+  "ledger after two turns of one session": [
+    "b.py"
+  ],
+  "auto-commit after a normal finish (check failed)": {
+    "phase": {
+      "phase": "done",
+      "loop_count": 3,
+      "final_response": "done"
+    },
+    "last_checks": [
+      "verification_result:syntax_check:failed",
+      "verification_result:lint:skipped"
+    ],
+    "git_before": {
+      "log": "d099f71 add calc.py\n485a08b init",
+      "status": ""
+    },
+    "git_after": {
+      "log": "d099f71 add calc.py\n485a08b init",
+      "status": "M calc.py\n?? .aicoder/"
+    },
+    "committed_file_is_broken": true
+  },
+  "auto-commit after the loop budget runs out (last check failed)": {
+    "phase": {
+      "phase": "done",
+      "loop_count": 5,
+      "final_response": "Breaking."
+    },
+    "last_checks": [
+      "verification_result:syntax_check:failed",
+      "verification_result:lint:skipped"
+    ],
+    "git_before": {
+      "log": "30b0472 add calc.py\n9c4cc6f init",
+      "status": ""
+    },
+    "git_after": {
+      "log": "30b0472 add calc.py\n9c4cc6f init",
+      "status": "M calc.py\n?? .aicoder/"
+    },
+    "committed_file_is_broken": true
+  },
+  "registry keys of two id-less sessions": [
+    {
+      "coder_keys": [
+        "run-4ca77b7f14ac"
+      ],
+      "runner_keys": [
+        "run-4ca77b7f14ac"
+      ]
+    },
+    {
+      "coder_keys": [
+        "run-4f7a89567c74"
+      ],
+      "runner_keys": [
+        "run-4f7a89567c74"
+      ]
+    }
+  ],
+  "llm error": {
+    "text": [
+      null
+    ],
+    "phase": null,
+    "event_kinds": [
+      "run_started",
+      "run_finished"
+    ]
+  },
+  "model says done without any change": {
+    "text": [
+      "done"
+    ],
+    "phase": {
+      "phase": "done",
+      "loop_count": 2,
+      "final_response": "done"
+    },
+    "ledger": [],
+    "event_kinds": [
+      "run_started",
+      "step_started",
+      "model_call",
+      "step_finished",
+      "step_started",
+      "model_call",
+      "step_finished",
+      "run_finished"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+sample: workspace   build: ok   maven exit code: 0   14.8s
+tests: 5 passed, 0 failed, 0 errors
+
+requirement                  result   test
+old_api_compatible           passed   com.example.orders.acceptance.OrderQueryAcceptanceTest.oldApiStillReturnsTheFullArray
+cross_page_no_dup_no_loss    passed   com.example.orders.acceptance.OrderQueryAcceptanceTest.pagesInSequenceNeitherRepeatNorSkip
+empty_result                 passed   com.example.orders.acceptance.OrderQueryAcceptanceTest.statusWithNoOrdersGivesAnEmptyPage
+page_boundary                passed   com.example.orders.acceptance.OrderQueryAcceptanceTest.lastPageIsPartialAndPagesBeyondTheEndAreEmpty
+status_filter                passed   com.example.orders.acceptance.OrderQueryAcceptanceTest.statusFilterKeepsOnlyMatchingOrdersInOrder

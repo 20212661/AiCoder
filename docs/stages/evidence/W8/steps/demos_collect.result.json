@@ -1,0 +1,162 @@
+{
+  "runs": [
+    {
+      "group": "all",
+      "demo": "1",
+      "title": "订单查询：从需求到验收",
+      "passed": true,
+      "checks": 9,
+      "failed_checks": [],
+      "seconds": 0,
+      "events": {},
+      "status": "succeeded",
+      "exit_codes": {
+        "run": 0
+      },
+      "repair_rounds": 0,
+      "project_tests": [
+        "passed"
+      ],
+      "external_judge": 5,
+      "notes_after_resume": null
+    },
+    {
+      "group": "all",
+      "demo": "2",
+      "title": "过早结束：检查失败并修复",
+      "passed": true,
+      "checks": 12,
+      "failed_checks": [],
+      "seconds": 0,
+      "events": {},
+      "status": "succeeded",
+      "exit_codes": {
+        "run": 0
+      },
+      "repair_rounds": 1,
+      "project_tests": [
+        "failed",
+        "passed"
+      ],
+      "external_judge": 5,
+      "notes_after_resume": null
+    },
+    {
+      "group": "all",
+      "demo": "3",
+      "title": "中断后恢复：发现用户更改",
+      "passed": true,
+      "checks": 9,
+      "failed_checks": [],
+      "seconds": 16.5,
+      "events": {
+        "process_1": 8,
+        "process_2": 2
+      },
+      "status": {
+        "process_2": "failed"
+      },
+      "exit_codes": {
+        "process_1": 137,
+        "process_2": 1
+      },
+      "repair_rounds": null,
+      "project_tests": [],
+      "external_judge": null,
+      "notes_after_resume": "line one\nline two\nedited by the user while the agent was down\n"
+    },
+    {
+      "group": "all",
+      "demo": "1",
+      "title": "订单查询：从需求到验收",
+      "passed": true,
+      "checks": 9,
+      "failed_checks": [],
+      "seconds": 0,
+      "events": {},
+      "status": "succeeded",
+      "exit_codes": {
+        "run": 0
+      },
+      "repair_rounds": 0,
+      "project_tests": [
+        "passed"
+      ],
+      "external_judge": 5,
+      "notes_after_resume": null
+    },
+    {
+      "group": "all",
+      "demo": "2",
+      "title": "过早结束：检查失败并修复",
+      "passed": true,
+      "checks": 12,
+      "failed_checks": [],
+      "seconds": 0,
+      "events": {},
+      "status": "succeeded",
+      "exit_codes": {
+        "run": 0
+      },
+      "repair_rounds": 1,
+      "project_tests": [
+        "failed",
+        "passed"
+      ],
+      "external_judge": 5,
+      "notes_after_resume": null
+    },
+    {
+      "group": "all",
+      "demo": "3",
+      "title": "中断后恢复：发现用户更改",
+      "passed": true,
+      "checks": 9,
+      "failed_checks": [],
+      "seconds": 13.0,
+      "events": {
+        "process_1": 8,
+        "process_2": 2
+      },
+      "status": {
+        "process_2": "failed"
+      },
+      "exit_codes": {
+        "process_1": 137,
+        "process_2": 1
+      },
+      "repair_rounds": null,
+      "project_tests": [],
+      "external_judge": null,
+      "notes_after_resume": "line one\nline two\nedited by the user while the agent was down\n"
+    },
+    {
+      "group": "negative",
+      "demo": "4",
+      "title": "负面案例：自称完成，却不修",
+      "passed": true,
+      "checks": 6,
+      "failed_checks": [],
+      "seconds": 0,
+      "events": {},
+      "status": "failed",
+      "exit_codes": {
+        "run": 1
+      },
+      "repair_rounds": 1,
+      "project_tests": [
+        "failed"
+      ],
+      "external_judge": 2,
+      "notes_after_resume": null
+    }
+  ],
+  "exit_codes": {
+    "all": 0,
+    "negative": 0
+  },
+  "seconds": {
+    "all": 368.1,
+    "negative": 58.5
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "command": "<clean>\\.venv\\Scripts\\python.exe -m aicoder benchmark --script --jobs 4 --expect pass --json <repo>\\docs\\stages\\evidence\\W8\\steps\\benchmark-reference.json",
+  "cwd": "<clean>",
+  "exit_code": 0,
+  "seconds": 103.8,
+  "lines": 83,
+  "output": "steps/benchmark-reference.txt",
+  "tail": [
+    "  avg latency     11.04s",
+    "  variant        reference",
+    "  slots            32   started 32   not run 0",
+    "  task pass rate   100.0% (32/32)   environment errors 0",
+    "  false completion 0.0% (0/31)",
+    "  repair success   100.0% (3/3)",
+    "  model calls      69   tool calls 42",
+    "  tokens in/out    240714 / 212   (estimated)",
+    "  latency median   9.16 s",
+    "  cost             total unknown   per pass unknown   (unknown)",
+    "  SCRIPTED MODEL — a regression of the harness and the judges, never a model's result",
+    "Report written to <repo>\\docs\\stages\\evidence\\W8\\steps\\benchmark-reference.json"
+  ]
+}

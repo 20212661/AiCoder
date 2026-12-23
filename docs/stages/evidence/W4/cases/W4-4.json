@@ -1,0 +1,417 @@
+{
+  "scenarios": {
+    "success": {
+      "goal": "fix calc.py",
+      "script": [
+        "Fixing.",
+        "Done."
+      ],
+      "cli": {
+        "run_line": "[run] succeeded — 1 file(s) changed (所有必需检查在最终版本上通过。)",
+        "usage_line": "usage: 2 model calls, 1 tool call, ~165 in / ~29 out (estimated)",
+        "status": "succeeded",
+        "changed_count": 1,
+        "final_response": "Done.",
+        "transcript": [
+          "fix calc.py",
+          "Fixing.",
+          "[edit_file]",
+          "Executing: edit_file",
+          "  Updated calc.py",
+          "[observation] Updated calc.py",
+          "Done.",
+          "Done.",
+          "[run] succeeded — 1 file(s) changed (所有必需检查在最终版本上通过。)",
+          "usage: 2 model calls, 1 tool call, ~165 in / ~29 out (estimated)"
+        ]
+      },
+      "rpc": {
+        "notifications": 15,
+        "methods": [
+          "run/started",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "verification/result",
+          "verification/result",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/finished"
+        ],
+        "seq_strictly_increasing": true,
+        "status": "succeeded",
+        "finish_reason": "checks_passed",
+        "changed_files": [
+          "calc.py"
+        ],
+        "usage": {
+          "model_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 165,
+          "output_tokens": 29,
+          "cost_usd": null,
+          "estimated": true,
+          "token_quality": "estimated",
+          "model_attempts": 2,
+          "unknown_calls": 0
+        },
+        "budget_stopped": ""
+      },
+      "event_log": {
+        "run_finished_events": 1,
+        "status": "succeeded",
+        "kinds": [
+          "budget_updated",
+          "model_call",
+          "recovery_routed",
+          "run_finished",
+          "run_started",
+          "step_finished",
+          "step_started",
+          "tool_call",
+          "tool_result",
+          "verification_finished",
+          "verification_result",
+          "verification_started",
+          "verification_suppressed"
+        ]
+      },
+      "tui": {
+        "status": "succeeded",
+        "finish_reason": "checks_passed",
+        "model_calls": 2,
+        "tool_calls": 1,
+        "changed_files": [
+          "calc.py"
+        ],
+        "usage": {
+          "model_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 165,
+          "output_tokens": 29,
+          "cost_usd": null,
+          "token_quality": "estimated",
+          "model_attempts": 2,
+          "unknown_calls": 0
+        },
+        "budget_stopped": "",
+        "panel": [
+          "■ succeeded (checks_passed) — 所有必需检查在最终版本上通过。",
+          "  1 file changed: calc.py",
+          "  checks: ✓ syntax_check",
+          "  budget: model 2/12 · tools 1/60 · time 0:00/15:00",
+          "  usage: 2 model calls, 1 tool call, ~165 in / ~29 out (estimated)"
+        ]
+      }
+    },
+    "failed": {
+      "goal": "break calc.py",
+      "script": [
+        "Breaking.",
+        "Done."
+      ],
+      "cli": {
+        "run_line": "[run] failed — 1 file(s) changed — missing: 必需检查未通过：syntax_check calc.py (必需检查再次失败，且上次提醒后工作区没有变化（同一错误、没有进展），停止重试：syntax error)",
+        "usage_line": "usage: 3 model calls, 1 tool call, ~458 in / ~28 out (estimated)",
+        "status": "failed",
+        "changed_count": 1,
+        "final_response": "done",
+        "transcript": [
+          "break calc.py",
+          "Breaking.",
+          "[write_file]",
+          "Executing: write_file",
+          "  Updated calc.py (32 bytes)",
+          "  ",
+          "  The file content was successfully saved.",
+          "[observation] Updated calc.py (32 bytes)\n\nThe file content was successfully saved.",
+          "Done.",
+          "Done.",
+          "done",
+          "done",
+          "[run] failed — 1 file(s) changed — missing: 必需检查未通过：syntax_check calc.py (必需检查再次失败，且上次提醒后工作区没有变化（同一错误、没有进展），停止重试：syntax error)",
+          "usage: 3 model calls, 1 tool call, ~458 in / ~28 out (estimated)"
+        ]
+      },
+      "rpc": {
+        "notifications": 18,
+        "methods": [
+          "run/started",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "verification/result",
+          "verification/result",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/finished"
+        ],
+        "seq_strictly_increasing": true,
+        "status": "failed",
+        "finish_reason": "checks_failed",
+        "changed_files": [
+          "calc.py"
+        ],
+        "usage": {
+          "model_calls": 3,
+          "tool_calls": 1,
+          "input_tokens": 458,
+          "output_tokens": 28,
+          "cost_usd": null,
+          "estimated": true,
+          "token_quality": "estimated",
+          "model_attempts": 3,
+          "unknown_calls": 0
+        },
+        "budget_stopped": ""
+      },
+      "event_log": {
+        "run_finished_events": 1,
+        "status": "failed",
+        "kinds": [
+          "budget_updated",
+          "model_call",
+          "recovery_decision",
+          "recovery_routed",
+          "run_finished",
+          "run_started",
+          "step_finished",
+          "step_started",
+          "tool_call",
+          "tool_result",
+          "verification_finished",
+          "verification_result",
+          "verification_started",
+          "verification_suppressed"
+        ]
+      },
+      "tui": {
+        "status": "failed",
+        "finish_reason": "checks_failed",
+        "model_calls": 3,
+        "tool_calls": 1,
+        "changed_files": [
+          "calc.py"
+        ],
+        "usage": {
+          "model_calls": 3,
+          "tool_calls": 1,
+          "input_tokens": 458,
+          "output_tokens": 28,
+          "cost_usd": null,
+          "token_quality": "estimated",
+          "model_attempts": 3,
+          "unknown_calls": 0
+        },
+        "budget_stopped": "",
+        "panel": [
+          "■ failed (checks_failed) — 必需检查再次失败，且上次提醒后工作区没有变化（同一错误、没有进展），停止重试：syntax error",
+          "  1 file changed: calc.py",
+          "  checks: ✗ syntax_check (1 failed)",
+          "  unmet: 必需检查未通过：syntax_check calc.py",
+          "  budget: model 3/12 · tools 1/60 · time 0:00/15:00",
+          "  usage: 3 model calls, 1 tool call, ~458 in / ~28 out (estimated)"
+        ]
+      }
+    },
+    "budget": {
+      "goal": "read every file",
+      "script": [
+        "Reading 0.",
+        "Reading 1.",
+        "Reading 2.",
+        "Reading 3.",
+        "Reading 4.",
+        "Reading 5."
+      ],
+      "cli": {
+        "run_line": "[run] budget_exhausted — missing: 要求修改代码，但没有任何有效变更 (循环预算用完（2/2 轮）时模型尚未结束。任务未完成。)",
+        "usage_line": "usage: 2 model calls, 2 tool calls, ~234 in / ~26 out (estimated)",
+        "status": "budget_exhausted",
+        "changed_count": 0,
+        "final_response": "Reading 1.",
+        "transcript": [
+          "read every file",
+          "Reading 0.",
+          "Executing: read_file",
+          "  1 | x",
+          "  ",
+          "  (File has 1 lines total.)",
+          "[observation]     1 | x\n\n(File has 1 lines total.)",
+          "Reading 1.",
+          "Executing: read_file",
+          "  1 | x",
+          "  ",
+          "  (File has 1 lines total.)",
+          "[observation]     1 | x\n\n(File has 1 lines total.)",
+          "[run] budget_exhausted — missing: 要求修改代码，但没有任何有效变更 (循环预算用完（2/2 轮）时模型尚未结束。任务未完成。)",
+          "usage: 2 model calls, 2 tool calls, ~234 in / ~26 out (estimated)"
+        ]
+      },
+      "rpc": {
+        "notifications": 13,
+        "methods": [
+          "run/started",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/progress",
+          "run/finished"
+        ],
+        "seq_strictly_increasing": true,
+        "status": "budget_exhausted",
+        "finish_reason": "loops_exhausted",
+        "changed_files": [],
+        "usage": {
+          "model_calls": 2,
+          "tool_calls": 2,
+          "input_tokens": 234,
+          "output_tokens": 26,
+          "cost_usd": null,
+          "estimated": true,
+          "token_quality": "estimated",
+          "model_attempts": 2,
+          "unknown_calls": 0
+        },
+        "budget_stopped": "model_calls"
+      },
+      "event_log": {
+        "run_finished_events": 1,
+        "status": "budget_exhausted",
+        "kinds": [
+          "budget_exhausted",
+          "budget_updated",
+          "model_call",
+          "recovery_routed",
+          "run_finished",
+          "run_started",
+          "step_started",
+          "tool_call",
+          "tool_result"
+        ]
+      },
+      "tui": {
+        "status": "budget_exhausted",
+        "finish_reason": "loops_exhausted",
+        "model_calls": 2,
+        "tool_calls": 2,
+        "changed_files": [],
+        "usage": {
+          "model_calls": 2,
+          "tool_calls": 2,
+          "input_tokens": 234,
+          "output_tokens": 26,
+          "cost_usd": null,
+          "token_quality": "estimated",
+          "model_attempts": 2,
+          "unknown_calls": 0
+        },
+        "budget_stopped": "model_calls",
+        "panel": [
+          "■ budget_exhausted (loops_exhausted) — 循环预算用完（2/2 轮）时模型尚未结束。任务未完成。",
+          "  no files changed",
+          "  unmet: 要求修改代码，但没有任何有效变更",
+          "  budget: model 2/2 · tools 2/60 · time 0:00/15:00 · stopped by model-call budget",
+          "  usage: 2 model calls, 2 tool calls, ~234 in / ~26 out (estimated)"
+        ]
+      }
+    }
+  },
+  "agree": {
+    "success": {
+      "status": true,
+      "changed_files": true,
+      "usage": true,
+      "budget_stopped": true,
+      "one_terminal_event": true,
+      "seq_strictly_increasing": true
+    },
+    "failed": {
+      "status": true,
+      "changed_files": true,
+      "usage": true,
+      "budget_stopped": true,
+      "one_terminal_event": true,
+      "seq_strictly_increasing": true
+    },
+    "budget": {
+      "status": true,
+      "changed_files": true,
+      "usage": true,
+      "budget_stopped": true,
+      "one_terminal_event": true,
+      "seq_strictly_increasing": true
+    }
+  },
+  "replayed_and_late_events": {
+    "events_in_run_a": 19,
+    "notifications_first_pass": 15,
+    "notifications_when_replayed": 15,
+    "counts_after_replay": {
+      "model_calls": [
+        2,
+        2
+      ],
+      "tool_calls": [
+        1,
+        1
+      ]
+    },
+    "usage_once": {
+      "model_calls": 2,
+      "tool_calls": 1,
+      "input_tokens": 165,
+      "output_tokens": 29,
+      "cost_usd": null,
+      "estimated": true,
+      "token_quality": "estimated",
+      "model_attempts": 2,
+      "unknown_calls": 0
+    },
+    "usage_after_replay": {
+      "model_calls": 2,
+      "tool_calls": 1,
+      "input_tokens": 165,
+      "output_tokens": 29,
+      "cost_usd": null,
+      "estimated": true,
+      "token_quality": "estimated",
+      "model_attempts": 2,
+      "unknown_calls": 0
+    },
+    "late_notification": {
+      "method": "run/progress",
+      "run_id": "run-fc753b6bc6bf",
+      "seq": 17
+    },
+    "current_run_first_notification": {
+      "run_id": "run-4685eeb02ada",
+      "seq": 1
+    },
+    "how_the_tui_tells_them_apart": "(run_id, seq): a different run_id is a late arrival; a seq not above the last applied one is a replay",
+    "tui_side": "aicoder-tui/tests/runFixtures.test.ts replays every fixture twice, interleaved with a late progress event of the run before, and ends where the clean replay does",
+    "usage_counts_not_doubled": true
+  }
+}

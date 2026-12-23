@@ -1,0 +1,267 @@
+{
+  "command": "mvn -B -o -f aicoder-server/pom.xml test",
+  "exit_code": 0,
+  "tests": 37,
+  "passed": 37,
+  "cases": [
+    {
+      "class": "CancelTest",
+      "name": "aSuccessThatArrivesAfterTheCancelIsNotAccepted",
+      "seconds": 1.348,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "CancelTest",
+      "name": "cancellingAQueuedTaskStartsNothing",
+      "seconds": 1.135,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "CancelTest",
+      "name": "aFinishedTaskCannotBeCancelledAndAnUnknownOneIsNotFound",
+      "seconds": 0.074,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "CancelTest",
+      "name": "theDatabaseItselfRefusesALateSuccessLine",
+      "seconds": 1.104,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "CancelTest",
+      "name": "cancellingARunningTaskEndsItsWorkerAndThenConfirmsTheCancel",
+      "seconds": 3.114,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "EventStreamVerifierTest",
+      "name": "brokenStreamsAreNamedAndNeverTrusted",
+      "seconds": 0.015,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "EventStreamVerifierTest",
+      "name": "aGoodStreamIsTrustedWhenTheExitCodeAgrees",
+      "seconds": 0.003,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "EventStreamVerifierTest",
+      "name": "theLineKeepsWhatTheWorkerWrote",
+      "seconds": 0.001,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "EventStreamVerifierTest",
+      "name": "anEmptyStreamHasNoTerminalState",
+      "seconds": 0.003,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "EventStreamVerifierTest",
+      "name": "aBrokenLineStopsTheStoringOfEverythingAfterIt",
+      "seconds": 0.002,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "EventStreamVerifierTest",
+      "name": "noTerminalStateIsAnInterruptionNotAFailure",
+      "seconds": 0.001,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "IdempotencyTest",
+      "name": "theKeyMayComeFromTheHeaderAndIsOtherwiseRequired",
+      "seconds": 0.056,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "IdempotencyTest",
+      "name": "theSameKeyWithADifferentRequestIsAConflictAndStartsNothing",
+      "seconds": 0.098,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "IdempotencyTest",
+      "name": "tenIdenticalRequestsAtOnceMakeOneTaskAndStartOneWorker",
+      "seconds": 0.08,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "InterruptedTest",
+      "name": "aStreamThatBreaksTheContractIsNotTrusted",
+      "seconds": 0.057,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "InterruptedTest",
+      "name": "aWorkerThatEndsWithoutATerminalStateIsInterruptedAndNotResubmitted",
+      "seconds": 2.067,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "InterruptedTest",
+      "name": "afterARestartWhatWasLeftIsInterruptedAndAnOrphanedWorkerIsEnded",
+      "seconds": 0.238,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "InterruptedTest",
+      "name": "anExitCodeThatDisagreesWithTheTerminalStateIsNotTrusted",
+      "seconds": 0.058,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "IsolationCapacityTest",
+      "name": "aFullQueueRefusesATaskOutrightAndLeavesNothingBehind",
+      "seconds": 0.176,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "IsolationCapacityTest",
+      "name": "anUnregisteredWorkspaceIsRefusedAndStartsNothing",
+      "seconds": 0.062,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "IsolationCapacityTest",
+      "name": "aWorkspaceHoldsOneActiveTask",
+      "seconds": 0.112,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "IsolationCapacityTest",
+      "name": "twoSamplesRunAtOnceAndTheirOutputsStayApart",
+      "seconds": 0.085,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "RealWorkerTest",
+      "name": "aRealSuccessLineFromAnotherRunCannotEndACancelledTask",
+      "seconds": 6.872,
+      "passed": true,
+      "worker": "real Python"
+    },
+    {
+      "class": "RealWorkerTest",
+      "name": "successIsThePythonTerminalStateAndNothingElse",
+      "seconds": 3.479,
+      "passed": true,
+      "worker": "real Python"
+    },
+    {
+      "class": "RealWorkerTest",
+      "name": "aWorkerThatCrashesIsInterrupted",
+      "seconds": 5.224,
+      "passed": true,
+      "worker": "real Python"
+    },
+    {
+      "class": "RealWorkerTest",
+      "name": "aWorkerKilledFromOutsideLeavesNoTerminalStateAndIsInterrupted",
+      "seconds": 9.181,
+      "passed": true,
+      "worker": "real Python"
+    },
+    {
+      "class": "RealWorkerTest",
+      "name": "tenIdenticalRequestsStartOnePythonWorker",
+      "seconds": 3.643,
+      "passed": true,
+      "worker": "real Python"
+    },
+    {
+      "class": "RealWorkerTest",
+      "name": "aWorkerWithoutAScriptNeedsAKeyAndSaysSo",
+      "seconds": 1.19,
+      "passed": true,
+      "worker": "real Python"
+    },
+    {
+      "class": "RealWorkerTest",
+      "name": "aCancelAsksTheWorkerToStopAndItStopsAtItsNextSafePoint",
+      "seconds": 9.523,
+      "passed": true,
+      "worker": "real Python"
+    },
+    {
+      "class": "ServiceRestartTest",
+      "name": "aServiceThatIsKilledAndRestartedMarksWhatWasRunningAsInterruptedAndEndsTheOrphan",
+      "seconds": 15.325,
+      "passed": true,
+      "worker": "real Python"
+    },
+    {
+      "class": "SseResumeTest",
+      "name": "reconnectAfterTheThirdEventResumesWithoutGapsOrRepeats",
+      "seconds": 0.088,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "SseResumeTest",
+      "name": "aLateReconnectReplaysWhatWasMissedAndThenEnds",
+      "seconds": 0.113,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "SseResumeTest",
+      "name": "anUnknownTaskAndABadCursorAreErrorsInJson",
+      "seconds": 0.019,
+      "passed": true,
+      "worker": "fake"
+    },
+    {
+      "class": "ProcessesTest",
+      "name": "aProcessThatIsAlreadyGoneIsNotCounted",
+      "seconds": 0.01,
+      "passed": true,
+      "worker": "real processes"
+    },
+    {
+      "class": "ProcessesTest",
+      "name": "aRememberedProcessThatIsStillAliveIsEnded",
+      "seconds": 0.081,
+      "passed": true,
+      "worker": "real processes"
+    },
+    {
+      "class": "ProcessesTest",
+      "name": "killTreeEndsTheChildrenBeforeTheParentSoNoneIsOrphaned",
+      "seconds": 0.112,
+      "passed": true,
+      "worker": "real processes"
+    },
+    {
+      "class": "ProcessesTest",
+      "name": "aPidThatNowBelongsToSomebodyElseIsLeftAlone",
+      "seconds": 0.002,
+      "passed": true,
+      "worker": "real processes"
+    }
+  ]
+}

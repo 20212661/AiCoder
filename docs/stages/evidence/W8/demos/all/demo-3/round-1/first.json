@@ -1,0 +1,15 @@
+[
+  {
+    "text": "Appending the line.",
+    "calls": [
+      {
+        "tool": "edit_file",
+        "params": {
+          "path": "notes.txt",
+          "search": "line two\n",
+          "replace": "line two\nwritten by the agent\n"
+        }
+      }
+    ]
+  }
+]

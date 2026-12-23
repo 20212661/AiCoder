@@ -1,0 +1,33 @@
+# TUI 检查（W1 未改动 TUI，按合并前检查清单执行）
+
+环境：Node v26.12.1，依赖用 npm ci 安装（aicoder-tui/node_modules，已被 gitignore）
+
+## npm run typecheck
+~~~
+> aicoder-tui@0.2.0 typecheck
+> tsc --noEmit
+EXIT=0
+~~~
+
+## npm test
+~~~
+ ✓ tests/approvalStore.test.ts (5 tests) 10ms
+ ✓ tests/planStore.test.ts (4 tests) 11ms
+ ✓ tests/rpcClient.test.ts (7 tests) 14ms
+ ✓ tests/chatStore.test.ts (7 tests) 27ms
+ ✓ tests/markdown.test.ts (13 tests) 37ms
+ ✓ tests/configStore.test.ts (6 tests) 10ms
+ Test Files  6 passed (6)
+      Tests  42 passed (42)
+EXIT=0
+~~~
+
+## npm run build
+~~~
+CLI Building entry: src/index.tsx
+ESM Build start
+ESM ⚡️ Build success in 46ms
+DTS Build start
+DTS ⚡️ Build success in 2478ms
+EXIT=0
+~~~

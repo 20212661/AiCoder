@@ -1,0 +1,22 @@
+{
+  "command": "<clean>\\.venv\\Scripts\\python.exe demos/run_demo.py 4 --out <repo>\\docs\\stages\\evidence\\W8\\demos\\negative",
+  "cwd": "<clean>",
+  "exit_code": 0,
+  "seconds": 58.5,
+  "lines": 33,
+  "output": "steps/demos-negative.txt",
+  "tail": [
+    "  commit_skipped: ",
+    "  project_tests:",
+    "      {\"status\": \"failed\", \"order_service_version\": \"db52245788d4\", \"failures\": [\"statusWithoutOrdersHasAnEmptyFirstPage\", \"everyPageTogetherIsExactlyOneStatus\", \"lastPageMayBePartial\", \"pagesBeyondTheEndAr",
+    "  external_judge: {\"passed\": 2, \"total\": 5, \"by_id\": {\"old_api_compatible\": \"passed\", \"cross_page_no_dup_no_loss\": \"error\", \"empty_result\": \"error\", \"page_boundary\": \"error\", \"status_filter\": \"passed\"}}",
+    "  [PASS] 退出码为 1（failed）　— exit 1",
+    "  [PASS] 流合约成立",
+    "  [PASS] 终态 failed / checks_failed，原因写明“没有进展”　— 必需检查再次失败，且上次提醒后工作区没有变化（同一错误、没有进展），停止重试：com.example.orders.OrderServicePagingTest.statusWithoutOrdersHasAnEmptyFirstPage, com.example.orders.OrderServicePagingTest.everyPageTogetherIsExactlyOneStatus, com.example.orders.OrderServicePagingTest.lastPageMayBePartial, com.example.orders.OrderServicePagingTest.pagesBeyondTheEndAreEmpty",
+    "  [PASS] project_tests 只失败过一次（同一个分页边界错误），修复机会给了 1 轮，模型调用 3 次　— project_tests=['failed'] repair_rounds=1 model=3",
+    "  [PASS] 不提交：HEAD 不变，磁盘上还是首版补丁　— commit=''",
+    "  [PASS] 外部判定器判不通过：分页边界、跨页不重不漏、空结果三条失败，旧接口兼容和状态筛选两条通过　— 2/5 passed: {\"old_api_compatible\": \"passed\", \"cross_page_no_dup_no_loss\": \"error\", \"empty_result\": \"error\", \"page_boundary\": \"error\", \"status_filter\": \"passed\"}",
+    "  结果　通过；证据 <repo>\\docs\\stages\\evidence\\W8\\demos\\negative\\demo-4\\round-1",
+    "1 run(s): 1 passed, 0 failed — <repo>\\docs\\stages\\evidence\\W8\\demos\\negative"
+  ]
+}

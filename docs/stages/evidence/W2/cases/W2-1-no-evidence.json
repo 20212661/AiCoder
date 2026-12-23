@@ -1,0 +1,68 @@
+{
+  "status": "unverified",
+  "finish_reason": "evidence_missing",
+  "reason": "缺少检查证据，无法确认改动可用：syntax_check calc.py",
+  "final_response": "Done.",
+  "changed_files": {
+    "calc.py": "680df8de3e5c095d92660cec6dbc7bc25af0ccd1151d6666441cca6f1d19a725"
+  },
+  "unresolved_changes": 0,
+  "checks": [
+    {
+      "task_id": "syntax_check",
+      "status": "skipped",
+      "required": true,
+      "exit_code": null,
+      "reason": "not_authorized",
+      "files": {
+        "calc.py": "680df8de3e5c095d92660cec6dbc7bc25af0ccd1151d6666441cca6f1d19a725"
+      },
+      "reused": false
+    }
+  ],
+  "unmet": [
+    "缺少检查证据：syntax_check calc.py"
+  ],
+  "rejected": [],
+  "commit": "",
+  "commit_skipped": "",
+  "usage": {
+    "model_calls": 3,
+    "tool_calls": 2,
+    "input_tokens": 368,
+    "output_tokens": 40,
+    "cost_usd": null,
+    "estimated": true
+  },
+  "error": "",
+  "event_kinds": [
+    "run_started",
+    "step_started",
+    "model_call",
+    "tool_call",
+    "tool_result",
+    "verification_suppressed",
+    "verification_suppressed",
+    "verification_started",
+    "verification_result:syntax_check:skipped",
+    "verification_result:lint:skipped",
+    "verification_finished",
+    "recovery_routed",
+    "recovery_routed",
+    "step_started",
+    "model_call",
+    "tool_call",
+    "tool_result",
+    "recovery_routed",
+    "step_started",
+    "model_call",
+    "step_finished",
+    "run_finished"
+  ],
+  "terminal_events": 1,
+  "cli_lines": [
+    "[run] unverified — 1 file(s) changed — missing: 缺少检查证据：syntax_check calc.py (缺少检查证据，无法确认改动可用：syntax_check calc.py)"
+  ],
+  "warnings": [],
+  "py_compile_calls": 0
+}

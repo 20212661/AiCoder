@@ -1,0 +1,691 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "node": "v26.12.1",
+    "packages": {
+      "langgraph": "1.3.3",
+      "pytest": "9.2.0",
+      "litellm": "1.113.5"
+    },
+    "head": "0817b128a8c03dbf049466ee78557c035c12a256",
+    "run_budget_api": true
+  },
+  "budget": {
+    "default model-call cap": {
+      "status": "failed",
+      "finish_reason": "requirement_unmet",
+      "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+      "usage": {
+        "model_calls": 10,
+        "tool_calls": 8,
+        "input_tokens": 1952,
+        "output_tokens": 106,
+        "cost_usd": null,
+        "estimated": true,
+        "token_quality": "estimated",
+        "model_attempts": 10,
+        "unknown_calls": 0
+      },
+      "tool_calls_executed": 8,
+      "terminal_events": 1
+    },
+    "reminder grants a call past the cap": {
+      "status": "failed",
+      "finish_reason": "requirement_unmet",
+      "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+      "usage": {
+        "model_calls": 7,
+        "tool_calls": 5,
+        "input_tokens": 1121,
+        "output_tokens": 64,
+        "cost_usd": null,
+        "estimated": true,
+        "token_quality": "estimated",
+        "model_attempts": 7,
+        "unknown_calls": 0
+      },
+      "max_loops_in_state": 5
+    },
+    "three tool calls in one response": {
+      "status": "failed",
+      "finish_reason": "requirement_unmet",
+      "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+      "usage": {
+        "model_calls": 3,
+        "tool_calls": 3,
+        "input_tokens": 400,
+        "output_tokens": 34,
+        "cost_usd": null,
+        "estimated": true,
+        "token_quality": "estimated",
+        "model_attempts": 3,
+        "unknown_calls": 0
+      },
+      "tool_calls_executed": 3,
+      "tool_calls_counted": 3,
+      "tool_limit": null
+    },
+    "model cap set to 2, a third call is requested": {
+      "status": "budget_exhausted",
+      "finish_reason": "loops_exhausted",
+      "reason": "循环预算用完（2/2 轮）时模型尚未结束。任务未完成。",
+      "usage": {
+        "model_calls": 2,
+        "tool_calls": 2,
+        "input_tokens": 209,
+        "output_tokens": 26,
+        "cost_usd": null,
+        "estimated": true,
+        "token_quality": "estimated",
+        "model_attempts": 2,
+        "unknown_calls": 0
+      },
+      "model_calls_requested_by_script": 4,
+      "terminal_events": 1
+    },
+    "tool cap set to 1": {
+      "status": "budget_exhausted",
+      "finish_reason": "tool_calls_exhausted",
+      "reason": "工具调用预算用完（1/1 次），模型请求的其余工具调用没有执行。任务未完成。",
+      "usage": {
+        "model_calls": 2,
+        "tool_calls": 1,
+        "input_tokens": 209,
+        "output_tokens": 26,
+        "cost_usd": null,
+        "estimated": true,
+        "token_quality": "estimated",
+        "model_attempts": 2,
+        "unknown_calls": 0
+      },
+      "tool_calls_executed": 1
+    },
+    "time budget 10 s, 6 s per model call (fake clock)": {
+      "status": "budget_exhausted",
+      "finish_reason": "time_exhausted",
+      "reason": "运行时间达到上限（12/10 秒），运行停止。任务未完成。",
+      "usage": {
+        "model_calls": 2,
+        "tool_calls": 1,
+        "input_tokens": 209,
+        "output_tokens": 26,
+        "cost_usd": null,
+        "estimated": true,
+        "token_quality": "estimated",
+        "model_attempts": 2,
+        "unknown_calls": 0
+      },
+      "model_calls_requested_by_script": 4,
+      "terminal_events": 1,
+      "clock_at_end": 1012.0
+    },
+    "loop budget of 40 through the graph": {
+      "max_loops": 40,
+      "graph_steps_if_all_loops_run": 281,
+      "returned": {
+        "phase": "done",
+        "loop_count": 40,
+        "status": "budget_exhausted"
+      },
+      "model_calls_made": 40,
+      "recursion_limit_passed_explicitly": true
+    }
+  },
+  "usage": {
+    "every request fails (3 attempts)": {
+      "status": "failed",
+      "finish_reason": "llm_error",
+      "reason": "运行出错，未能完成：[test-model] API down",
+      "usage": {
+        "model_calls": 1,
+        "tool_calls": 0,
+        "input_tokens": null,
+        "output_tokens": null,
+        "cost_usd": null,
+        "estimated": false,
+        "token_quality": "unknown",
+        "model_attempts": 3,
+        "unknown_calls": 3
+      },
+      "requests_sent_to_provider": 3,
+      "model_call_events": [
+        {
+          "model": "test-model",
+          "duration_ms": 0,
+          "attempts": 3,
+          "outcome": "error",
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0
+        }
+      ],
+      "terminal_events": 1
+    },
+    "first attempt fails, second succeeds": {
+      "status": "succeeded",
+      "finish_reason": "answered",
+      "reason": "模型已作答，本任务不要求修改文件。",
+      "usage": {
+        "model_calls": 1,
+        "tool_calls": 0,
+        "input_tokens": 77,
+        "output_tokens": 1,
+        "cost_usd": null,
+        "estimated": false,
+        "token_quality": "unknown",
+        "model_attempts": 2,
+        "unknown_calls": 1
+      },
+      "requests_sent_to_provider": 2,
+      "model_call_events": [
+        {
+          "model": "test-model",
+          "duration_ms": 0,
+          "attempts": 2,
+          "outcome": "ok",
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "input_tokens": 77,
+          "output_tokens": 1,
+          "estimated": true
+        }
+      ]
+    },
+    "result without a usage record": {
+      "usage": {
+        "model_calls": 0,
+        "tool_calls": 0,
+        "input_tokens": null,
+        "output_tokens": null,
+        "cost_usd": null,
+        "estimated": false,
+        "token_quality": "unknown",
+        "model_attempts": 0,
+        "unknown_calls": 0
+      },
+      "looks_like_a_real_zero": false
+    },
+    "model_call event without token fields": {
+      "usage": {
+        "model_calls": 1,
+        "tool_calls": 0,
+        "input_tokens": null,
+        "output_tokens": null,
+        "cost_usd": null,
+        "estimated": false,
+        "token_quality": "unknown",
+        "model_attempts": 1,
+        "unknown_calls": 1
+      },
+      "trace_summary": {
+        "iterations": 1,
+        "model_calls": 1,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_ms": 5,
+        "estimated_model_calls": 0,
+        "cache_read_tokens": 0,
+        "total_cost_usd": null,
+        "tool_calls": 1,
+        "tool_failures": 0,
+        "verification_failed": 0,
+        "recovery_decisions": 0,
+        "unknown_tools": 1,
+        "model_attempts": 1,
+        "unknown_model_calls": 1,
+        "token_quality": "unknown",
+        "files_touched": []
+      }
+    },
+    "the same events replayed twice": {
+      "once": {
+        "model_calls": 1,
+        "tool_calls": 1,
+        "input_tokens": 10,
+        "output_tokens": 5,
+        "cost_usd": 0.01,
+        "estimated": false,
+        "token_quality": "measured",
+        "model_attempts": 1,
+        "unknown_calls": 0
+      },
+      "replayed": {
+        "model_calls": 1,
+        "tool_calls": 1,
+        "input_tokens": 10,
+        "output_tokens": 5,
+        "cost_usd": 0.01,
+        "estimated": false,
+        "token_quality": "measured",
+        "model_attempts": 1,
+        "unknown_calls": 0
+      }
+    },
+    "what the CLI prints after a run": {
+      "run_lines": [
+        "[run] succeeded — 1 file(s) changed (所有必需检查在最终版本上通过。)"
+      ],
+      "lines_mentioning_usage": [
+        "usage: 2 model calls, 1 tool call, ~165 in / ~29 out (estimated)"
+      ]
+    }
+  },
+  "stall": {
+    "the same search six times, same result": {
+      "status": "budget_exhausted",
+      "finish_reason": "stalled",
+      "reason": "模型连续 3 次重复同一组动作：search_files needle，结果相同，工作区版本没有变化，运行停止。任务未完成。",
+      "usage": {
+        "model_calls": 3,
+        "tool_calls": 3,
+        "input_tokens": 404,
+        "output_tokens": 54,
+        "cost_usd": null,
+        "estimated": true,
+        "token_quality": "estimated",
+        "model_attempts": 3,
+        "unknown_calls": 0
+      },
+      "identical_rounds_in_script": 6,
+      "requests_with_a_repeat_notice": [
+        2
+      ],
+      "distinct_search_results_shown": 1,
+      "requests": 3,
+      "first_result": "[search_files] Result:\na.txt\n|----\n|    1: needle here\n|----\n\n\nFound 1 matches f"
+    },
+    "the same no-op write four times": {
+      "status": "budget_exhausted",
+      "finish_reason": "stalled",
+      "reason": "模型连续 3 次重复同一组动作：write_file calc.py，结果相同，工作区版本没有变化，运行停止。任务未完成。",
+      "usage": {
+        "model_calls": 3,
+        "tool_calls": 3,
+        "input_tokens": 398,
+        "output_tokens": 78,
+        "cost_usd": null,
+        "estimated": true,
+        "token_quality": "estimated",
+        "model_attempts": 3,
+        "unknown_calls": 0
+      },
+      "model_calls": 3,
+      "file_version_changed": false,
+      "requests_with_a_repeat_notice": [
+        2
+      ]
+    }
+  },
+  "context": {
+    "read_file without end_line on a 300-line file": {
+      "file_lines": 300,
+      "lines_returned": 300,
+      "documented_default": 500
+    },
+    "four 30 KB reads in one run (CoT runner)": {
+      "window_tokens": 12000,
+      "reserve_tokens": 4096,
+      "limit_tokens": 7904,
+      "tool_trace_budget_tokens": 8000,
+      "requests": [
+        {
+          "tokens": 101,
+          "goal_present": true,
+          "tool_results": 0,
+          "tool_output_tokens": 0,
+          "tool_result_without_call": 0,
+          "tool_call_without_result": 0
+        },
+        {
+          "tokens": 7517,
+          "goal_present": true,
+          "tool_results": 1,
+          "tool_output_tokens": 7421,
+          "tool_result_without_call": 0,
+          "tool_call_without_result": 0
+        },
+        {
+          "tokens": 7517,
+          "goal_present": true,
+          "tool_results": 1,
+          "tool_output_tokens": 7421,
+          "tool_result_without_call": 0,
+          "tool_call_without_result": 0
+        },
+        {
+          "tokens": 7517,
+          "goal_present": true,
+          "tool_results": 1,
+          "tool_output_tokens": 7421,
+          "tool_result_without_call": 0,
+          "tool_call_without_result": 0
+        },
+        {
+          "tokens": 7517,
+          "goal_present": true,
+          "tool_results": 1,
+          "tool_output_tokens": 7421,
+          "tool_result_without_call": 0,
+          "tool_call_without_result": 0
+        },
+        {
+          "tokens": 7569,
+          "goal_present": true,
+          "tool_results": 1,
+          "tool_output_tokens": 7421,
+          "tool_result_without_call": 0,
+          "tool_call_without_result": 0
+        }
+      ],
+      "summary_model_calls_not_in_usage": 0,
+      "reported_model_calls": 6,
+      "status": "failed"
+    },
+    "four 30 KB reads in one run (Function Calling)": {
+      "window_tokens": 12000,
+      "reserve_tokens": 4096,
+      "limit_tokens": 7904,
+      "tool_trace_budget_tokens": 8000,
+      "requests": [
+        {
+          "tokens": 101,
+          "goal_present": true,
+          "tool_results": 0,
+          "tool_output_tokens": 0,
+          "tool_result_without_call": 0,
+          "tool_call_without_result": 0
+        },
+        {
+          "tokens": 7517,
+          "goal_present": true,
+          "tool_results": 1,
+          "tool_output_tokens": 7421,
+          "tool_result_without_call": 0,
+          "tool_call_without_result": 0
+        },
+        {
+          "tokens": 7517,
+          "goal_present": true,
+          "tool_results": 1,
+          "tool_output_tokens": 7421,
+          "tool_result_without_call": 0,
+          "tool_call_without_result": 0
+        },
+        {
+          "tokens": 7517,
+          "goal_present": true,
+          "tool_results": 1,
+          "tool_output_tokens": 7421,
+          "tool_result_without_call": 0,
+          "tool_call_without_result": 0
+        },
+        {
+          "tokens": 7517,
+          "goal_present": true,
+          "tool_results": 1,
+          "tool_output_tokens": 7421,
+          "tool_result_without_call": 0,
+          "tool_call_without_result": 0
+        },
+        {
+          "tokens": 7569,
+          "goal_present": true,
+          "tool_results": 1,
+          "tool_output_tokens": 7421,
+          "tool_result_without_call": 0,
+          "tool_call_without_result": 0
+        }
+      ],
+      "summary_model_calls_not_in_usage": 0,
+      "reported_model_calls": 6,
+      "status": "failed"
+    },
+    "history trimmed to 350 tokens (FC history)": {
+      "budget_tokens": 350,
+      "kept_roles": [
+        "user",
+        "assistant",
+        "tool"
+      ],
+      "tool_result_without_call": 0,
+      "tool_call_without_result": 0
+    },
+    "condensation keeps the last messages (FC history)": {
+      "kept_roles": [
+        "user",
+        "assistant",
+        "assistant",
+        "tool",
+        "tool",
+        "user",
+        "assistant",
+        "tool"
+      ],
+      "tool_result_without_call": 1,
+      "tool_call_without_result": 0
+    },
+    "what pack_context records about trimming": {
+      "layer_trace_keys": [
+        "chat_files_end",
+        "chat_files_start",
+        "current_end",
+        "current_start",
+        "focused_file_tokens_after",
+        "focused_file_tokens_before",
+        "history_end",
+        "history_start",
+        "policy_detail_level",
+        "policy_focused_pref",
+        "policy_include_snippets",
+        "policy_include_symbols",
+        "repo_budget_tokens",
+        "repo_count",
+        "repo_token_estimate",
+        "trims",
+        "user_input_end",
+        "user_input_start"
+      ],
+      "messages_flagged_trimmed": 6,
+      "tool_trace_budget_tokens": 8000,
+      "tool_output_tokens_sent": 10044
+    }
+  },
+  "rpc": {
+    "a succeeded run over RPC": {
+      "run_status": "succeeded",
+      "methods_in_order": [
+        "run/started",
+        "run/progress",
+        "agent/step",
+        "stream/token",
+        "stream/finalize",
+        "tool/call_started",
+        "tool/call_finished",
+        "verification/result",
+        "tool/output",
+        "run/finished"
+      ],
+      "notification_count": 33,
+      "run_level_notifications": [
+        "run/started",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "verification/result",
+        "verification/result",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/finished"
+      ],
+      "last_status_update_phase": null,
+      "notifications_carrying_the_run_status": [
+        "run/finished"
+      ],
+      "any_run_id": true,
+      "any_sequence_number": true
+    },
+    "a failed run over RPC": {
+      "run_status": "failed",
+      "methods_in_order": [
+        "run/started",
+        "run/progress",
+        "agent/step",
+        "stream/token",
+        "stream/finalize",
+        "tool/call_started",
+        "tool/call_finished",
+        "verification/result",
+        "tool/output",
+        "run/finished"
+      ],
+      "notification_count": 40,
+      "run_level_notifications": [
+        "run/started",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "verification/result",
+        "verification/result",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/finished"
+      ],
+      "last_status_update_phase": null,
+      "notifications_carrying_the_run_status": [
+        "run/finished"
+      ],
+      "any_run_id": true,
+      "any_sequence_number": true
+    },
+    "a budget-exhausted run over RPC": {
+      "run_status": "failed",
+      "methods_in_order": [
+        "run/started",
+        "run/progress",
+        "agent/step",
+        "stream/token",
+        "stream/finalize",
+        "tool/call_started",
+        "tool/call_finished",
+        "tool/output",
+        "run/finished"
+      ],
+      "notification_count": 100,
+      "run_level_notifications": [
+        "run/started",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/progress",
+        "run/finished"
+      ],
+      "last_status_update_phase": null,
+      "notifications_carrying_the_run_status": [
+        "run/finished"
+      ],
+      "any_run_id": true,
+      "any_sequence_number": true
+    },
+    "persisted event fields": {
+      "event_count": 10,
+      "fields_of_first_event": [
+        "created_at",
+        "event_id",
+        "iteration",
+        "kind",
+        "payload",
+        "run_id",
+        "seq",
+        "session_id"
+      ],
+      "kinds": [
+        "budget_updated",
+        "model_call",
+        "run_finished",
+        "run_started",
+        "step_finished",
+        "step_started"
+      ]
+    }
+  },
+  "tui": {
+    "stores": [
+      "approvalStore.ts",
+      "chatStore.ts",
+      "configStore.ts",
+      "planStore.ts",
+      "runStore.ts",
+      "runView.ts"
+    ],
+    "run_store": true,
+    "protocol_knows": [
+      "run/started",
+      "run/progress",
+      "verification/result",
+      "run/finished"
+    ],
+    "hook_wires": [
+      "run/started",
+      "run/progress",
+      "verification/result",
+      "run/finished"
+    ],
+    "status_bar_shows_usage": false,
+    "status_bar_idle_label": "ready",
+    "tests": [
+      "approvalStore.test.ts",
+      "chatStore.test.ts",
+      "configStore.test.ts",
+      "markdown.test.ts",
+      "planStore.test.ts",
+      "rpcClient.test.ts",
+      "runFixtures.test.ts",
+      "runStore.test.ts"
+    ]
+  }
+}

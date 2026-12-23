@@ -1,0 +1,30 @@
+== npm --prefix aicoder-tui run typecheck ==
+
+> aicoder-tui@0.2.0 typecheck
+> tsc --noEmit
+
+exit=0
+
+== npm --prefix aicoder-tui test ==
+ ✓ tests/markdown.test.ts (13 tests) 10ms
+ ✓ tests/rpcClient.test.ts (7 tests) 10ms
+ ✓ tests/planStore.test.ts (4 tests) 10ms
+ ✓ tests/approvalStore.test.ts (5 tests) 7ms
+ ✓ tests/chatStore.test.ts (7 tests) 17ms
+ ✓ tests/configStore.test.ts (6 tests) 7ms
+
+ Test Files  6 passed (6)
+      Tests  42 passed (42)
+   Start at  16:30:54
+   Duration  10.44s (transform 2.55s, setup 0ms, collect 11.82s, tests 61ms, environment 1ms, prepare 4.67s)
+
+
+== npm --prefix aicoder-tui run build ==
+CLI Cleaning output folder
+ESM Build start
+ESM dist\index.js     67.22 KB
+ESM dist\index.js.map 123.36 KB
+ESM ⚡️ Build success in 39ms
+DTS Build start
+DTS ⚡️ Build success in 1999ms
+DTS dist\index.d.ts 20.00 B

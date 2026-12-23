@@ -1,0 +1,43 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/tasks/62038a099d9e4f69bf09d30711a84815/cancel"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "62038a099d9e4f69bf09d30711a84815",
+      "idempotencyKey": "queued-1",
+      "workspace": "queue-target",
+      "goal": "divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。",
+      "status": "cancelled",
+      "terminal": true,
+      "finishReason": "cancelled_before_start",
+      "version": 2,
+      "pythonTaskId": null,
+      "runId": null,
+      "workerPid": null,
+      "workerStartedAt": null,
+      "exitCode": null,
+      "eventCount": 0,
+      "lastSeq": 0,
+      "lastEventKind": null,
+      "lateEventsDropped": 0,
+      "lastLateEvent": null,
+      "reason": "排队时被取消，没有启动进程。",
+      "result": null,
+      "stderrTail": null,
+      "createdAt": "2026-12-21T07:13:35.024489Z",
+      "startedAt": null,
+      "finishedAt": "2026-12-21T07:13:35.033597Z",
+      "links": {
+        "cancel": "/tasks/62038a099d9e4f69bf09d30711a84815/cancel",
+        "events": "/tasks/62038a099d9e4f69bf09d30711a84815/events",
+        "self": "/tasks/62038a099d9e4f69bf09d30711a84815"
+      }
+    }
+  }
+}

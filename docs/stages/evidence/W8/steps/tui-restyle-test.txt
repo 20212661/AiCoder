@@ -1,0 +1,26 @@
+
+> aicoder-tui@0.2.0 test
+> vitest run
+
+
+ RUN  v3.2.7 <repo>/aicoder-tui
+
+ ✓ tests/approvalStore.test.ts (5 tests) 20ms
+ ✓ tests/planStore.test.ts (4 tests) 18ms
+ ✓ tests/chatStore.test.ts (7 tests) 73ms
+ ✓ tests/markdown.test.ts (13 tests) 32ms
+ ✓ tests/rpcClient.test.ts (7 tests) 38ms
+ ✓ tests/runStore.test.ts (19 tests) 70ms
+ ✓ tests/runFixtures.test.ts (15 tests) 99ms
+ ✓ tests/configStore.test.ts (6 tests) 24ms
+ ✓ tests/layout.test.tsx (7 tests) 1044ms
+   ✓ the main layout > reads like a transcript: `>` for the user, ⏺ and ⎿ for tool calls  493ms
+   ✓ the main layout > has the input box as its only frame, with the hint line under it  317ms
+
+ Test Files  9 passed (9)
+      Tests  83 passed (83)
+   Start at  20:03:17
+   Duration  8.49s (transform 5.12s, setup 0ms, collect 15.22s, tests 1.42s, environment 6ms, prepare 11.98s)
+
+
+exit=0 seconds=17.8

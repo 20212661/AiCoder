@@ -1,0 +1,74 @@
+[
+  {
+    "name": "com.aicoder.server.engine.CancelTest",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": "17.1"
+  },
+  {
+    "name": "com.aicoder.server.engine.EventStreamVerifierTest",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": "0.068"
+  },
+  {
+    "name": "com.aicoder.server.engine.IdempotencyTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": "2.088"
+  },
+  {
+    "name": "com.aicoder.server.engine.InterruptedTest",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": "4.01"
+  },
+  {
+    "name": "com.aicoder.server.engine.IsolationCapacityTest",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": "1.829"
+  },
+  {
+    "name": "com.aicoder.server.engine.RealWorkerTest",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": "88.835"
+  },
+  {
+    "name": "com.aicoder.server.engine.ServiceRestartTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": "36.744"
+  },
+  {
+    "name": "com.aicoder.server.engine.SseResumeTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": "2.041"
+  },
+  {
+    "name": "com.aicoder.server.worker.ProcessesTest",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": "0.699"
+  }
+]

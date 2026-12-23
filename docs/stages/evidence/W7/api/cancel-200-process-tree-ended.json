@@ -1,0 +1,43 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/tasks/2d6fe37873a14fceb2fc3ec8efef2638/cancel"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "2d6fe37873a14fceb2fc3ec8efef2638",
+      "idempotencyKey": "hold-1",
+      "workspace": "hold-cancel",
+      "goal": "divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。",
+      "status": "cancelled",
+      "terminal": true,
+      "finishReason": "cancelled_by_user",
+      "version": 4,
+      "pythonTaskId": "task-a254ebc4feab",
+      "runId": "run-0c33ff0263a2",
+      "workerPid": 23520,
+      "workerStartedAt": "2026-12-21T07:13:57.810Z",
+      "exitCode": 1,
+      "eventCount": 19,
+      "lastSeq": 19,
+      "lastEventKind": "op_started",
+      "lateEventsDropped": 0,
+      "lastLateEvent": null,
+      "reason": "已取消。宽限时间 8 秒内没有停止，已结束它的进程树。进程以退出码 1 结束，最后一条入库的事件是第 19 条。 流里没有终态。",
+      "result": null,
+      "stderrTail": "stop file: <tmp>\\aicoder-w7-evidence-kbw14k43\\data\\stop\\2d6fe37873a14fceb2fc3ec8efef2638.stop (creating it asks the run to stop)\nmodel: scripted (divider-a.hold.json)\nworkspace: <tmp>\\aicoder-w7-evidence-kbw14k43\\copies\\hold-cancel\napprove: edit   budget: max_model_calls=12, max_tool_calls=60, max_repairs=2, max_seconds=900.0, max_stall_repeats=3, stall_warn_at=2\n[thought] Writing a.txt.\nExecuting: write_file\n  Created a.txt (6 bytes)\n  The file content was successfully saved.\n[observation] Created a.txt (6 bytes)\n\nThe file content was successfully saved.\n[thought] Waiting.\nExecuting: run_shell",
+      "createdAt": "2026-12-21T07:13:57.805896Z",
+      "startedAt": "2026-12-21T07:13:57.806924Z",
+      "finishedAt": "2026-12-21T07:14:08.882618Z",
+      "links": {
+        "cancel": "/tasks/2d6fe37873a14fceb2fc3ec8efef2638/cancel",
+        "events": "/tasks/2d6fe37873a14fceb2fc3ec8efef2638/events",
+        "self": "/tasks/2d6fe37873a14fceb2fc3ec8efef2638"
+      }
+    }
+  }
+}

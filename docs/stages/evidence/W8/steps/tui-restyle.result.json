@@ -1,0 +1,38 @@
+{
+  "what": "TUI typecheck / test / build after the restyle of the interface (dev environment, the repo itself)",
+  "records": {
+    "typecheck": {
+      "exit_code": 0,
+      "seconds": 5.3,
+      "tail": [
+        "> aicoder-tui@0.2.0 typecheck",
+        "> tsc --noEmit",
+        "exit=0 seconds=5.3"
+      ]
+    },
+    "test": {
+      "exit_code": 0,
+      "seconds": 17.8,
+      "tail": [
+        "✓ the main layout > has the input box as its only frame, with the hint line under it  317ms",
+        "Test Files  9 passed (9)",
+        "Tests  83 passed (83)",
+        "Start at  20:03:17",
+        "Duration  8.49s (transform 5.12s, setup 0ms, collect 15.22s, tests 1.42s, environment 6ms, prepare 11.98s)",
+        "exit=0 seconds=17.8"
+      ]
+    },
+    "build": {
+      "exit_code": 0,
+      "seconds": 17.0,
+      "tail": [
+        "ESM dist\\index.js.map 155.96 KB",
+        "ESM ⚡️ Build success in 247ms",
+        "DTS Build start",
+        "DTS ⚡️ Build success in 9022ms",
+        "DTS dist\\index.d.ts 20.00 B",
+        "exit=0 seconds=17.0"
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "cot_operation_ids_of_two_rounds": [
+    "tc_0_0",
+    "tc_1_0"
+  ],
+  "unique_per_call": true,
+  "events_without_ids": {
+    "operations_claimed": 0,
+    "second_identical_request_would_be_skipped": false
+  }
+}

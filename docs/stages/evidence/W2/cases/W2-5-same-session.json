@@ -1,0 +1,40 @@
+{
+  "run_1": {
+    "run_id": "run-e0c5f7988070",
+    "status": "failed",
+    "finish_reason": "checks_failed",
+    "changed_files": {
+      "bad.py": "178fb7808be17620f6f5ecc83a0e43c4377ed029c76736ef15fdd371e4ccce79"
+    },
+    "unmet": [
+      "必需检查未通过：syntax_check bad.py"
+    ]
+  },
+  "run_2": {
+    "run_id": "run-9f61adff5eaa",
+    "status": "succeeded",
+    "finish_reason": "checks_passed",
+    "changed_files": {
+      "good.py": "709f70d435fc02c36c82c344d104bf0340a71afd7527b309436994bac8c85b62"
+    },
+    "checks": [
+      {
+        "task_id": "syntax_check",
+        "status": "passed",
+        "required": true,
+        "exit_code": 0,
+        "reason": "",
+        "files": {
+          "good.py": "709f70d435fc02c36c82c344d104bf0340a71afd7527b309436994bac8c85b62"
+        },
+        "reused": false
+      }
+    ],
+    "unmet": [],
+    "rejected": []
+  },
+  "terminal_events": [
+    "failed",
+    "succeeded"
+  ]
+}

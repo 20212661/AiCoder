@@ -1,0 +1,25 @@
+
+> aicoder-tui@0.2.0 typecheck
+> tsc --noEmit
+
+typecheck exit=0
+ ✓ tests/approvalStore.test.ts (5 tests) 10ms
+ ✓ tests/planStore.test.ts (4 tests) 11ms
+ ✓ tests/chatStore.test.ts (7 tests) 24ms
+ ✓ tests/runStore.test.ts (19 tests) 27ms
+ ✓ tests/runFixtures.test.ts (15 tests) 44ms
+ ✓ tests/configStore.test.ts (6 tests) 6ms
+
+ Test Files  8 passed (8)
+      Tests  76 passed (76)
+   Start at  09:58:58
+   Duration  13.47s (transform 6.56s, setup 0ms, collect 18.94s, tests 157ms, environment 3ms, prepare 8.12s)
+
+test exit=0
+ESM dist\index.js     81.76 KB
+ESM dist\index.js.map 153.87 KB
+ESM ⚡️ Build success in 52ms
+DTS Build start
+DTS ⚡️ Build success in 2732ms
+DTS dist\index.d.ts 20.00 B
+build exit=0

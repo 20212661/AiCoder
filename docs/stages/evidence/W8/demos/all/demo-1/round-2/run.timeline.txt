@@ -1,0 +1,39 @@
+seq  kind               what
+------------------------------------------------------------------------------
+  1  run_started        
+  2  budget_updated     dimension=model_calls
+  3  step_started       
+  4  model_call         
+  5  assistant_thought  
+  6  tool_call          tool_name=write_file tool_call_id=call1_0
+  7  tool_call          tool_name=write_file tool_call_id=call1_1
+  8  tool_call          tool_name=write_file tool_call_id=call1_2
+  9  tool_call          tool_name=write_file tool_call_id=call1_3
+ 10  budget_updated     dimension=tool_calls
+ 11  baseline_result    check=project_tests status=passed
+ 12  op_started         op_id=call1_0
+ 13  tool_result        tool_call_id=call1_0
+ 14  run_checkpoint     
+ 15  budget_updated     dimension=tool_calls
+ 16  op_started         op_id=call1_1
+ 17  tool_result        tool_call_id=call1_1
+ 18  run_checkpoint     
+ 19  budget_updated     dimension=tool_calls
+ 20  op_started         op_id=call1_2
+ 21  tool_result        tool_call_id=call1_2
+ 22  run_checkpoint     
+ 23  budget_updated     dimension=tool_calls
+ 24  op_started         op_id=call1_3
+ 25  tool_result        tool_call_id=call1_3
+ 26  run_checkpoint     
+ 27  recovery_routed    reason=no_recovery_decisions
+ 28  budget_updated     dimension=model_calls
+ 29  step_started       
+ 30  model_call         
+ 31  step_finished      
+ 32  verification_started 
+ 33  verification_result check=project_tests status=passed
+ 34  verification_finished 
+ 35  recovery_routed    reason=all_passed
+ 36  run_checkpoint     
+ 37  run_finished       status=succeeded finish_reason=checks_passed

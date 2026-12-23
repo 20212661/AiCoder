@@ -1,0 +1,32 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: <repo>\aicoder
+configfile: pytest.ini
+plugins: anyio-4.16.0, langsmith-0.17.0, cov-7.1.0
+collected 179 items
+
+aicoder\tests\test_run_budget.py ....................................... [ 21%]
+.....                                                                    [ 24%]
+aicoder\tests\test_rpc_e2e.py ...............                            [ 32%]
+aicoder\tests\test_context_packer.py ................................... [ 52%]
+...................                                                      [ 63%]
+aicoder\tests\test_completion.py ....................................... [ 84%]
+...........................                                              [100%]
+
+============================== warnings summary ===============================
+tests/test_completion.py::TestW2_3_StaleEvidenceAndMissingEnvironment::test_file_changed_after_its_check_is_verified_again
+tests/test_completion.py::TestW2_3_StaleEvidenceAndMissingEnvironment::test_verified_rewrite_by_shell_still_cannot_be_committed
+tests/test_completion.py::TestW2_3_StaleEvidenceAndMissingEnvironment::test_check_environment_removed
+tests/test_completion.py::TestW2_3_StaleEvidenceAndMissingEnvironment::test_nothing_is_committed_on_either_path
+tests/test_completion.py::TestW2_3_StaleEvidenceAndMissingEnvironment::test_nothing_is_committed_on_either_path
+tests/test_completion.py::TestW2_6_UsersUncommittedWorkIsNeverCommitted::test_skips_commit_when_the_file_already_had_user_changes
+tests/test_completion.py::TestW2_6_UsersUncommittedWorkIsNeverCommitted::test_skips_commit_for_the_users_untracked_file
+tests/test_completion.py::TestW2_6_UsersUncommittedWorkIsNeverCommitted::test_commits_a_clean_verified_change
+tests/test_completion.py::TestW2_6_UsersUncommittedWorkIsNeverCommitted::test_never_commits_a_run_that_did_not_succeed
+  <repo>\aicoder\repo.py:85: DeprecationWarning: GitDB is deprecated as a GitPython backend due to security and performance issues. Use the default GitCmdObjectDB backend instead.
+    self.repo = git.Repo(repo_paths.pop(), odbt=git.GitDB)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 179 passed, 9 warnings in 63.41s (0:01:03) ==================
+
+exit=0

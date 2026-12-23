@@ -1,0 +1,22 @@
+{
+  "command": "<clean>\\.venv\\Scripts\\python.exe -m pytest -q -rs aicoder/tests",
+  "cwd": "<clean>",
+  "exit_code": 0,
+  "seconds": 2561.9,
+  "lines": 148,
+  "output": "steps/backend-pytest.txt",
+  "tail": [
+    "tests/test_repo.py: 16 warnings",
+    "tests/test_run_result.py: 3 warnings",
+    "  <clean>\\aicoder\\repo.py:93: DeprecationWarning: GitDB is deprecated as a GitPython backend due to security and performance issues. Use the default GitCmdObjectDB backend instead.",
+    "    self.repo = git.Repo(repo_paths.pop(), odbt=git.GitDB)",
+    "tests/test_change_effects.py: 1 warning",
+    "tests/test_harness_e2e.py: 1 warning",
+    "tests/test_rpc_io.py: 1 warning",
+    "tests/test_symbol_index.py: 14 warnings",
+    "  <clean>\\.venv\\Lib\\site-packages\\tree_sitter\\__init__.py:36: FutureWarning: Language(path, name) is deprecated. Use Language(ptr, name) instead.",
+    "    warn(\"{} is deprecated. Use {} instead.\".format(old, new), FutureWarning)",
+    "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+    "=============== 2276 passed, 51 warnings in 2548.98s (0:42:28) ================"
+  ]
+}

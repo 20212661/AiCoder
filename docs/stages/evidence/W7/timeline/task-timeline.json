@@ -1,0 +1,366 @@
+{
+  "subscription_task": "9f720df47f874d839da56f9db9d2f2f4",
+  "subscription": [
+    {
+      "t_ms": 0,
+      "at": "2026-12-21T07:13:27.494+00:00",
+      "who": "client",
+      "what": "POST /tasks；任务建立（queued）"
+    },
+    {
+      "t_ms": 1,
+      "at": "2026-12-21T07:13:27.495+00:00",
+      "who": "service",
+      "what": "Worker 启动（running）"
+    },
+    {
+      "t_ms": 2846,
+      "at": "2026-12-21T15:13:30.341+08:00",
+      "who": "client",
+      "what": "连接 1 收到第 1 条 run_started"
+    },
+    {
+      "t_ms": 2846,
+      "at": "2026-12-21T15:13:30.341+08:00",
+      "who": "client",
+      "what": "连接 1 收到第 2 条 budget_updated"
+    },
+    {
+      "t_ms": 2846,
+      "at": "2026-12-21T15:13:30.341+08:00",
+      "who": "client",
+      "what": "连接 1 收到第 3 条 step_started"
+    },
+    {
+      "t_ms": 2873,
+      "at": "2026-12-21T15:13:30.367+08:00",
+      "who": "client",
+      "what": "连接 1 断开"
+    },
+    {
+      "t_ms": 2875,
+      "at": "2026-12-21T15:13:30.369+08:00",
+      "who": "client",
+      "what": "连接 2：Last-Event-ID: 3"
+    },
+    {
+      "t_ms": 2905,
+      "at": "2026-12-21T15:13:30.400+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 4 条 model_call"
+    },
+    {
+      "t_ms": 2905,
+      "at": "2026-12-21T15:13:30.400+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 5 条 assistant_thought"
+    },
+    {
+      "t_ms": 2905,
+      "at": "2026-12-21T15:13:30.400+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 6 条 tool_call"
+    },
+    {
+      "t_ms": 2905,
+      "at": "2026-12-21T15:13:30.400+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 7 条 budget_updated"
+    },
+    {
+      "t_ms": 2905,
+      "at": "2026-12-21T15:13:30.400+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 8 条 op_started"
+    },
+    {
+      "t_ms": 2905,
+      "at": "2026-12-21T15:13:30.400+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 9 条 tool_result"
+    },
+    {
+      "t_ms": 2905,
+      "at": "2026-12-21T15:13:30.400+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 10 条 run_checkpoint"
+    },
+    {
+      "t_ms": 2905,
+      "at": "2026-12-21T15:13:30.400+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 11 条 verification_suppressed"
+    },
+    {
+      "t_ms": 2905,
+      "at": "2026-12-21T15:13:30.400+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 12 条 recovery_routed"
+    },
+    {
+      "t_ms": 2905,
+      "at": "2026-12-21T15:13:30.400+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 13 条 budget_updated"
+    },
+    {
+      "t_ms": 2905,
+      "at": "2026-12-21T15:13:30.400+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 14 条 step_started"
+    },
+    {
+      "t_ms": 2905,
+      "at": "2026-12-21T15:13:30.400+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 15 条 model_call"
+    },
+    {
+      "t_ms": 2905,
+      "at": "2026-12-21T15:13:30.400+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 16 条 assistant_thought"
+    },
+    {
+      "t_ms": 2905,
+      "at": "2026-12-21T15:13:30.400+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 17 条 tool_call"
+    },
+    {
+      "t_ms": 2905,
+      "at": "2026-12-21T15:13:30.400+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 18 条 budget_updated"
+    },
+    {
+      "t_ms": 2921,
+      "at": "2026-12-21T15:13:30.416+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 19 条 op_started"
+    },
+    {
+      "t_ms": 7140,
+      "at": "2026-12-21T15:13:34.635+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 20 条 tool_result"
+    },
+    {
+      "t_ms": 7155,
+      "at": "2026-12-21T15:13:34.650+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 21 条 run_checkpoint"
+    },
+    {
+      "t_ms": 7155,
+      "at": "2026-12-21T15:13:34.650+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 22 条 recovery_routed"
+    },
+    {
+      "t_ms": 7155,
+      "at": "2026-12-21T15:13:34.650+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 23 条 budget_updated"
+    },
+    {
+      "t_ms": 7155,
+      "at": "2026-12-21T15:13:34.650+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 24 条 step_started"
+    },
+    {
+      "t_ms": 7155,
+      "at": "2026-12-21T15:13:34.650+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 25 条 model_call"
+    },
+    {
+      "t_ms": 7171,
+      "at": "2026-12-21T15:13:34.666+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 26 条 assistant_thought"
+    },
+    {
+      "t_ms": 7171,
+      "at": "2026-12-21T15:13:34.666+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 27 条 tool_call"
+    },
+    {
+      "t_ms": 7171,
+      "at": "2026-12-21T15:13:34.666+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 28 条 budget_updated"
+    },
+    {
+      "t_ms": 7171,
+      "at": "2026-12-21T15:13:34.666+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 29 条 op_started"
+    },
+    {
+      "t_ms": 7187,
+      "at": "2026-12-21T15:13:34.682+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 30 条 tool_result"
+    },
+    {
+      "t_ms": 7187,
+      "at": "2026-12-21T15:13:34.682+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 31 条 run_checkpoint"
+    },
+    {
+      "t_ms": 7187,
+      "at": "2026-12-21T15:13:34.682+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 32 条 verification_suppressed"
+    },
+    {
+      "t_ms": 7187,
+      "at": "2026-12-21T15:13:34.682+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 33 条 recovery_routed"
+    },
+    {
+      "t_ms": 7202,
+      "at": "2026-12-21T15:13:34.697+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 34 条 budget_updated"
+    },
+    {
+      "t_ms": 7202,
+      "at": "2026-12-21T15:13:34.697+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 35 条 step_started"
+    },
+    {
+      "t_ms": 7202,
+      "at": "2026-12-21T15:13:34.697+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 36 条 model_call"
+    },
+    {
+      "t_ms": 7202,
+      "at": "2026-12-21T15:13:34.697+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 37 条 step_finished"
+    },
+    {
+      "t_ms": 7421,
+      "at": "2026-12-21T15:13:34.916+08:00",
+      "who": "client",
+      "what": "连接 2 收到第 38 条 run_finished"
+    },
+    {
+      "t_ms": 7426,
+      "at": "2026-12-21T07:13:34.920+00:00",
+      "who": "service",
+      "what": "终态 unverified / unknown_change_scope"
+    },
+    {
+      "t_ms": 7430,
+      "at": "2026-12-21T15:13:34.924+08:00",
+      "who": "client",
+      "what": "流结束"
+    }
+  ],
+  "cancel_task": "40f45e2cc751479abf8dfc9f8f59b269",
+  "cancel": [
+    {
+      "t_ms": 2,
+      "at": "2026-12-21T07:13:43.974032Z",
+      "from": "S",
+      "to": "W",
+      "what": "Worker 启动；随后写入 a.txt，进入 4 秒的暂停"
+    },
+    {
+      "t_ms": 3088,
+      "at": "2026-12-21T15:13:47.060+08:00",
+      "from": "C",
+      "to": "S",
+      "what": "POST /tasks/{id}/cancel"
+    },
+    {
+      "t_ms": 3088,
+      "at": "2026-12-21T15:13:47.060+08:00",
+      "from": "S",
+      "to": "D",
+      "what": "running → cancelling（版本加一）"
+    },
+    {
+      "t_ms": 3117,
+      "at": "2026-12-21T15:13:47.089+08:00",
+      "from": "S",
+      "to": "W",
+      "what": "写停止文件：请求正常停止"
+    },
+    {
+      "t_ms": 7585,
+      "at": "2026-12-21T07:13:51.556588Z",
+      "from": "W",
+      "to": "S",
+      "what": "暂停结束，下一个安全点看到停止请求：run_finished cancelled / user_cancelled"
+    },
+    {
+      "t_ms": 7585,
+      "at": "2026-12-21T07:13:51.556588Z",
+      "from": "S",
+      "to": "D",
+      "what": "cancelling → cancelled，终态事件，同一个事务"
+    },
+    {
+      "t_ms": 7645,
+      "at": "2026-12-21T15:13:51.617+08:00",
+      "from": "S",
+      "to": "C",
+      "what": "200 {status: cancelled}——取消被确认"
+    }
+  ],
+  "cancel_after_the_grace_period_task": "2d6fe37873a14fceb2fc3ec8efef2638",
+  "cancel_after_the_grace_period": [
+    {
+      "t_ms": 3009,
+      "at": "2026-12-21T15:14:00.815+08:00",
+      "from": "C",
+      "to": "S",
+      "what": "POST /tasks/{id}/cancel"
+    },
+    {
+      "t_ms": 3036,
+      "at": "2026-12-21T15:14:00.842+08:00",
+      "from": "S",
+      "to": "W",
+      "what": "写停止文件；Worker 停在 20 秒的长命令里，不会很快停下"
+    },
+    {
+      "t_ms": 11067,
+      "at": "2026-12-21T15:14:08.873+08:00",
+      "from": "S",
+      "to": "S",
+      "what": "宽限 8 秒过去，它没有停"
+    },
+    {
+      "t_ms": 11077,
+      "at": "2026-12-21T07:14:08.882618Z",
+      "from": "S",
+      "to": "W",
+      "what": "结束整棵进程树（没有终态）"
+    },
+    {
+      "t_ms": 11077,
+      "at": "2026-12-21T07:14:08.882618Z",
+      "from": "S",
+      "to": "D",
+      "what": "cancelling → cancelled（cancelled_by_user），理由写明已结束进程树"
+    },
+    {
+      "t_ms": 11093,
+      "at": "2026-12-21T15:14:08.899+08:00",
+      "from": "S",
+      "to": "C",
+      "what": "200 {status: cancelled}"
+    }
+  ]
+}

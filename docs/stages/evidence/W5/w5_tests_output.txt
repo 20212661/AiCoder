@@ -1,0 +1,15 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: <repo>\aicoder
+configfile: pytest.ini
+plugins: anyio-4.16.0, langsmith-0.17.0, cov-7.1.0
+collected 91 items
+
+aicoder\tests\test_workspace_baseline.py ...........................     [ 29%]
+aicoder\tests\test_checkpoint_recovery.py .............................. [ 62%]
+....................                                                     [ 84%]
+aicoder\tests\test_task_commands.py ..............                       [100%]
+
+======================= 91 passed in 573.12s (0:09:33) ========================
+
+exit=0

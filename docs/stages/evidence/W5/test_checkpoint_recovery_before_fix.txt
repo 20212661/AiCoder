@@ -1,0 +1,155 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: <repo>\aicoder
+configfile: pytest.ini
+plugins: anyio-4.16.0, langsmith-0.17.0, cov-7.1.0
+collected 48 items
+
+aicoder\tests\test_checkpoint_recovery.py .F.F.FF...FF..F....F...FFFFFFF [ 62%]
+FFFFFF.FFFFFFF.FFF                                                       [100%]
+
+================================== FAILURES ===================================
+E   assert 1 == 0
+     +  where 1 = <aicoder.recovery.checkpoint_guard.CheckpointGuard object at 0x0000028A077EAC90>.completed_count
+<repo>\aicoder\tests\test_checkpoint_recovery.py:83: assert 1 == 0
+E   TypeError: CheckpointGuard.from_events() got an unexpected keyword argument 'run_id'
+<repo>\aicoder\tests\test_checkpoint_recovery.py:96: TypeError: CheckpointGuard.from_events() got an unexpected keyword argument 'run_id'
+E   TypeError: 'NoneType' object is not subscriptable
+<repo>\aicoder\tests\test_checkpoint_recovery.py:112: TypeError: 'NoneType' object is not subscriptable
+E   AssertionError: assert 1 == 0
+     +  where 1 = <aicoder.recovery.checkpoint_guard.CheckpointGuard object at 0x0000028A09F66FC0>.completed_count
+     +    where <aicoder.recovery.checkpoint_guard.CheckpointGuard object at 0x0000028A09F66FC0> = from_events([AgentEventRecord(event_id='e1', session_id='s', iteration=0, kind='tool_call', payload={'step_id': 's1', 'tool_name':..._id': 's1', 'observation': 'ok', 'tool_meta': {'success': True}}, created_at=1797554167.241103, run_id='run-1', seq=2)])
+     +      where from_events = CheckpointGuard.from_events
+<repo>\aicoder\tests\test_checkpoint_recovery.py:121: AssertionError: assert 1 == 0
+E   TypeError: 'NoneType' object is not subscriptable
+<repo>\aicoder\tests\test_checkpoint_recovery.py:141: TypeError: 'NoneType' object is not subscriptable
+E   KeyError: 'tool_call_id'
+<repo>\aicoder\tests\test_checkpoint_recovery.py:150: KeyError: 'tool_call_id'
+E   KeyError: 'tc_1'
+<repo>\aicoder\tests\test_checkpoint_recovery.py:232: KeyError: 'tc_1'
+E   AssertionError: assert 'unknown' == 'not_started'
+      
+      - not_started
+      + unknown
+<repo>\aicoder\tests\test_checkpoint_recovery.py:267: AssertionError: assert 'unknown' == 'not_started'
+E   KeyError: 'op'
+<repo>\aicoder\tests\test_checkpoint_recovery.py:292: KeyError: 'op'
+E   assert 0 == 3
+     +  where 0 = len([])
+<repo>\aicoder\tests\test_checkpoint_recovery.py:307: assert 0 == 3
+E   KeyError: 'tool_call_id'
+<repo>\aicoder\tests\test_checkpoint_recovery.py:319: KeyError: 'tool_call_id'
+E   IndexError: list index out of range
+<repo>\aicoder\tests\test_checkpoint_recovery.py:328: IndexError: list index out of range
+E   AssertionError: 
+    assert 0 == 137
+     +  where 0 = Crash(root=WindowsPath('<tmp>/pytest-of-<user>/pytest-115/test_nothing_happened_then_it_0/w5-1'), session='w5-52cf01b0d8', scenario='append', point='before_write', exit_code=0, stderr='').exit_code
+     +  and   137 = w.HARD_EXIT
+<repo>\aicoder\tests\test_checkpoint_recovery.py:343: AssertionError:
+E   AssertionError: assert ['A = 2\n', '...n', 'C = 2\n'] == ['A = 2\n', '...n', 'C = 1\n']
+      
+      At index 1 diff: 'B = 2\n' != 'B = 1\n'
+      Use -v to get more diff
+<repo>\aicoder\tests\test_checkpoint_recovery.py:364: AssertionError: assert ['A = 2\n', '...n', 'C = 2\n'] == ['A = 2\n', '...n', 'C = 1\n']
+E   AssertionError: 
+    assert 0 == 137
+     +  where 0 = Crash(root=WindowsPath('<tmp>/pytest-of-<user>/pytest-115/test_the_same_under_function_c0/w5-1-fc'), session='w5-7af0fc4666', scenario='append-fc', point='before_write', exit_code=0, stderr='').exit_code
+     +  and   137 = w.HARD_EXIT
+<repo>\aicoder\tests\test_checkpoint_recovery.py:375: AssertionError:
+E   AssertionError: 
+    assert 0 == 137
+     +  where 0 = Crash(root=WindowsPath('<tmp>/pytest-of-<user>/pytest-115/test_the_write_had_landed_it_i0/w5-2'), session='w5-b93da96e2a', scenario='append', point='after_write', exit_code=0, stderr='').exit_code
+     +  and   137 = w.HARD_EXIT
+<repo>\aicoder\tests\test_checkpoint_recovery.py:390: AssertionError:
+E   AssertionError: assert ['A = 2\n', '...n', 'C = 2\n'] == ['A = 2\n', '...n', 'C = 1\n']
+      
+      At index 2 diff: 'C = 2\n' != 'C = 1\n'
+      Use -v to get more diff
+<repo>\aicoder\tests\test_checkpoint_recovery.py:409: AssertionError: assert ['A = 2\n', '...n', 'C = 2\n'] == ['A = 2\n', '...n', 'C = 1\n']
+E   AttributeError: 'AgentRuntime' object has no attribute 'resume_task'
+<repo>\aicoder\tests\w5_harness.py:410: AttributeError: 'AgentRuntime' object has no attribute 'resume_task'
+E   AttributeError: 'AgentRuntime' object has no attribute 'resume_task'
+<repo>\aicoder\tests\w5_harness.py:410: AttributeError: 'AgentRuntime' object has no attribute 'resume_task'
+E   AssertionError: 
+    assert 0 == 137
+     +  where 0 = Crash(root=WindowsPath('<tmp>/pytest-of-<user>/pytest-115/test_progress_is_completed_fro0/w5-3'), session='w5-fd7b4a6677', scenario='round', point='before_checkpoint', exit_code=0, stderr='').exit_code
+     +  and   137 = w.HARD_EXIT
+<repo>\aicoder\tests\test_checkpoint_recovery.py:440: AssertionError:
+E   AttributeError: 'AgentRuntime' object has no attribute 'resume_task'
+<repo>\aicoder\tests\w5_harness.py:410: AttributeError: 'AgentRuntime' object has no attribute 'resume_task'
+E   AssertionError: assert [' M log.py',...ntracked.txt'] == [' M log.py',...ntracked.txt']
+      
+      At index 1 diff: 'M  staged.txt' != 'A  staged.txt'
+      Use -v to get more diff
+<repo>\aicoder\tests\test_checkpoint_recovery.py:496: AssertionError: assert [' M log.py',...ntracked.txt'] == [' M log.py',...ntracked.txt']
+E   AssertionError: assert [' M log.py',...ntracked.txt'] == [' M log.py',...ntracked.txt']
+      
+      At index 1 diff: 'M  staged.txt' != 'A  staged.txt'
+      Use -v to get more diff
+<repo>\aicoder\tests\test_checkpoint_recovery.py:496: AssertionError: assert [' M log.py',...ntracked.txt'] == [' M log.py',...ntracked.txt']
+E   AssertionError: assert [' M log.py',...ntracked.txt'] == [' M log.py',...ntracked.txt']
+      
+      At index 1 diff: 'M  staged.txt' != 'A  staged.txt'
+      Use -v to get more diff
+<repo>\aicoder\tests\test_checkpoint_recovery.py:496: AssertionError: assert [' M log.py',...ntracked.txt'] == [' M log.py',...ntracked.txt']
+E   AttributeError: 'AgentRuntime' object has no attribute 'resume_task'
+<repo>\aicoder\tests\w5_harness.py:410: AttributeError: 'AgentRuntime' object has no attribute 'resume_task'
+E   AssertionError: 
+    assert 0 == 137
+     +  where 0 = Crash(root=WindowsPath('<tmp>/pytest-of-<user>/pytest-115/test_a_plain_message_does_not_0/w5-5-plain'), session='w5-4bfd528356', scenario='approval', point='waiting_approval', exit_code=0, stderr='').exit_code
+     +  and   137 = w.HARD_EXIT
+<repo>\aicoder\tests\test_checkpoint_recovery.py:536: AssertionError:
+E   AttributeError: 'AgentRuntime' object has no attribute 'resume_task'
+<repo>\aicoder\tests\w5_harness.py:410: AttributeError: 'AgentRuntime' object has no attribute 'resume_task'
+E   AssertionError: assert ('op_started' in ['run_started', 'budget_updated', 'step_started', 'model_call', 'tool_call', 'budget_updated', ...])
+     +  where ['run_started', 'budget_updated', 'step_started', 'model_call', 'tool_call', 'budget_updated', ...] = <function kinds at 0x0000028A09F444A0>([{'event_id': '414c5c9e-275d-4383-9940-f35e48560ae2', 'session_id': 'w5-c101ed5717', 'iteration': -1, 'kind': 'run_sta...22c25-6c76-4719-b645-b66737ff8c07', 'session_id': 'w5-c101ed5717', 'iteration': 1, 'kind': 'budget_updated', ...}, ...])
+     +    where <function kinds at 0x0000028A09F444A0> = w.kinds
+     +    and   [{'event_id': '414c5c9e-275d-4383-9940-f35e48560ae2', 'session_id': 'w5-c101ed5717', 'iteration': -1, 'kind': 'run_sta...22c25-6c76-4719-b645-b66737ff8c07', 'session_id': 'w5-c101ed5717', 'iteration': 1, 'kind': 'budget_updated', ...}, ...] = before()
+     +      where before = Crash(root=WindowsPath('<tmp>/pytest-of-<user>/pytest-115/test_an_unknown_shell_outcome_0/w5-5-shell'), session='w5-c101ed5717', scenario='shell', point='after_shell', exit_code=0, stderr='').before
+<repo>\aicoder\tests\test_checkpoint_recovery.py:561: AssertionError: assert ('op_started' in ['run_started', 'budget_updated', 'step_started', 'model_call', 'tool_call', 'budget_updated', ...])
+E   AssertionError: assert []
+     +  where [] = <function about at 0x0000028A09F451C0>(<aicoder.tests.w5_harness.CountingIO object at 0x0000028A15E03EC0>, '/resume-task')
+     +    where <function about at 0x0000028A09F451C0> = w.about
+<repo>\aicoder\tests\test_checkpoint_recovery.py:593: AssertionError: assert []
+E   AssertionError: assert 1 == 0
+     +  where 1 = len([{'event_id': 'fb8ad649-6db0-4411-94ad-33efcd476a03', 'session_id': 'w5-df0ce47b83', 'iteration': -1, 'kind': 'run_finished', ...}])
+     +    where [{'event_id': 'fb8ad649-6db0-4411-94ad-33efcd476a03', 'session_id': 'w5-df0ce47b83', 'iteration': -1, 'kind': 'run_finished', ...}] = <function finished at 0x0000028A09F3B380>(WindowsPath('<tmp>/pytest-of-<user>/pytest-115/test_the_interrupted_run_gets_0/book'), 'w5-df0ce47b83')
+     +      where <function finished at 0x0000028A09F3B380> = h.finished
+     +      and   WindowsPath('<tmp>/pytest-of-<user>/pytest-115/test_the_interrupted_run_gets_0/book') = Crash(root=WindowsPath('<tmp>/pytest-of-<user>/pytest-115/test_the_interrupted_run_gets_0/book'), session='w5-df0ce47b83', scenario='append', point='after_write', exit_code=0, stderr='').root
+     +      and   'w5-df0ce47b83' = Crash(root=WindowsPath('<tmp>/pytest-of-<user>/pytest-115/test_the_interrupted_run_gets_0/book'), session='w5-df0ce47b83', scenario='append', point='after_write', exit_code=0, stderr='').session
+<repo>\aicoder\tests\test_checkpoint_recovery.py:608: AssertionError: assert 1 == 0
+E   AttributeError: 'AgentRuntime' object has no attribute 'resume_task'
+<repo>\aicoder\tests\w5_harness.py:410: AttributeError: 'AgentRuntime' object has no attribute 'resume_task'
+=========================== short test summary info ===========================
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestAnOperationIsItsId::test_without_an_id_nothing_is_claimed
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestAnOperationIsItsId::test_only_the_events_of_the_run_in_question
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestFromEvents::test_pairs_by_id_not_by_position
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestFromEvents::test_events_written_before_ids_existed_are_not_identified
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestFromEvents::test_the_effect_of_a_completed_write_is_kept
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestTwoIdenticalCallsInOneRound::test_both_run
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestFold::test_tracks_operations_versions_and_budget
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestClassify::test_started_and_unchanged_is_not_started
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestTheJournalInARun::test_every_write_is_journaled_before_it_lands
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestTheJournalInARun::test_a_checkpoint_follows_every_operation
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestTheJournalInARun::test_cot_call_ids_are_unique_per_call
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestTheJournalInARun::test_progress_from_the_checkpoint_equals_the_whole_log
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestW5_1_EndedBeforeTheWrite::test_nothing_happened_then_it_ran_once
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestW5_1_EndedBeforeTheWrite::test_second_of_three
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestW5_1_EndedBeforeTheWrite::test_the_same_under_function_calling
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestW5_2_EndedAfterTheWrite::test_the_write_had_landed_it_is_recorded_and_not_repeated
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestW5_2_EndedAfterTheWrite::test_second_of_three
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestW5_2_EndedAfterTheWrite::test_when_it_cannot_be_verified_it_pauses
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestW5_2_EndedAfterTheWrite::test_the_same_under_function_calling
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestW5_3_ResultStoredCheckpointStale::test_progress_is_completed_from_the_events
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestW5_3_ResultStoredCheckpointStale::test_a_single_write_with_no_checkpoint_yet
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestW5_4_TheUserEditedTheSameFile::test_conflict_reported_user_content_and_staging_kept[before_write]
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestW5_4_TheUserEditedTheSameFile::test_conflict_reported_user_content_and_staging_kept[after_write]
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestW5_4_TheUserEditedTheSameFile::test_conflict_reported_user_content_and_staging_kept[before_checkpoint]
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestW5_4_TheUserEditedTheSameFile::test_without_a_user_edit_the_three_kinds_are_listed_and_left_alone
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestW5_5_ApprovalAndUnknownShell::test_a_plain_message_does_not_approve
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestW5_5_ApprovalAndUnknownShell::test_resume_asks_again_and_the_answer_decides
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestW5_5_ApprovalAndUnknownShell::test_an_unknown_shell_outcome_is_not_re_run_unless_confirmed
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestW5_5_ApprovalAndUnknownShell::test_with_the_checkpoint_enabled_a_plain_message_approves_nothing
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestBookkeeping::test_the_interrupted_run_gets_exactly_one_terminal_record
+FAILED aicoder\tests\test_checkpoint_recovery.py::TestBookkeeping::test_resuming_again_finds_nothing_to_do
+================== 31 failed, 17 passed in 427.63s (0:07:07) ==================

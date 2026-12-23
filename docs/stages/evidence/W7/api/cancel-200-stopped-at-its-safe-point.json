@@ -1,0 +1,109 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/tasks/40f45e2cc751479abf8dfc9f8f59b269/cancel"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "40f45e2cc751479abf8dfc9f8f59b269",
+      "idempotencyKey": "cancel-1",
+      "workspace": "cancel-sample",
+      "goal": "divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。",
+      "status": "cancelled",
+      "terminal": true,
+      "finishReason": "user_cancelled",
+      "version": 4,
+      "pythonTaskId": "task-4f4b47a027a0",
+      "runId": "run-b59d6c6c08dd",
+      "workerPid": 30208,
+      "workerStartedAt": "2026-12-21T07:13:43.976Z",
+      "exitCode": 6,
+      "eventCount": 24,
+      "lastSeq": 24,
+      "lastEventKind": "run_finished",
+      "lateEventsDropped": 0,
+      "lastLateEvent": null,
+      "reason": "已取消。已写停止文件。运行被用户取消：cancelled by the user",
+      "result": {
+        "run_id": "run-b59d6c6c08dd",
+        "status": "cancelled",
+        "finish_reason": "user_cancelled",
+        "final_response": "",
+        "reason": "运行被用户取消：cancelled by the user",
+        "session_id": "54845175f295",
+        "task_id": "task-4f4b47a027a0",
+        "turn_id": "",
+        "changed_files": {
+          "a.txt": "cdbe2f91977a7ed7200542a41072651f70af2673cea4e9a9f68692284c073ed7"
+        },
+        "unresolved_changes": 1,
+        "checks": [],
+        "unmet": [],
+        "rejected": [],
+        "usage": {
+          "model_calls": 2,
+          "tool_calls": 2,
+          "input_tokens": 6946,
+          "output_tokens": 5,
+          "cost_usd": null,
+          "estimated": true,
+          "token_quality": "estimated",
+          "model_attempts": 2,
+          "unknown_calls": 0
+        },
+        "commit": "",
+        "commit_skipped": "",
+        "repair_rounds": 0,
+        "preexisting_failures": [],
+        "budget": {
+          "limits": {
+            "max_model_calls": 12,
+            "max_tool_calls": 60,
+            "max_repairs": 2,
+            "max_seconds": 900.0,
+            "max_stall_repeats": 3,
+            "stall_warn_at": 2
+          },
+          "used": {
+            "model_calls": 3,
+            "tool_calls": 2,
+            "repairs": 0,
+            "seconds": 4.641
+          },
+          "remaining": {
+            "model_calls": 9,
+            "tool_calls": 58,
+            "seconds": 895.359
+          },
+          "stopped": "",
+          "stop_detail": "",
+          "stall": {
+            "repeats": 0,
+            "action": "run_shell python wait.py 4",
+            "limit": 3,
+            "warn_at": 2
+          }
+        },
+        "phase": "error",
+        "error": "",
+        "resumed_from": "",
+        "started_at": 1797837226.6560645,
+        "finished_at": 1797837231.3008454,
+        "duration_ms": 4644
+      },
+      "stderrTail": "stop file: <tmp>\\aicoder-w7-evidence-kbw14k43\\data\\stop\\40f45e2cc751479abf8dfc9f8f59b269.stop (creating it asks the run to stop)\nmodel: scripted (divider-a.slow.json)\nworkspace: <tmp>\\aicoder-w7-evidence-kbw14k43\\copies\\cancel-sample\napprove: edit   budget: max_model_calls=12, max_tool_calls=60, max_repairs=2, max_seconds=900.0, max_stall_repeats=3, stall_warn_at=2\n[thought] Writing a.txt.\nExecuting: write_file\n  Created a.txt (6 bytes)\n  The file content was successfully saved.\n[observation] Created a.txt (6 bytes)\n\nThe file content was successfully saved.\n[thought] Waiting.\nExecuting: run_shell\n  Exit: 0  Time: 4.2s  (no output)\n[observation] Exit: 0  Time: 4.2s  (no output)\nWarning: stop requested (<tmp>\\aicoder-w7-evidence-kbw14k43\\data\\stop\\40f45e2cc751479abf8dfc9f8f59b269.stop exists): the run ends at its next safe point\nWarning: Run cancelled — progress so far is kept, nothing was committed.\nscripted run: no provider module was loaded",
+      "createdAt": "2026-12-21T07:13:43.972020Z",
+      "startedAt": "2026-12-21T07:13:43.974032Z",
+      "finishedAt": "2026-12-21T07:13:51.556588Z",
+      "links": {
+        "cancel": "/tasks/40f45e2cc751479abf8dfc9f8f59b269/cancel",
+        "events": "/tasks/40f45e2cc751479abf8dfc9f8f59b269/events",
+        "self": "/tasks/40f45e2cc751479abf8dfc9f8f59b269"
+      }
+    }
+  }
+}

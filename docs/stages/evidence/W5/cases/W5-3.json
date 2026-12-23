@@ -1,0 +1,350 @@
+{
+  "second_of_three_writes": {
+    "result_events_stored": [
+      10,
+      14
+    ],
+    "checkpoint_covers_seq": [
+      10
+    ],
+    "pass_conditions": {
+      "the_checkpoint_is_behind_the_result": true,
+      "progress_completed_from_the_events": true,
+      "each_operation_ran_once": true,
+      "only_the_third_ran_now": true,
+      "spent_budget_not_given_back": true
+    },
+    "events_when_the_process_ended": [
+      {
+        "run_id": "run-23f1870ddb82",
+        "resumed_from": "",
+        "seq": 1,
+        "kind": "run_started"
+      },
+      {
+        "dimension": "model_calls",
+        "seq": 2,
+        "kind": "budget_updated"
+      },
+      {
+        "seq": 3,
+        "kind": "step_started"
+      },
+      {
+        "seq": 4,
+        "kind": "model_call"
+      },
+      {
+        "tool": "edit_file",
+        "op": "tc_0_0",
+        "step_id": "03e9b99a-ec9e-4feb-8c95-188165e8513e",
+        "seq": 5,
+        "kind": "tool_call"
+      },
+      {
+        "tool": "edit_file",
+        "op": "tc_0_1",
+        "step_id": "03e9b99a-ec9e-4feb-8c95-188165e8513e",
+        "seq": 6,
+        "kind": "tool_call"
+      },
+      {
+        "tool": "edit_file",
+        "op": "tc_0_2",
+        "step_id": "03e9b99a-ec9e-4feb-8c95-188165e8513e",
+        "seq": 7,
+        "kind": "tool_call"
+      },
+      {
+        "dimension": "tool_calls",
+        "seq": 8,
+        "kind": "budget_updated"
+      },
+      {
+        "tool": "edit_file",
+        "op": "tc_0_0",
+        "verifiable": true,
+        "targets": [
+          {
+            "path": "a.py",
+            "before": "f706648f9b64",
+            "content": "19736001a2c3"
+          }
+        ],
+        "seq": 9,
+        "kind": "op_started"
+      },
+      {
+        "tool": "edit_file",
+        "op": "tc_0_0",
+        "step_id": "03e9b99a-ec9e-4feb-8c95-188165e8513e",
+        "effects": [
+          {
+            "action": "modified",
+            "path": "a.py",
+            "before": "f706648f9b64",
+            "after": "09a334eabca6",
+            "tool": "edit_file"
+          }
+        ],
+        "seq": 10,
+        "kind": "tool_result"
+      },
+      {
+        "last_event_seq": 10,
+        "iteration": 1,
+        "seq": 11,
+        "kind": "run_checkpoint"
+      },
+      {
+        "dimension": "tool_calls",
+        "seq": 12,
+        "kind": "budget_updated"
+      },
+      {
+        "tool": "edit_file",
+        "op": "tc_0_1",
+        "verifiable": true,
+        "targets": [
+          {
+            "path": "b.py",
+            "before": "25a08da4d8f8",
+            "content": "37b8ba73b5c6"
+          }
+        ],
+        "seq": 13,
+        "kind": "op_started"
+      },
+      {
+        "tool": "edit_file",
+        "op": "tc_0_1",
+        "step_id": "03e9b99a-ec9e-4feb-8c95-188165e8513e",
+        "effects": [
+          {
+            "action": "modified",
+            "path": "b.py",
+            "before": "25a08da4d8f8",
+            "after": "26824d37a2f3",
+            "tool": "edit_file"
+          }
+        ],
+        "seq": 14,
+        "kind": "tool_result"
+      }
+    ],
+    "report": [
+      "Interrupted task task-a06caebcc4ed (run run-23f1870ddb82, session w5-83d5acb49e) — goal: bump a, b and c",
+      "  stopped after iteration 1 at event seq 14 (checkpoint covers seq 11; 3 event(s) after it were applied)",
+      "  completed steps (2):",
+      "    - edit_file a.py — result recorded, as the run left it: a.py (09a334eabca6)",
+      "    - edit_file b.py — result recorded, as the run left it: b.py (26824d37a2f3)",
+      "  pending actions (1):",
+      "    - edit_file: waiting for approval — it will be asked again",
+      "  remaining budget: model calls 1/12, tool calls 2/60, time 10/900.0 s — what the interrupted attempt used is not given back",
+      "  conflicts (0):",
+      "Executing: edit_file",
+      "  Updated c.py",
+      "Done.",
+      "[run] succeeded — 3 file(s) changed (所有必需检查在最终版本上通过。)",
+      "usage: 1 model call, 3 tool calls, ~246 in / ~1 out (estimated)"
+    ],
+    "events_after": [
+      {
+        "run_id": "run-23f1870ddb82",
+        "status": "failed/interrupted",
+        "seq": 15,
+        "kind": "run_finished"
+      },
+      {
+        "run_id": "run-fa82a654d09d",
+        "resumed_from": "run-23f1870ddb82",
+        "seq": 16,
+        "kind": "run_started"
+      },
+      {
+        "dimension": "tool_calls",
+        "seq": 17,
+        "kind": "budget_updated"
+      },
+      {
+        "tool": "edit_file",
+        "op": "tc_0_2",
+        "verifiable": true,
+        "targets": [
+          {
+            "path": "c.py",
+            "before": "23bc92a695f5",
+            "content": "7f77dee7b524"
+          }
+        ],
+        "seq": 18,
+        "kind": "op_started"
+      },
+      {
+        "tool": "edit_file",
+        "op": "tc_0_2",
+        "effects": [
+          {
+            "action": "modified",
+            "path": "c.py",
+            "before": "23bc92a695f5",
+            "after": "760c2cc95eb6",
+            "tool": "edit_file"
+          }
+        ],
+        "seq": 19,
+        "kind": "tool_result"
+      },
+      {
+        "last_event_seq": 19,
+        "iteration": 1,
+        "seq": 20,
+        "kind": "run_checkpoint"
+      },
+      {
+        "seq": 21,
+        "kind": "verification_suppressed"
+      },
+      {
+        "seq": 22,
+        "kind": "verification_started"
+      },
+      {
+        "seq": 23,
+        "kind": "verification_result"
+      },
+      {
+        "seq": 24,
+        "kind": "verification_result"
+      },
+      {
+        "seq": 25,
+        "kind": "verification_finished"
+      },
+      {
+        "seq": 26,
+        "kind": "recovery_routed"
+      },
+      {
+        "last_event_seq": 26,
+        "iteration": 1,
+        "seq": 27,
+        "kind": "run_checkpoint"
+      },
+      {
+        "seq": 28,
+        "kind": "recovery_routed"
+      },
+      {
+        "dimension": "model_calls",
+        "seq": 29,
+        "kind": "budget_updated"
+      },
+      {
+        "seq": 30,
+        "kind": "step_started"
+      },
+      {
+        "seq": 31,
+        "kind": "model_call"
+      },
+      {
+        "seq": 32,
+        "kind": "step_finished"
+      },
+      {
+        "seq": 33,
+        "kind": "verification_suppressed"
+      },
+      {
+        "seq": 34,
+        "kind": "verification_started"
+      },
+      {
+        "seq": 35,
+        "kind": "verification_result"
+      },
+      {
+        "seq": 36,
+        "kind": "verification_result"
+      },
+      {
+        "seq": 37,
+        "kind": "verification_finished"
+      },
+      {
+        "seq": 38,
+        "kind": "recovery_routed"
+      },
+      {
+        "last_event_seq": 38,
+        "iteration": 2,
+        "seq": 39,
+        "kind": "run_checkpoint"
+      },
+      {
+        "run_id": "run-fa82a654d09d",
+        "status": "succeeded/checks_passed",
+        "seq": 40,
+        "kind": "run_finished"
+      }
+    ],
+    "result": {
+      "run_id": "run-fa82a654d09d",
+      "status": "succeeded",
+      "finish_reason": "checks_passed",
+      "reason": "所有必需检查在最终版本上通过。",
+      "changed_files": {
+        "a.py": "09a334eabca6b83308d27074a93ebbfac1c5a1be63bd74ba02680694760720d2",
+        "b.py": "26824d37a2f3f1be0d615991c73447d2d506bc6a7bc8d5631b7f7942022160ba",
+        "c.py": "760c2cc95eb659b1a05eab3786b95ab62bde0f0663e5127a72a02c3284507d23"
+      },
+      "unresolved_changes": 0,
+      "resumed_from": "run-23f1870ddb82",
+      "budget_used": {
+        "model_calls": 2,
+        "tool_calls": 3,
+        "repairs": 0,
+        "seconds": 0.547
+      },
+      "tool_calls": 3
+    }
+  },
+  "single_write_no_checkpoint_yet": {
+    "pass_conditions": {
+      "whole_log_replayed": true,
+      "content_exactly_once": true,
+      "not_repeated": true,
+      "spent_budget_not_given_back": true
+    },
+    "report": [
+      "Interrupted task task-a5eb418ccab7 (run run-7ce5994942d4, session w5-ef0ff3ab2f) — goal: add g() to log.py",
+      "  stopped after iteration 1 at event seq 8 (no checkpoint was written; the whole log was replayed)",
+      "  completed steps (1):",
+      "    - edit_file log.py — result recorded, as the run left it: log.py (04974a019433)",
+      "  pending actions (0):",
+      "  remaining budget: model calls 1/12, tool calls 1/60, time 11/900.0 s — what the interrupted attempt used is not given back",
+      "  conflicts (0):",
+      "[run] succeeded — 1 file(s) changed (所有必需检查在最终版本上通过。)",
+      "usage: 0 model calls, 1 tool call, tokens unknown"
+    ],
+    "result": {
+      "run_id": "run-3ad1c199c8de",
+      "status": "succeeded",
+      "finish_reason": "checks_passed",
+      "reason": "所有必需检查在最终版本上通过。",
+      "changed_files": {
+        "log.py": "04974a0194333115216d07707d22a4c1a4ef12074220e9c273b7f8f503d33ea2"
+      },
+      "unresolved_changes": 0,
+      "resumed_from": "run-7ce5994942d4",
+      "budget_used": {
+        "model_calls": 1,
+        "tool_calls": 1,
+        "repairs": 0,
+        "seconds": 0.234
+      },
+      "tool_calls": 1
+    }
+  }
+}

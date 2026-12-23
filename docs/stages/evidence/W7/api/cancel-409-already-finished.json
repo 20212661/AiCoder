@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/tasks/40f45e2cc751479abf8dfc9f8f59b269/cancel"
+  },
+  "response": {
+    "status": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": "already_finished",
+      "message": "任务已经结束（cancelled），取消不了。",
+      "details": {
+        "status": "cancelled"
+      }
+    }
+  }
+}

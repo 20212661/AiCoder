@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+      "workspace": "divider-a",
+      "goal": "把 divide 改成返回 None",
+      "idempotencyKey": "demo-42"
+    }
+  },
+  "response": {
+    "status": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": "idempotency_key_conflict",
+      "message": "幂等键 'demo-42' 已用于另一个请求（内容不同）。",
+      "details": {
+        "status": "succeeded",
+        "taskId": "bd018807e443438f98a30f053a749da5"
+      }
+    }
+  }
+}

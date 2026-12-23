@@ -1,0 +1,612 @@
+{
+  "probe": "W7 baseline probe",
+  "head": "0817b128a8c03dbf049466ee78557c035c12a256",
+  "toolchain": {
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+    "maven": "Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)",
+    "cached": {
+      "spring-boot-starter-parent 3.5.16": true,
+      "spring-boot-starter-web 3.5.16": true,
+      "spring-boot-starter-jdbc 3.5.16": true,
+      "spring-boot-starter-validation 3.5.16": true,
+      "spring-boot-starter-test 3.5.16": true,
+      "h2 2.3.232": true
+    },
+    "mirror_status": 200
+  },
+  "worker": {
+    "command": "python -m aicoder exec --json [--script turns.json] [--approve TIER] <goal>",
+    "success": {
+      "exit_code": 0,
+      "stdout": {
+        "lines": 22,
+        "not_json_lines": [],
+        "envelopes": [
+          [
+            "schema_version",
+            "task_id",
+            "run_id",
+            "seq",
+            "kind",
+            "payload"
+          ]
+        ],
+        "one_envelope": true,
+        "schema_versions": [
+          1
+        ],
+        "first_kind": "run_started",
+        "last_kind": "run_finished",
+        "kinds": [
+          "run_started",
+          "budget_updated",
+          "step_started",
+          "model_call",
+          "assistant_thought",
+          "tool_call",
+          "budget_updated",
+          "op_started",
+          "tool_result",
+          "run_checkpoint",
+          "verification_started",
+          "verification_result",
+          "verification_result",
+          "verification_finished",
+          "recovery_routed",
+          "run_checkpoint",
+          "recovery_routed",
+          "budget_updated",
+          "step_started",
+          "model_call",
+          "step_finished",
+          "run_finished"
+        ],
+        "kinds_before_the_tool_calls": [
+          "run_started",
+          "budget_updated",
+          "step_started",
+          "model_call",
+          "assistant_thought"
+        ],
+        "seq_contiguous": true,
+        "run_ids": 1,
+        "task_ids": 1,
+        "terminal_lines": 1,
+        "terminal_status": "succeeded",
+        "finish_reason": "checks_passed"
+      },
+      "stdout_bytes": 11732,
+      "stderr_lines": 13,
+      "stderr_head": [
+        "model: scripted (turns.json)",
+        "workspace: <tmp>\\aicoder-w7-probe-8h2uws7k\\ok",
+        "approve: edit   budget: max_model_calls=12, max_tool_calls=60, max_repairs=2, max_seconds=900.0, max_stall_repeats=3, stall_warn_at=2",
+        "[thought] Fixing divider.py."
+      ],
+      "stderr_tail": [
+        "[run] succeeded — 1 file(s) changed (所有必需检查在最终版本上通过。)",
+        "usage: 2 model calls, 1 tool call, ~6862 in / ~5 out (estimated)",
+        "scripted run: no provider module was loaded"
+      ],
+      "unrecognized_arguments": false,
+      "files": [
+        "divider.py",
+        "turns.json"
+      ],
+      "a_txt": null,
+      "b_txt": null,
+      "divider_fixed": true
+    },
+    "claim_only": {
+      "exit_code": 1,
+      "stdout": {
+        "lines": 10,
+        "not_json_lines": [],
+        "envelopes": [
+          [
+            "schema_version",
+            "task_id",
+            "run_id",
+            "seq",
+            "kind",
+            "payload"
+          ]
+        ],
+        "one_envelope": true,
+        "schema_versions": [
+          1
+        ],
+        "first_kind": "run_started",
+        "last_kind": "run_finished",
+        "kinds": [
+          "run_started",
+          "budget_updated",
+          "step_started",
+          "model_call",
+          "step_finished",
+          "budget_updated",
+          "step_started",
+          "model_call",
+          "step_finished",
+          "run_finished"
+        ],
+        "kinds_before_the_tool_calls": [
+          "run_started",
+          "budget_updated",
+          "step_started",
+          "model_call",
+          "step_finished",
+          "budget_updated",
+          "step_started",
+          "model_call",
+          "step_finished",
+          "run_finished"
+        ],
+        "seq_contiguous": true,
+        "run_ids": 1,
+        "task_ids": 1,
+        "terminal_lines": 1,
+        "terminal_status": "failed",
+        "finish_reason": "requirement_unmet"
+      },
+      "stdout_bytes": 4842,
+      "stderr_lines": 8,
+      "stderr_head": [
+        "model: scripted (turns.json)",
+        "workspace: <tmp>\\aicoder-w7-probe-8h2uws7k\\claim",
+        "approve: edit   budget: max_model_calls=12, max_tool_calls=60, max_repairs=2, max_seconds=900.0, max_stall_repeats=3, stall_warn_at=2",
+        "Done. divider.py is fixed."
+      ],
+      "stderr_tail": [
+        "[run] failed — missing: 要求修改代码，但没有任何有效变更 (要求修改代码，但运行结束时没有任何有效变更。)",
+        "usage: 2 model calls, 0 tool calls, ~6910 in / ~14 out (estimated)",
+        "scripted run: no provider module was loaded"
+      ],
+      "unrecognized_arguments": false,
+      "files": [
+        "divider.py",
+        "turns.json"
+      ],
+      "a_txt": null,
+      "b_txt": null,
+      "divider_fixed": false
+    },
+    "approval": {
+      "exit_code": 3,
+      "stdout": {
+        "lines": 8,
+        "not_json_lines": [],
+        "envelopes": [
+          [
+            "schema_version",
+            "task_id",
+            "run_id",
+            "seq",
+            "kind",
+            "payload"
+          ]
+        ],
+        "one_envelope": true,
+        "schema_versions": [
+          1
+        ],
+        "first_kind": "run_started",
+        "last_kind": "run_finished",
+        "kinds": [
+          "run_started",
+          "budget_updated",
+          "step_started",
+          "model_call",
+          "assistant_thought",
+          "tool_call",
+          "tool_skipped",
+          "run_finished"
+        ],
+        "kinds_before_the_tool_calls": [
+          "run_started",
+          "budget_updated",
+          "step_started",
+          "model_call",
+          "assistant_thought"
+        ],
+        "seq_contiguous": true,
+        "run_ids": 1,
+        "task_ids": 1,
+        "terminal_lines": 1,
+        "terminal_status": "blocked",
+        "finish_reason": "approval_unavailable"
+      },
+      "stdout_bytes": 4420,
+      "stderr_lines": 8,
+      "stderr_head": [
+        "model: scripted (turns.json)",
+        "workspace: <tmp>\\aicoder-w7-probe-8h2uws7k\\ask",
+        "approve: ask   budget: max_model_calls=12, max_tool_calls=60, max_repairs=2, max_seconds=900.0, max_stall_repeats=3, stall_warn_at=2",
+        "[thought] Fixing divider.py."
+      ],
+      "stderr_tail": [
+        "[run] blocked — missing: 要求修改代码，但没有任何有效变更 (需要授权才能继续，但这次运行没有人可以回答：write_file（No approval: this run has nobody to ask.）。未获批准的操作没有执行，运行停止。)",
+        "usage: 1 model call, 0 tool calls, ~3422 in / ~4 out (estimated)",
+        "scripted run: no provider module was loaded"
+      ],
+      "unrecognized_arguments": false,
+      "files": [
+        "divider.py",
+        "turns.json"
+      ],
+      "a_txt": null,
+      "b_txt": null,
+      "divider_fixed": false
+    },
+    "budget": {
+      "exit_code": 5,
+      "stdout": {
+        "lines": 19,
+        "not_json_lines": [],
+        "envelopes": [
+          [
+            "schema_version",
+            "task_id",
+            "run_id",
+            "seq",
+            "kind",
+            "payload"
+          ]
+        ],
+        "one_envelope": true,
+        "schema_versions": [
+          1
+        ],
+        "first_kind": "run_started",
+        "last_kind": "run_finished",
+        "kinds": [
+          "run_started",
+          "budget_updated",
+          "step_started",
+          "model_call",
+          "assistant_thought",
+          "tool_call",
+          "budget_updated",
+          "op_started",
+          "tool_result",
+          "run_checkpoint",
+          "verification_started",
+          "verification_result",
+          "verification_result",
+          "verification_finished",
+          "recovery_routed",
+          "run_checkpoint",
+          "recovery_routed",
+          "budget_exhausted",
+          "run_finished"
+        ],
+        "kinds_before_the_tool_calls": [
+          "run_started",
+          "budget_updated",
+          "step_started",
+          "model_call",
+          "assistant_thought"
+        ],
+        "seq_contiguous": true,
+        "run_ids": 1,
+        "task_ids": 1,
+        "terminal_lines": 1,
+        "terminal_status": "budget_exhausted",
+        "finish_reason": "loops_exhausted"
+      },
+      "stdout_bytes": 11189,
+      "stderr_lines": 12,
+      "stderr_head": [
+        "model: scripted (turns.json)",
+        "workspace: <tmp>\\aicoder-w7-probe-8h2uws7k\\budget",
+        "approve: edit   budget: max_model_calls=1, max_tool_calls=60, max_repairs=2, max_seconds=900.0, max_stall_repeats=3, stall_warn_at=2",
+        "[thought] Fixing divider.py."
+      ],
+      "stderr_tail": [
+        "[run] budget_exhausted — 1 file(s) changed (循环预算用完（1/1 轮）时模型尚未结束。已改动文件的证据齐全，可人工复核后提交。)",
+        "usage: 1 model call, 1 tool call, ~3429 in / ~4 out (estimated)",
+        "scripted run: no provider module was loaded"
+      ],
+      "unrecognized_arguments": false,
+      "files": [
+        "divider.py",
+        "turns.json"
+      ],
+      "a_txt": null,
+      "b_txt": null,
+      "divider_fixed": true
+    },
+    "interrupted": {
+      "exit_code": 137,
+      "stdout": {
+        "lines": 8,
+        "not_json_lines": [],
+        "envelopes": [
+          [
+            "schema_version",
+            "task_id",
+            "run_id",
+            "seq",
+            "kind",
+            "payload"
+          ]
+        ],
+        "one_envelope": true,
+        "schema_versions": [
+          1
+        ],
+        "first_kind": "run_started",
+        "last_kind": "op_started",
+        "kinds": [
+          "run_started",
+          "budget_updated",
+          "step_started",
+          "model_call",
+          "assistant_thought",
+          "tool_call",
+          "budget_updated",
+          "op_started"
+        ],
+        "kinds_before_the_tool_calls": [
+          "run_started",
+          "budget_updated",
+          "step_started",
+          "model_call",
+          "assistant_thought"
+        ],
+        "seq_contiguous": true,
+        "run_ids": 1,
+        "task_ids": 1,
+        "terminal_lines": 0,
+        "terminal_status": null,
+        "finish_reason": null
+      },
+      "stdout_bytes": 3396,
+      "stderr_lines": 5,
+      "stderr_head": [
+        "model: scripted (turns.json)",
+        "workspace: <tmp>\\aicoder-w7-probe-8h2uws7k\\crash",
+        "approve: edit   budget: max_model_calls=12, max_tool_calls=60, max_repairs=2, max_seconds=900.0, max_stall_repeats=3, stall_warn_at=2",
+        "[thought] Fixing divider.py."
+      ],
+      "stderr_tail": [
+        "approve: edit   budget: max_model_calls=12, max_tool_calls=60, max_repairs=2, max_seconds=900.0, max_stall_repeats=3, stall_warn_at=2",
+        "[thought] Fixing divider.py.",
+        "Executing: write_file"
+      ],
+      "unrecognized_arguments": false,
+      "files": [
+        "divider.py",
+        "turns.json"
+      ],
+      "a_txt": null,
+      "b_txt": null,
+      "divider_fixed": true
+    },
+    "usage_no_key": {
+      "exit_code": 2,
+      "stdout": {
+        "lines": 0,
+        "not_json_lines": [],
+        "envelopes": [],
+        "one_envelope": false,
+        "schema_versions": [],
+        "first_kind": null,
+        "last_kind": null,
+        "kinds": [],
+        "kinds_before_the_tool_calls": [],
+        "seq_contiguous": true,
+        "run_ids": 0,
+        "task_ids": 0,
+        "terminal_lines": 0,
+        "terminal_status": null,
+        "finish_reason": null
+      },
+      "stdout_bytes": 0,
+      "stderr_lines": 1,
+      "stderr_head": [
+        "Error: exec: no API key configured for model 'deepseek/deepseek-chat' (set the key, or use --script)"
+      ],
+      "stderr_tail": [
+        "Error: exec: no API key configured for model 'deepseek/deepseek-chat' (set the key, or use --script)"
+      ],
+      "unrecognized_arguments": false,
+      "files": [
+        "divider.py"
+      ],
+      "a_txt": null,
+      "b_txt": null,
+      "divider_fixed": false
+    },
+    "exit_codes": {
+      "success": 0,
+      "claim_only": 1,
+      "approval": 3,
+      "budget": 5,
+      "interrupted": 137,
+      "usage_no_key": 2
+    },
+    "terminal_statuses": {
+      "success": "succeeded",
+      "claim_only": "failed",
+      "approval": "blocked",
+      "budget": "budget_exhausted",
+      "interrupted": "op_started",
+      "usage_no_key": null
+    },
+    "envelope": {
+      "fields": [
+        "schema_version",
+        "task_id",
+        "run_id",
+        "seq",
+        "kind",
+        "payload"
+      ],
+      "is_the_fixed_envelope": true,
+      "every_line_the_same": true,
+      "schema_versions": [
+        1
+      ],
+      "first_kind": "run_started",
+      "last_kind": "run_finished",
+      "seq_contiguous": true,
+      "run_ids": 1,
+      "task_ids": 1,
+      "terminal_lines": 1
+    }
+  },
+  "stop": {
+    "stop_file_option": {
+      "exit_code": 0,
+      "stdout_lines": 22,
+      "recognised": true,
+      "unrecognized_arguments": false,
+      "stderr_head": [
+        "stop file: <tmp>\\aicoder-w7-probe-8h2uws7k\\flag\\stop.requested (creating it asks the run to stop)",
+        "model: scripted (turns.json)",
+        "workspace: <tmp>\\aicoder-w7-probe-8h2uws7k\\flag",
+        "approve: edit   budget: max_model_calls=12, max_tool_calls=60, max_repairs=2, max_seconds=900.0, max_stall_repeats=3, stall_warn_at=2"
+      ],
+      "divider_fixed": true
+    },
+    "stop_file_during_a_run": {
+      "exit_code": 6,
+      "lines": 24,
+      "last_kind": "run_finished",
+      "terminal_lines": 1,
+      "terminal_status": "cancelled",
+      "finish_reason": "user_cancelled",
+      "events_read_before_the_action": 19,
+      "a_txt": "first\n",
+      "b_txt": null,
+      "stop_file_created": true,
+      "stderr_head": [
+        "stop file: <tmp>\\aicoder-w7-probe-8h2uws7k\\slowstop\\stop.requested (creating it asks the run to stop)",
+        "model: scripted (turns.json)",
+        "workspace: <tmp>\\aicoder-w7-probe-8h2uws7k\\slowstop",
+        "approve: edit   budget: max_model_calls=12, max_tool_calls=60, max_repairs=2, max_seconds=900.0, max_stall_repeats=3, stall_warn_at=2"
+      ]
+    },
+    "forced_termination": {
+      "exit_code": 1,
+      "lines": 19,
+      "last_kind": "op_started",
+      "terminal_lines": 0,
+      "terminal_status": null,
+      "events_read_before_the_action": 19,
+      "a_txt": "first\n",
+      "b_txt": null
+    }
+  },
+  "server": {
+    "directory": true,
+    "parent_version": "3.5.16",
+    "dependencies": [
+      "spring-boot-starter-parent",
+      "spring-boot-starter-web",
+      "spring-boot-starter-jdbc",
+      "spring-boot-starter-validation",
+      "h2",
+      "spring-boot-starter-test"
+    ],
+    "main_sources": 28,
+    "test_sources": 13,
+    "test_methods": 37,
+    "test_classes": [
+      "CancelTest",
+      "EventStreamVerifierTest",
+      "FakeServiceTest",
+      "FakeWorkerLauncher",
+      "IdempotencyTest",
+      "InterruptedTest",
+      "IsolationCapacityTest",
+      "ProcessesTest",
+      "RealWorkerTest",
+      "ServiceRestartTest",
+      "ServiceTest",
+      "Sleeper",
+      "SseResumeTest"
+    ],
+    "endpoints": [
+      "Get \"/health\"",
+      "Get \"/{id}\"",
+      "Get \"/{id}/events\"",
+      "Post",
+      "Post \"/{id}/cancel\"",
+      "Request \"/tasks\""
+    ],
+    "tables": [
+      "tasks",
+      "task_events"
+    ],
+    "unique_constraints": [
+      "UNIQUE (idempotency_key)",
+      "UNIQUE (workspace_slot)",
+      "PRIMARY KEY (run_id, seq)"
+    ],
+    "sse": true,
+    "idempotency": true,
+    "status_version": true,
+    "interrupted": true,
+    "registry": true,
+    "samples": [
+      "README.md",
+      "divider-a",
+      "divider-b",
+      "scripts"
+    ]
+  },
+  "ci": {
+    "jobs": [
+      "backend",
+      "server",
+      "tests-core-v16x",
+      "tests-regression-v13-v15",
+      "tui"
+    ],
+    "java_lines": [
+      "- uses: actions/setup-java@v4",
+      "java-version: \"21\"",
+      "run: mvn -B -f aicoder-server/pom.xml test"
+    ]
+  },
+  "docs": {
+    "stage_status_line": "01/28～02/03 · H19–H20 · 已执行，待验收 · [返回总计划](../harness-roadmap.md) · 上一阶段 [W6](W6.md) · 下一阶段 [W8](W8.md)",
+    "conclusion": "通过，待验收",
+    "case_rows": {
+      "W7-1": "通过",
+      "W7-2": "通过",
+      "W7-3": "通过",
+      "W7-4": "通过",
+      "W7-5": "通过"
+    },
+    "checked_items": [
+      "H19 · 4h",
+      "H20 · 4h",
+      "集成 · 4h",
+      "验收与交接 · 3h"
+    ],
+    "roadmap": {
+      "H19": true,
+      "H20": true
+    },
+    "task_service_doc": true,
+    "exec_protocol_mentions_stop_file": true
+  },
+  "samples": {
+    "pristine_sample": {
+      "path": "examples/order-service",
+      "files": 12
+    },
+    "isolated_copies_in_the_repository": [
+      "divider-a",
+      "divider-b",
+      "scripts"
+    ],
+    "workspace_registries": [
+      "aicoder-server/workspaces.example.json",
+      "docs/stages/evidence/W7/workspaces.json"
+    ]
+  }
+}

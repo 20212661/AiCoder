@@ -1,0 +1,262 @@
+{
+  "how": "用 taskkill /T /F 从外面结束 Worker 的整棵进程树；让 Worker 在写入后自己崩溃；再强制结束服务进程并重新启动（同一个数据库）",
+  "killed_from_outside": {
+    "how": "taskkill /PID <pid> /T /F -> exit 0: 成功: 已终止 PID 31108 (属于 PID 30284 子进程)的进程。",
+    "last_seq_at_the_time": 19,
+    "task": {
+      "id": "60756ee676864ce88859cff5f8289889",
+      "workspace": "kill-sample",
+      "status": "interrupted",
+      "terminal": true,
+      "finishReason": "no_terminal_state",
+      "version": 3,
+      "runId": "run-8d5b6ca2c19c",
+      "workerPid": 30744,
+      "exitCode": 1,
+      "eventCount": 19,
+      "lastSeq": 19,
+      "lastEventKind": "op_started",
+      "lateEventsDropped": 0,
+      "lastLateEvent": null,
+      "reason": "没有可信终态：进程以退出码 1 结束，最后一条入库的事件是第 19 条。 流里没有终态。 不会自动重新提交。",
+      "createdAt": "2026-12-21T07:14:15.086576Z",
+      "startedAt": "2026-12-21T07:14:15.088580Z",
+      "finishedAt": "2026-12-21T07:14:18.423332Z"
+    },
+    "result": null,
+    "run_finished_in_the_stream": 0,
+    "run_started_in_the_stream": 1,
+    "worker_gone": true,
+    "six_seconds_later": {
+      "files_unchanged": true,
+      "version_unchanged": true,
+      "event_count_unchanged": true,
+      "status": "interrupted",
+      "b_txt": null,
+      "version": 3,
+      "event_count": 19
+    }
+  },
+  "crashed": {
+    "how": "登记列表给这个工作区设了 AICODER_FAULT=w5_after_write：写入之后进程自己退出",
+    "task": {
+      "id": "b8117d7be3e846379ab4f75e279c70c5",
+      "workspace": "crash-sample",
+      "status": "interrupted",
+      "terminal": true,
+      "finishReason": "no_terminal_state",
+      "version": 3,
+      "runId": "run-ef5fbc3205ad",
+      "workerPid": 28124,
+      "exitCode": 137,
+      "eventCount": 8,
+      "lastSeq": 8,
+      "lastEventKind": "op_started",
+      "lateEventsDropped": 0,
+      "lastLateEvent": null,
+      "reason": "没有可信终态：进程以退出码 137 结束，最后一条入库的事件是第 8 条。 流里没有终态。 不会自动重新提交。",
+      "createdAt": "2026-12-21T07:14:24.684445Z",
+      "startedAt": "2026-12-21T07:14:24.685443Z",
+      "finishedAt": "2026-12-21T07:14:27.645797Z"
+    },
+    "divider_py_on_disk": true,
+    "result": null
+  },
+  "before_the_crash": {
+    "generation": 1,
+    "tasks": {
+      "running": {
+        "id": "ca988030b1f54c939a17491fa2f732d3",
+        "workspace": "restart-hold",
+        "status": "running",
+        "terminal": false,
+        "finishReason": null,
+        "version": 2,
+        "runId": "run-96d5c8a9350d",
+        "workerPid": 30272,
+        "exitCode": null,
+        "eventCount": 19,
+        "lastSeq": 19,
+        "lastEventKind": "op_started",
+        "lateEventsDropped": 0,
+        "lastLateEvent": null,
+        "reason": null,
+        "createdAt": "2026-12-21T07:14:27.712095Z",
+        "startedAt": "2026-12-21T07:14:27.713204Z",
+        "finishedAt": null
+      },
+      "running_2": {
+        "id": "ba16b45077f2476988044ebdc25313b1",
+        "workspace": "restart-hold-2",
+        "status": "running",
+        "terminal": false,
+        "finishReason": null,
+        "version": 2,
+        "runId": "run-048a5e73e2a7",
+        "workerPid": 8108,
+        "exitCode": null,
+        "eventCount": 19,
+        "lastSeq": 19,
+        "lastEventKind": "op_started",
+        "lateEventsDropped": 0,
+        "lastLateEvent": null,
+        "reason": null,
+        "createdAt": "2026-12-21T07:14:27.728290Z",
+        "startedAt": "2026-12-21T07:14:27.729286Z",
+        "finishedAt": null
+      },
+      "queued": {
+        "id": "e234ffe6c8984869aad037f86b5cd11c",
+        "workspace": "restart-queued",
+        "status": "queued",
+        "terminal": false,
+        "finishReason": null,
+        "version": 1,
+        "runId": null,
+        "workerPid": null,
+        "exitCode": null,
+        "eventCount": 0,
+        "lastSeq": 0,
+        "lastEventKind": null,
+        "lateEventsDropped": 0,
+        "lastLateEvent": null,
+        "reason": null,
+        "createdAt": "2026-12-21T07:14:30.943345Z",
+        "startedAt": null,
+        "finishedAt": null
+      }
+    },
+    "events_of_the_running_task": 19,
+    "b_txt_of_the_running_task": null
+  },
+  "the_crash": {
+    "service_exit_code": 1,
+    "at": "2026-12-21T15:14:30.976+08:00"
+  },
+  "the_workers_outlived_the_service": [
+    true,
+    true
+  ],
+  "b_txt_while_the_service_is_down": null,
+  "after_the_restart": {
+    "generation": 2,
+    "tasks": {
+      "running": {
+        "id": "ca988030b1f54c939a17491fa2f732d3",
+        "workspace": "restart-hold",
+        "status": "interrupted",
+        "terminal": true,
+        "finishReason": "service_restarted",
+        "version": 3,
+        "runId": "run-96d5c8a9350d",
+        "workerPid": 30272,
+        "exitCode": null,
+        "eventCount": 19,
+        "lastSeq": 19,
+        "lastEventKind": "op_started",
+        "lateEventsDropped": 0,
+        "lastLateEvent": null,
+        "reason": "服务重启时任务尚未结束，没有可信终态。 上一次启动的 Worker 进程还在运行，已结束它。 不会自动重新提交。",
+        "createdAt": "2026-12-21T07:14:27.712095Z",
+        "startedAt": "2026-12-21T07:14:27.713204Z",
+        "finishedAt": "2026-12-21T07:14:35.285481Z"
+      },
+      "running_2": {
+        "id": "ba16b45077f2476988044ebdc25313b1",
+        "workspace": "restart-hold-2",
+        "status": "interrupted",
+        "terminal": true,
+        "finishReason": "service_restarted",
+        "version": 3,
+        "runId": "run-048a5e73e2a7",
+        "workerPid": 8108,
+        "exitCode": null,
+        "eventCount": 19,
+        "lastSeq": 19,
+        "lastEventKind": "op_started",
+        "lateEventsDropped": 0,
+        "lastLateEvent": null,
+        "reason": "服务重启时任务尚未结束，没有可信终态。 上一次启动的 Worker 进程还在运行，已结束它。 不会自动重新提交。",
+        "createdAt": "2026-12-21T07:14:27.728290Z",
+        "startedAt": "2026-12-21T07:14:27.729286Z",
+        "finishedAt": "2026-12-21T07:14:35.401536Z"
+      },
+      "queued": {
+        "id": "e234ffe6c8984869aad037f86b5cd11c",
+        "workspace": "restart-queued",
+        "status": "interrupted",
+        "terminal": true,
+        "finishReason": "service_restarted",
+        "version": 2,
+        "runId": null,
+        "workerPid": null,
+        "exitCode": null,
+        "eventCount": 0,
+        "lastSeq": 0,
+        "lastEventKind": null,
+        "lateEventsDropped": 0,
+        "lastLateEvent": null,
+        "reason": "服务重启时任务还在排队，没有启动。 不会自动重新提交。",
+        "createdAt": "2026-12-21T07:14:30.943345Z",
+        "startedAt": null,
+        "finishedAt": "2026-12-21T07:14:35.405537Z"
+      }
+    },
+    "the_workers_of_the_old_instance": [
+      false,
+      false
+    ],
+    "events_of_the_running_task": 19,
+    "b_txt_of_the_running_task": null,
+    "divider_py_of_the_queued_task": "def divide(a, b):\n    return a / b\n",
+    "the_same_request_again": {
+      "status": 200,
+      "same_task": true
+    },
+    "recovery_lines_in_the_log": [
+      " WARN 28016 --- [aicoder-server] [           main] c.aicoder.server.engine.TaskLifecycle    : task ca988030b1f54c939a17491fa2f732d3: was running when the service stopped — now interrupted (service_restarted, its worker was still alive and has been ended)",
+      " WARN 28016 --- [aicoder-server] [           main] c.aicoder.server.engine.TaskLifecycle    : task ba16b45077f2476988044ebdc25313b1: was running when the service stopped — now interrupted (service_restarted, its worker was still alive and has been ended)",
+      " WARN 28016 --- [aicoder-server] [           main] c.aicoder.server.engine.TaskLifecycle    : task e234ffe6c8984869aad037f86b5cd11c: was queued when the service stopped — now interrupted (service_restarted)"
+    ]
+  },
+  "task_ids": [
+    "60756ee676864ce88859cff5f8289889",
+    "b8117d7be3e846379ab4f75e279c70c5",
+    "ca988030b1f54c939a17491fa2f732d3",
+    "ba16b45077f2476988044ebdc25313b1",
+    "e234ffe6c8984869aad037f86b5cd11c"
+  ],
+  "pass_conditions": {
+    "a_worker_without_a_trusted_terminal_state_is_interrupted": true,
+    "the_query_shows_the_last_event_and_the_reason": true,
+    "nothing_is_resubmitted": true,
+    "a_crashed_worker_is_interrupted_too": true,
+    "after_a_restart_what_was_left_is_interrupted": true,
+    "the_orphans_of_the_old_instance_are_ended": true,
+    "the_events_before_the_crash_are_all_there_and_nothing_runs_again": true
+  },
+  "service_log_before_the_crash": [
+    " INFO 31668 --- [aicoder-server] [.1-64834-exec-4] com.aicoder.server.engine.TaskService    : task 60756ee676864ce88859cff5f8289889 created for workspace 'kill-sample' (key 'kill-1')",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] c.a.server.worker.PythonWorkerLauncher   : task 60756ee676864ce88859cff5f8289889 starting worker: <python> -m aicoder exec --json --cwd <tmp>\\aicoder-w7-evidence-kbw14k43\\copies\\kill-sample --approve edit --stop-file <tmp>\\aicoder-w7-evidence-kbw14k43\\data\\stop\\60756ee676864ce88859cff5f8289889.stop --script <repo>\\aicoder-server\\samples\\scripts\\divider-a.slow.json divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 60756ee676864ce88859cff5f8289889: worker pid 30744 started in kill-sample",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 60756ee676864ce88859cff5f8289889: worker ended with exit 1; processes it had started: 6, still alive afterwards: 0",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task 60756ee676864ce88859cff5f8289889: interrupted / no_terminal_state (exit 1, 19 events)",
+    " INFO 31668 --- [aicoder-server] [.1-64834-exec-1] com.aicoder.server.engine.TaskService    : task b8117d7be3e846379ab4f75e279c70c5 created for workspace 'crash-sample' (key 'crash-1')",
+    " INFO 31668 --- [aicoder-server] [  task-worker-2] c.a.server.worker.PythonWorkerLauncher   : task b8117d7be3e846379ab4f75e279c70c5 starting worker: <python> -m aicoder exec --json --cwd <tmp>\\aicoder-w7-evidence-kbw14k43\\copies\\crash-sample --approve edit --stop-file <tmp>\\aicoder-w7-evidence-kbw14k43\\data\\stop\\b8117d7be3e846379ab4f75e279c70c5.stop --script <repo>\\aicoder-server\\samples\\scripts\\divider-a.fix.json divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。",
+    " INFO 31668 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task b8117d7be3e846379ab4f75e279c70c5: worker pid 28124 started in crash-sample",
+    " INFO 31668 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task b8117d7be3e846379ab4f75e279c70c5: worker ended with exit 137; processes it had started: 2, still alive afterwards: 0",
+    " INFO 31668 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task b8117d7be3e846379ab4f75e279c70c5: interrupted / no_terminal_state (exit 137, 8 events)",
+    " INFO 31668 --- [aicoder-server] [.1-64834-exec-9] com.aicoder.server.engine.TaskService    : task ca988030b1f54c939a17491fa2f732d3 created for workspace 'restart-hold' (key 'restart-1')",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] c.a.server.worker.PythonWorkerLauncher   : task ca988030b1f54c939a17491fa2f732d3 starting worker: <python> -m aicoder exec --json --cwd <tmp>\\aicoder-w7-evidence-kbw14k43\\copies\\restart-hold --approve edit --stop-file <tmp>\\aicoder-w7-evidence-kbw14k43\\data\\stop\\ca988030b1f54c939a17491fa2f732d3.stop --script <repo>\\aicoder-server\\samples\\scripts\\divider-a.hold.json divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task ca988030b1f54c939a17491fa2f732d3: worker pid 30272 started in restart-hold",
+    " INFO 31668 --- [aicoder-server] [.1-64834-exec-8] com.aicoder.server.engine.TaskService    : task ba16b45077f2476988044ebdc25313b1 created for workspace 'restart-hold-2' (key 'restart-2')",
+    " INFO 31668 --- [aicoder-server] [  task-worker-2] c.a.server.worker.PythonWorkerLauncher   : task ba16b45077f2476988044ebdc25313b1 starting worker: <python> -m aicoder exec --json --cwd <tmp>\\aicoder-w7-evidence-kbw14k43\\copies\\restart-hold-2 --approve edit --stop-file <tmp>\\aicoder-w7-evidence-kbw14k43\\data\\stop\\ba16b45077f2476988044ebdc25313b1.stop --script <repo>\\aicoder-server\\samples\\scripts\\divider-a.hold.json divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。",
+    " INFO 31668 --- [aicoder-server] [  task-worker-2] com.aicoder.server.engine.TaskRunner     : task ba16b45077f2476988044ebdc25313b1: worker pid 8108 started in restart-hold-2",
+    " INFO 31668 --- [aicoder-server] [1-64834-exec-10] com.aicoder.server.engine.TaskService    : task e234ffe6c8984869aad037f86b5cd11c created for workspace 'restart-queued' (key 'restart-3')"
+  ],
+  "service_log_after_the_restart": [
+    " WARN 28016 --- [aicoder-server] [           main] c.aicoder.server.engine.TaskLifecycle    : task ca988030b1f54c939a17491fa2f732d3: was running when the service stopped — now interrupted (service_restarted, its worker was still alive and has been ended)",
+    " WARN 28016 --- [aicoder-server] [           main] c.aicoder.server.engine.TaskLifecycle    : task ba16b45077f2476988044ebdc25313b1: was running when the service stopped — now interrupted (service_restarted, its worker was still alive and has been ended)",
+    " WARN 28016 --- [aicoder-server] [           main] c.aicoder.server.engine.TaskLifecycle    : task e234ffe6c8984869aad037f86b5cd11c: was queued when the service stopped — now interrupted (service_restarted)"
+  ]
+}

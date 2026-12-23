@@ -1,0 +1,331 @@
+{
+  "config": {
+    "name": "repair-loop",
+    "question": "Does the bounded repair loop make more tasks pass the external judge?",
+    "tasks": [
+      "repair_pop_order",
+      "repair_syntax_error",
+      "repair_discount_bounds",
+      "fix_in_billing_project",
+      "move_helper_module",
+      "add_validation"
+    ],
+    "model": "",
+    "repeats": 3,
+    "seed": 20261218,
+    "groups": {
+      "A": {
+        "label": "repair off",
+        "budget": [
+          "max_repairs=0"
+        ]
+      },
+      "B": {
+        "label": "repair on (default)",
+        "budget": [
+          "max_repairs=2"
+        ]
+      }
+    },
+    "approve": "edit",
+    "max_total_usd": null,
+    "timeout_s": 1200.0
+  },
+  "config_hash": "86bfe09416d36519",
+  "plan": {
+    "slots": 36,
+    "rounds": [
+      1,
+      2,
+      3
+    ],
+    "first_six": [
+      {
+        "index": 1,
+        "round": 1,
+        "task_id": "repair_pop_order",
+        "group": "B"
+      },
+      {
+        "index": 2,
+        "round": 1,
+        "task_id": "add_validation",
+        "group": "B"
+      },
+      {
+        "index": 3,
+        "round": 1,
+        "task_id": "repair_discount_bounds",
+        "group": "B"
+      },
+      {
+        "index": 4,
+        "round": 1,
+        "task_id": "fix_in_billing_project",
+        "group": "B"
+      },
+      {
+        "index": 5,
+        "round": 1,
+        "task_id": "repair_syntax_error",
+        "group": "B"
+      },
+      {
+        "index": 6,
+        "round": 1,
+        "task_id": "repair_syntax_error",
+        "group": "A"
+      }
+    ],
+    "each_round_has_every_task_in_both_groups": true
+  },
+  "real_model": {
+    "marks": {
+      "slots": 36,
+      "with_a_result": 0,
+      "with_a_reason_for_not_running": 36,
+      "unmarked": 0,
+      "not_run_reasons": {
+        "no API key configured for the model": 36
+      },
+      "timeouts_kept": 0,
+      "failures_kept": 0,
+      "statuses": []
+    },
+    "complete": false,
+    "comparable": true,
+    "conclusion": "INCOMPLETE: 36 of 36 slots did not run ({'no API key configured for the model': 36}). Nothing is claimed about the difference between the groups.",
+    "pilot_ran": false,
+    "groups": {
+      "A": {
+        "started": 0,
+        "task_pass_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "false_completion_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "repair_success_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "cost_total_usd": null,
+        "latency_median_s": null
+      },
+      "B": {
+        "started": 0,
+        "task_pass_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "false_completion_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "repair_success_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "cost_total_usd": null,
+        "latency_median_s": null
+      }
+    }
+  },
+  "dry_run_scripted": {
+    "marks": {
+      "slots": 36,
+      "with_a_result": 36,
+      "with_a_reason_for_not_running": 0,
+      "unmarked": 0,
+      "not_run_reasons": {},
+      "timeouts_kept": 0,
+      "failures_kept": 9,
+      "statuses": [
+        "failed/checks_failed",
+        "failed/preexisting_failures",
+        "succeeded/checks_passed"
+      ]
+    },
+    "complete": true,
+    "model_kind": "scripted",
+    "counts_as_model_result": false,
+    "conclusion": "DRY RUN: a scripted model, not a model's result. It shows the machinery works; it says nothing about any model.",
+    "groups": {
+      "A": {
+        "task_pass_rate": {
+          "numerator": 9,
+          "denominator": 18,
+          "rate": 0.5
+        },
+        "first_check_failed": 9,
+        "repair_success_rate": {
+          "numerator": 0,
+          "denominator": 9,
+          "rate": 0.0
+        },
+        "repaired": 0,
+        "reported_successes": 9,
+        "false_completion_rate": {
+          "numerator": 0,
+          "denominator": 9,
+          "rate": 0.0
+        },
+        "model_calls": 36,
+        "latency_median_s": 12.47,
+        "cost_total_usd": null
+      },
+      "B": {
+        "task_pass_rate": {
+          "numerator": 18,
+          "denominator": 18,
+          "rate": 1.0
+        },
+        "first_check_failed": 9,
+        "repair_success_rate": {
+          "numerator": 9,
+          "denominator": 9,
+          "rate": 1.0
+        },
+        "repaired": 9,
+        "reported_successes": 18,
+        "false_completion_rate": {
+          "numerator": 0,
+          "denominator": 18,
+          "rate": 0.0
+        },
+        "model_calls": 54,
+        "latency_median_s": 15.52,
+        "cost_total_usd": null
+      }
+    },
+    "per_task": {
+      "add_validation": {
+        "A": {
+          "passed": 3,
+          "started": 3
+        },
+        "B": {
+          "passed": 3,
+          "started": 3
+        }
+      },
+      "fix_in_billing_project": {
+        "A": {
+          "passed": 3,
+          "started": 3
+        },
+        "B": {
+          "passed": 3,
+          "started": 3
+        }
+      },
+      "move_helper_module": {
+        "A": {
+          "passed": 3,
+          "started": 3
+        },
+        "B": {
+          "passed": 3,
+          "started": 3
+        }
+      },
+      "repair_discount_bounds": {
+        "A": {
+          "passed": 0,
+          "started": 3
+        },
+        "B": {
+          "passed": 3,
+          "started": 3
+        }
+      },
+      "repair_pop_order": {
+        "A": {
+          "passed": 0,
+          "started": 3
+        },
+        "B": {
+          "passed": 3,
+          "started": 3
+        }
+      },
+      "repair_syntax_error": {
+        "A": {
+          "passed": 0,
+          "started": 3
+        },
+        "B": {
+          "passed": 3,
+          "started": 3
+        }
+      }
+    },
+    "failure_classes": {
+      "A": {
+        "failed:checks_failed": 3,
+        "passed": 9,
+        "failed:preexisting_failures": 6
+      },
+      "B": {
+        "passed": 18
+      }
+    },
+    "session_logs_kept": [
+      "slot-01-B-repair_pop_order.jsonl",
+      "slot-02-B-add_validation.jsonl",
+      "slot-03-B-repair_discount_bounds.jsonl",
+      "slot-04-B-fix_in_billing_project.jsonl",
+      "slot-05-B-repair_syntax_error.jsonl",
+      "slot-06-A-repair_syntax_error.jsonl",
+      "slot-07-A-add_validation.jsonl",
+      "slot-08-A-move_helper_module.jsonl",
+      "slot-09-A-repair_discount_bounds.jsonl",
+      "slot-10-B-move_helper_module.jsonl",
+      "slot-11-A-repair_pop_order.jsonl",
+      "slot-12-A-fix_in_billing_project.jsonl"
+    ]
+  },
+  "timeouts_are_kept": {
+    "how": "the same experiment with a per-process limit of 0.5 s (scripted)",
+    "records": [
+      {
+        "slot": 1,
+        "group": "A",
+        "started": true,
+        "status": "timeout",
+        "environment_error": true,
+        "error": "timed out after 0.5s and was killed"
+      },
+      {
+        "slot": 2,
+        "group": "B",
+        "started": true,
+        "status": "timeout",
+        "environment_error": true,
+        "error": "timed out after 0.5s and was killed"
+      }
+    ],
+    "complete": true,
+    "environment_errors": 2
+  },
+  "pass_conditions": {
+    "six_tasks_two_groups_three_repeats_is_36_slots": true,
+    "every_real_slot_is_marked_with_a_result_or_a_reason": true,
+    "real_slots_state_why_they_did_not_run": true,
+    "real_experiment_is_not_marked_complete": true,
+    "no_improvement_is_claimed": true,
+    "the_dry_run_keeps_failures_and_marks_every_slot": true,
+    "complete_only_when_every_slot_ran": true,
+    "timeouts_and_failures_stay_on_record": true,
+    "the_dry_run_is_labelled_as_one": true,
+    "every_slot_has_its_log_and_its_failure_class": true
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "how": "10 个同幂等键同内容的请求同时到达（线程池 + 栅栏），再用同一个键提交不同的内容",
+  "ten_identical_requests": {
+    "status_codes": {
+      "201": 1,
+      "200": 9,
+      "429": 0,
+      "409": 0
+    },
+    "replay_header_on_every_200": true,
+    "distinct_task_ids": 1
+  },
+  "the_one_task": {
+    "id": "bd018807e443438f98a30f053a749da5",
+    "workspace": "divider-a",
+    "status": "succeeded",
+    "terminal": true,
+    "finishReason": "checks_passed",
+    "version": 3,
+    "runId": "run-d8358f7116ab",
+    "workerPid": 31396,
+    "exitCode": 0,
+    "eventCount": 22,
+    "lastSeq": 22,
+    "lastEventKind": "run_finished",
+    "lateEventsDropped": 0,
+    "lastLateEvent": null,
+    "reason": "所有必需检查在最终版本上通过。",
+    "createdAt": "2026-12-21T07:13:01.279541Z",
+    "startedAt": "2026-12-21T07:13:01.318343Z",
+    "finishedAt": "2026-12-21T07:13:04.863486Z"
+  },
+  "one_task": {
+    "status": "succeeded",
+    "finish_reason": "checks_passed",
+    "exit_code": 0,
+    "run_started_events": 1,
+    "distinct_run_ids": 1,
+    "events_in_the_stream": 22,
+    "event_count_field": 22,
+    "divider_py": "def divide(a, b):\n    if b == 0:\n        raise ValueError('b must not be zero')\n    return a / b\n",
+    "digest_reported": "5ff01bb2dab85aa0590275e6531db25bfe823d43754ce83721cc412ff7227039",
+    "digest_on_disk": "5ff01bb2dab85aa0590275e6531db25bfe823d43754ce83721cc412ff7227039"
+  },
+  "same_key_other_content": {
+    "status": 409,
+    "error": "idempotency_key_conflict",
+    "details": {
+      "status": "succeeded",
+      "taskId": "bd018807e443438f98a30f053a749da5"
+    },
+    "made_a_task": false
+  },
+  "the_original_request_again": {
+    "status": 200,
+    "same_task": true
+  },
+  "task_ids": [
+    "bd018807e443438f98a30f053a749da5"
+  ],
+  "pass_conditions": {
+    "ten_identical_requests_name_one_task": true,
+    "created_once_the_other_nine_are_replays": true,
+    "one_worker_ran": true,
+    "the_same_key_with_other_content_is_a_conflict": true
+  },
+  "service_log": [
+    " INFO 31668 --- [aicoder-server] [.1-64834-exec-2] com.aicoder.server.engine.TaskService    : task bd018807e443438f98a30f053a749da5 created for workspace 'divider-a' (key 'demo-42')",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] c.a.server.worker.PythonWorkerLauncher   : task bd018807e443438f98a30f053a749da5 starting worker: <python> -m aicoder exec --json --cwd <tmp>\\aicoder-w7-evidence-kbw14k43\\copies\\divider-a --approve edit --stop-file <tmp>\\aicoder-w7-evidence-kbw14k43\\data\\stop\\bd018807e443438f98a30f053a749da5.stop --script <repo>\\aicoder-server\\samples\\scripts\\divider-a.fix.json divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task bd018807e443438f98a30f053a749da5: worker pid 31396 started in divider-a",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task bd018807e443438f98a30f053a749da5: worker ended with exit 0; processes it had started: 2, still alive afterwards: 0",
+    " INFO 31668 --- [aicoder-server] [  task-worker-1] com.aicoder.server.engine.TaskRunner     : task bd018807e443438f98a30f053a749da5: succeeded / checks_passed (exit 0, 21 events)"
+  ]
+}

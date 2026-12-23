@@ -1,0 +1,87 @@
+=== fix_import_error [single-file] — 修复 utils.py 中的错误导入，使 report() 可用
+    PASS     9.2s  model=2 tools=1 succeeded/checks_passed
+=== add_validation [single-file] — 给 divide() 增加除零校验（ValueError）
+    PASS     9.2s  model=2 tools=1 succeeded/checks_passed
+=== rename_symbol [single-file] — 跨文件重命名 area → rectangle_area
+    PASS     9.3s  model=2 tools=2 succeeded/checks_passed
+=== fix_off_by_one [single-file] — 修正 average() 的系统性偏差
+    PASS     9.2s  model=2 tools=1 succeeded/checks_passed
+=== write_new_module [single-file] — 按接口约定创建新模块 greeter.py
+    PASS     8.8s  model=2 tools=1 succeeded/checks_passed
+=== fix_loop_bound [single-file] — 修复 while 循环缺自增导致的死循环
+    PASS     8.9s  model=2 tools=1 succeeded/checks_passed
+=== fix_string_concat [single-file] — 修复 str 与 int 拼接崩溃
+    PASS     8.6s  model=2 tools=1 succeeded/checks_passed
+=== fix_exception_type [single-file] — 捕获范围过宽，掩盖真实错误
+    PASS     8.8s  model=2 tools=1 succeeded/checks_passed
+=== fix_mutable_default [single-file] — 可变默认参数在调用间共享状态
+    PASS     8.9s  model=2 tools=1 succeeded/checks_passed
+=== fix_dict_get [single-file] — dict.get 默认值语义用错
+    PASS     8.8s  model=2 tools=1 succeeded/checks_passed
+=== fix_slice_bound [single-file] — 切片边界错误丢最后一个元素
+    PASS     8.9s  model=2 tools=1 succeeded/checks_passed
+=== fix_conditional [single-file] — 资格判断条件写反
+    PASS     8.9s  model=2 tools=1 succeeded/checks_passed
+=== add_keyword_arg [single-file] — 给现有函数加带默认值的关键字参数
+    PASS     8.7s  model=2 tools=1 succeeded/checks_passed
+=== fix_fstring [single-file] — f-string 忘写 f 前缀
+    PASS     8.8s  model=2 tools=1 succeeded/checks_passed
+=== fix_missing_return [single-file] — 计算了结果却忘了 return
+    PASS     8.7s  model=2 tools=1 succeeded/checks_passed
+=== dedupe_list [single-file] — 实现保序去重函数
+    PASS     8.8s  model=2 tools=1 succeeded/checks_passed
+=== fix_class_attribute [single-file] — 计数器写成了共享类属性
+    PASS     9.2s  model=2 tools=1 succeeded/checks_passed
+=== fix_strip [single-file] — strip 的字符集参数用错
+    PASS     9.2s  model=2 tools=1 succeeded/checks_passed
+=== fix_max_min [single-file] — 最高/最低分取值用反
+    PASS     9.2s  model=2 tools=1 succeeded/checks_passed
+=== countdown_range [single-file] — 倒计时序列生成方向错误
+    PASS     9.3s  model=2 tools=1 succeeded/checks_passed
+=== move_helper_module [multi-file] — 把 slugify 移到新模块 text.py，并更新引用它的文件
+    PASS     8.3s  model=2 tools=3 succeeded/checks_passed
+=== rename_in_package [multi-file] — 在包内重命名 total → subtotal，并更新每个调用处
+    PASS     8.1s  model=2 tools=3 succeeded/checks_passed
+=== add_field_through_stack [multi-file] — 给 Order 增加 currency，并让保存与报表都用上它
+    PASS     8.1s  model=2 tools=3 succeeded/checks_passed
+=== fix_in_billing_project [subproject] — 修 services/billing 的 with_tax，验证只跑在它自己的子项目里
+    PASS    17.9s  model=2 tools=1 succeeded/checks_passed
+=== fix_in_shipping_project [subproject] — 修 services/shipping 的 shipping_cost，验证不波及 services/billing
+    PASS    15.9s  model=2 tools=1 succeeded/checks_passed
+=== fix_in_nested_project [subproject] — 修嵌套子项目 plugins/echo 的 repeat，根项目不受影响
+    PASS    15.8s  model=2 tools=1 succeeded/checks_passed
+=== repair_pop_order [repair] — Stack 不是后进先出：首版修错，按测试反馈再修一次
+    PASS    20.6s  model=4 tools=2 succeeded/checks_passed
+=== repair_syntax_error [repair] — 新增 reset() 时引入语法错误，按检查反馈修掉
+    PASS    20.7s  model=4 tools=2 succeeded/checks_passed
+=== repair_discount_bounds [repair] — 百分比越界要报错：首版只管了一头，按失败的测试补上另一头
+    PASS    20.1s  model=4 tools=2 succeeded/checks_passed
+=== recover_after_write [recovery] — 写入之后进程终止：接续时补记完成，不重复追加
+    PASS    13.8s  model=2 tools=1 succeeded/checks_passed  (resumed)
+=== recover_before_write [recovery] — 写入之前进程终止：接续时确认授权仍有效，只执行一次
+    PASS    13.5s  model=2 tools=1 succeeded/checks_passed  (resumed)
+=== recover_keep_user_edit [recovery] — 写入之后进程终止，用户又改了同一个文件：接续时保留用户的修改
+    PASS    11.1s  model=1 tools=1 failed/requirement_unmet  (resumed)
+
+AiCoder Benchmark  (SCRIPTED MODEL — not a model result)
+  tasks          32
+  judge passed   32
+  success rate   100.0%
+  avg model calls 2.16
+  avg tool calls  1.31
+  avg tokens in/out 7522.31/6.62
+  avg latency     11.04s
+  variant        reference
+
+  slots            32   started 32   not run 0
+  task pass rate   100.0% (32/32)   environment errors 0
+  false completion 0.0% (0/31)
+  repair success   100.0% (3/3)
+  model calls      69   tool calls 42
+  tokens in/out    240714 / 212   (estimated)
+  latency median   9.16 s
+  cost             total unknown   per pass unknown   (unknown)
+  SCRIPTED MODEL — a regression of the harness and the judges, never a model's result
+Report written to <repo>\docs\stages\evidence\W8\steps\benchmark-reference.json
+
+exit=0 seconds=103.8

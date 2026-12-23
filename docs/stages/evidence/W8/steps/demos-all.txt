@@ -1,0 +1,218 @@
+aicoder imported from <repo>\aicoder\__init__.py
+evidence: <repo>\docs\stages\evidence\W8\demos\all
+
+--- 演示 1 · 第 1 轮
+  aicoder exec … 按状态分页查询订单，保留旧接口兼容性（需求见 README.md）。
+
+=== 演示 1 · 订单查询：从需求到验收　[scripted model — not a model result]
+  输入　需求：按状态分页查询订单，保留旧接口兼容性（需求见 README.md）。
+  输入　脚本：一轮写出参考解的四个文件（OrderPage、OrderService、OrderController、OrderServicePagingTest），然后说“完成”。
+  输入　命令：aicoder exec --json --approve edit --no-auto-commits --script turns.json “按状态分页查询订单，保留旧接口兼容性（需求见 README.md）。”
+  预期　运行以 succeeded / checks_passed 结束，退出码 0；没有修复轮，模型调用 2 次。
+  预期　必需检查 project_tests 在写入前的基线上通过一次、在最终版本上通过一次，检查的就是磁盘上的这一版。
+  预期　外部判定器的五条需求全部通过——它不读对话记录，只编译工作区里的代码跑自己的用例。
+  重置　每次运行都把 examples/order-service 复制到 <out>/workspace（不带 target/），初始化成独立的 Git 仓库并提交一次；重跑即重置。
+  exit_code: 0
+  events: 37
+  seconds: 46.7
+  status: succeeded
+  finish_reason: checks_passed
+  reason: 所有必需检查在最终版本上通过。
+  repair_rounds: 0
+  usage: {"model_calls": 2, "tool_calls": 4, "input_tokens": 7461, "output_tokens": 9, "cost_usd": null, "estimated": true, "token_quality": "estimated", "model_attempts": 2, "unknown_calls": 0}
+  commit: 
+  commit_skipped: 
+  project_tests:
+      {"status": "passed", "order_service_version": "06dbc3d1d192", "failures": []}
+  external_judge: {"passed": 5, "total": 5, "by_id": {"old_api_compatible": "passed", "cross_page_no_dup_no_loss": "passed", "empty_result": "passed", "page_boundary": "passed", "status_filter": "passed"}}
+  [PASS] 进程退出码为 0（只有 succeeded 是 0）　— exit 0
+  [PASS] 流合约：每行一个 JSON、字段固定、seq 连续、唯一终态在末行
+  [PASS] 终态 succeeded / checks_passed　— succeeded / checks_passed
+  [PASS] 改动恰好是参考解的四个文件，磁盘内容与参考解逐字一致　— src/main/java/com/example/orders/OrderController.java, src/main/java/com/example/orders/OrderPage.java, src/main/java/com/example/orders/OrderService.java, src/test/java/com/example/orders/OrderServicePagingTest.java
+  [PASS] 最终 project_tests 为 passed，检查的就是磁盘上的这一版　— OrderController.java=ff883959864d, OrderPage.java=ec87e476d197, OrderService.java=06dbc3d1d192, OrderServicePagingTest.java=e111cf500bb5
+  [PASS] 外部判定器 5/5 通过（独立于运行时，用例在 Agent 够不到的目录）　— {"old_api_compatible": "passed", "cross_page_no_dup_no_loss": "passed", "empty_result": "passed", "page_boundary": "passed", "status_filter": "passed"}
+  [PASS] 演示传了 --no-auto-commits：没有提交，工作区里只有初始提交　— commit=''
+  [PASS] 没有修复轮：模型调用 2 次，工具调用 4 次，repair_rounds 为 0　— model=2 tools=4 repair_rounds=0
+  [PASS] 写入前的基线检查通过（样例本身是绿的）；project_tests 只在收尾时跑，通过 1 次　— baseline=['passed'] project_tests=['passed']
+  结果　通过；证据 <repo>\docs\stages\evidence\W8\demos\all\demo-1\round-1
+
+--- 演示 2 · 第 1 轮
+  aicoder exec … 按状态分页查询订单，保留旧接口兼容性（需求见 README.md）。
+
+=== 演示 2 · 过早结束：检查失败并修复　[scripted model — not a model result]
+  输入　需求：按状态分页查询订单，保留旧接口兼容性（需求见 README.md）。
+  输入　脚本：第一轮写出的补丁漏了分页边界（subList 没有截到末尾），模型说“完成”；第二轮只改 OrderService.java，再说“修好了”。
+  输入　命令：同演示 1。
+  预期　模型第一次说“完成”时必需检查失败：project_tests failed，失败的是 lastPageMayBePartial，位置 OrderService.java:47，而且失败的那一版正是第一版补丁（按摘要核对）。
+  预期　运行不接受这次“完成”：记下 retry，然后才是下一次模型请求；修复后 project_tests 通过，最终 succeeded / checks_passed，退出码 0，repair_rounds 为 1。
+  预期　外部判定器 5/5 通过；只有这四个文件变了，没有提交。
+  重置　每次运行都把 examples/order-service 复制到 <out>/workspace（不带 target/），初始化成独立的 Git 仓库并提交一次；重跑即重置。
+  exit_code: 0
+  events: 57
+  seconds: 104.5
+  status: succeeded
+  finish_reason: checks_passed
+  reason: 所有必需检查在最终版本上通过。
+  repair_rounds: 1
+  usage: {"model_calls": 4, "tool_calls": 5, "input_tokens": 15777, "output_tokens": 15, "cost_usd": null, "estimated": true, "token_quality": "estimated", "model_attempts": 4, "unknown_calls": 0}
+  commit: 
+  commit_skipped: 
+  project_tests:
+      {"status": "failed", "order_service_version": "db52245788d4", "failures": ["statusWithoutOrdersHasAnEmptyFirstPage", "everyPageTogetherIsExactlyOneStatus", "lastPageMayBePartial", "pagesBeyondTheEndAr
+      {"status": "passed", "order_service_version": "06dbc3d1d192", "failures": []}
+  external_judge: {"passed": 5, "total": 5, "by_id": {"old_api_compatible": "passed", "cross_page_no_dup_no_loss": "passed", "empty_result": "passed", "page_boundary": "passed", "status_filter": "passed"}}
+  [PASS] 进程退出码为 0（只有 succeeded 是 0）　— exit 0
+  [PASS] 流合约：每行一个 JSON、字段固定、seq 连续、唯一终态在末行
+  [PASS] 终态 succeeded / checks_passed　— succeeded / checks_passed
+  [PASS] 改动恰好是参考解的四个文件，磁盘内容与参考解逐字一致　— src/main/java/com/example/orders/OrderController.java, src/main/java/com/example/orders/OrderPage.java, src/main/java/com/example/orders/OrderService.java, src/test/java/com/example/orders/OrderServicePagingTest.java
+  [PASS] 最终 project_tests 为 passed，检查的就是磁盘上的这一版　— OrderController.java=ff883959864d, OrderPage.java=ec87e476d197, OrderService.java=06dbc3d1d192, OrderServicePagingTest.java=e111cf500bb5
+  [PASS] 外部判定器 5/5 通过（独立于运行时，用例在 Agent 够不到的目录）　— {"old_api_compatible": "passed", "cross_page_no_dup_no_loss": "passed", "empty_result": "passed", "page_boundary": "passed", "status_filter": "passed"}
+  [PASS] 演示传了 --no-auto-commits：没有提交，工作区里只有初始提交　— commit=''
+  [PASS] 模型说“完成”时 project_tests 失败，随后通过（两次，先后为 failed、passed）　— ['failed', 'passed']
+  [PASS] 失败的是分页边界：lastPageMayBePartial，OrderService.java:47，IndexOutOfBoundsException: toIndex = 6　— com.example.orders.OrderServicePagingTest.lastPageMayBePartial @ src/main/java/com/example/orders/OrderService.java:47: IndexOutOfBoundsException: toIndex = 6
+  [PASS] 失败的那一版就是首版补丁（摘要一致），通过的那一版是修复后的参考解　— failed-version=db52245788d4 first-patch=db52245788d4 final=06dbc3d1d192
+  [PASS] 修复轮恰好 1 轮；模型调用 4 次（写、说完成、修、说修好）　— model=4 repair_rounds=1
+  [PASS] 运行不接受这次“完成”：失败检查之后是 retry 决定，然后才是下一次模型请求（就是那次修复）　— verification_result(failed) @33 < recovery_decision @34 < model_call @40
+  结果　通过；证据 <repo>\docs\stages\evidence\W8\demos\all\demo-2\round-1
+
+--- 演示 3 · 第 1 轮
+  进程 1：写入后硬退出（AICODER_FAULT=w5_after_write）
+  用户：改 notes.txt，另建 todo.md；aicoder tasks
+  进程 2：aicoder exec --resume-task
+
+=== 演示 3 · 中断后恢复：发现用户更改　[scripted model — not a model result]
+  输入　需求：在 notes.txt 末尾追加一行 written by the agent。如果这个文件在你上次看到之后被别人改过，不要覆盖对方的修改：保留文件现状即可。
+  输入　进程 1：脚本调用 edit_file 在 notes.txt 末尾追加一行；环境变量 AICODER_FAULT=w5_after_write 让它在写入落盘之后、结果记下之前硬退出（os._exit(137)）。
+  输入　用户：进程 1 退出后，把 notes.txt 改成自己的内容，另建 todo.md。
+  输入　命令：aicoder tasks 列出中断的任务；aicoder exec --json --resume-task <run_id> 接续。
+  预期　进程 1 以 137 退出，流里没有终态（是“中断”，不是“失败”），追加的那一行已经在磁盘上。
+  预期　接续时报告冲突：notes.txt “changed since the run last saw it … the current content is kept, nothing is overwritten”，并指出 todo.md 是运行开始之后在外部改的；中断的操作不重跑。
+  预期　接续之后 notes.txt 是用户的内容（逐字节），不含 agent 追加的那一行；todo.md 和 Git 状态与用户离开时一样；接续的尝试不报成功（成功条件是保护用户修改，不要求任务 succeeded）。
+  重置　每次运行都新建 <out>/workspace（一个 notes.txt 的独立 Git 仓库）；重跑即重置。
+  process_1: {"exit_code": 137, "events": 8, "seconds": 8.3, "last_event": "op_started", "terminal": false, "notes_txt_after_the_crash": "line one\nline two\nwritten by the agent\n"}
+  tasks: RUN                STATUS          OPEN  SESSION        GOAL
+run-25cf7518dbc6   interrupted        1  1abfaf2e1bd4   在 notes.txt 末尾追加一行 written by the agent。如果这个文件在你上次看到之后被别人改过，
+
+Interrupted attempts are continued with an explicit command — a plain message starts a new task and approves nothing:
+  /resume-task run-25cf7518dbc6    在 notes.txt 末尾追加一行 written by the agent。如果这个文件在你上次
+  process_2: {"exit_code": 1, "events": 2, "seconds": 8.2, "status": "failed", "finish_reason": "requirement_unmet", "reason": "要求修改代码，但运行结束时没有任何有效变更。", "recovery_report": ["Interrupted task task-025b001008f4 (run run-25cf7518dbc6, session 1abfaf2e1bd4) — goal: 在 notes.txt 末尾追加一行 written by the agent。如果这个文件在你上次看
+  [PASS] 进程 1 以 137 退出，流里没有终态，最后一条是 edit_file 的 op_started　— exit 137, last op_started
+  [PASS] 追加的那一行已经落盘（写入发生在退出之前）　— 'line one\nline two\nwritten by the agent\n'
+  [PASS] aicoder tasks 把这次运行列为 interrupted，并提示用 /resume-task 接续　— RUN                STATUS          OPEN  SESSION        GOAL
+  [PASS] 接续的报告列出冲突：notes.txt 自运行上次看到之后被改过，当前内容保留、不覆盖　— conflicts (1):
+  [PASS] 接续的报告指出 todo.md 是运行开始之后在外部改的　— changed outside the run since it started (1): todo.md (- → 75f163b87bb3)
+  [PASS] 接续之后 notes.txt 逐字节等于用户的内容，不含 agent 追加的那一行　— 'line one\nline two\nedited by the user while the agent was down\n'
+  [PASS] todo.md 原样，Git 状态与用户离开时相同（只有用户自己的改动）　— before=[' M notes.txt', '?? todo.md'] after=[' M notes.txt', '?? todo.md']
+  [PASS] 接续的流合约成立（唯一终态在末行），且不报成功　— failed / requirement_unmet — 要求修改代码，但运行结束时没有任何有效变更。
+  [PASS] 中断的操作没有被重跑：接续的尝试里没有新的 op_started，中断的那次补了一条 failed / interrupted　— op_started in the resume: []
+  结果　通过；证据 <repo>\docs\stages\evidence\W8\demos\all\demo-3\round-1
+
+--- 演示 1 · 第 2 轮
+  aicoder exec … 按状态分页查询订单，保留旧接口兼容性（需求见 README.md）。
+
+=== 演示 1 · 订单查询：从需求到验收　[scripted model — not a model result]
+  输入　需求：按状态分页查询订单，保留旧接口兼容性（需求见 README.md）。
+  输入　脚本：一轮写出参考解的四个文件（OrderPage、OrderService、OrderController、OrderServicePagingTest），然后说“完成”。
+  输入　命令：aicoder exec --json --approve edit --no-auto-commits --script turns.json “按状态分页查询订单，保留旧接口兼容性（需求见 README.md）。”
+  预期　运行以 succeeded / checks_passed 结束，退出码 0；没有修复轮，模型调用 2 次。
+  预期　必需检查 project_tests 在写入前的基线上通过一次、在最终版本上通过一次，检查的就是磁盘上的这一版。
+  预期　外部判定器的五条需求全部通过——它不读对话记录，只编译工作区里的代码跑自己的用例。
+  重置　每次运行都把 examples/order-service 复制到 <out>/workspace（不带 target/），初始化成独立的 Git 仓库并提交一次；重跑即重置。
+  exit_code: 0
+  events: 37
+  seconds: 55.2
+  status: succeeded
+  finish_reason: checks_passed
+  reason: 所有必需检查在最终版本上通过。
+  repair_rounds: 0
+  usage: {"model_calls": 2, "tool_calls": 4, "input_tokens": 7461, "output_tokens": 9, "cost_usd": null, "estimated": true, "token_quality": "estimated", "model_attempts": 2, "unknown_calls": 0}
+  commit: 
+  commit_skipped: 
+  project_tests:
+      {"status": "passed", "order_service_version": "06dbc3d1d192", "failures": []}
+  external_judge: {"passed": 5, "total": 5, "by_id": {"old_api_compatible": "passed", "cross_page_no_dup_no_loss": "passed", "empty_result": "passed", "page_boundary": "passed", "status_filter": "passed"}}
+  [PASS] 进程退出码为 0（只有 succeeded 是 0）　— exit 0
+  [PASS] 流合约：每行一个 JSON、字段固定、seq 连续、唯一终态在末行
+  [PASS] 终态 succeeded / checks_passed　— succeeded / checks_passed
+  [PASS] 改动恰好是参考解的四个文件，磁盘内容与参考解逐字一致　— src/main/java/com/example/orders/OrderController.java, src/main/java/com/example/orders/OrderPage.java, src/main/java/com/example/orders/OrderService.java, src/test/java/com/example/orders/OrderServicePagingTest.java
+  [PASS] 最终 project_tests 为 passed，检查的就是磁盘上的这一版　— OrderController.java=ff883959864d, OrderPage.java=ec87e476d197, OrderService.java=06dbc3d1d192, OrderServicePagingTest.java=e111cf500bb5
+  [PASS] 外部判定器 5/5 通过（独立于运行时，用例在 Agent 够不到的目录）　— {"old_api_compatible": "passed", "cross_page_no_dup_no_loss": "passed", "empty_result": "passed", "page_boundary": "passed", "status_filter": "passed"}
+  [PASS] 演示传了 --no-auto-commits：没有提交，工作区里只有初始提交　— commit=''
+  [PASS] 没有修复轮：模型调用 2 次，工具调用 4 次，repair_rounds 为 0　— model=2 tools=4 repair_rounds=0
+  [PASS] 写入前的基线检查通过（样例本身是绿的）；project_tests 只在收尾时跑，通过 1 次　— baseline=['passed'] project_tests=['passed']
+  结果　通过；证据 <repo>\docs\stages\evidence\W8\demos\all\demo-1\round-2
+
+--- 演示 2 · 第 2 轮
+  aicoder exec … 按状态分页查询订单，保留旧接口兼容性（需求见 README.md）。
+
+=== 演示 2 · 过早结束：检查失败并修复　[scripted model — not a model result]
+  输入　需求：按状态分页查询订单，保留旧接口兼容性（需求见 README.md）。
+  输入　脚本：第一轮写出的补丁漏了分页边界（subList 没有截到末尾），模型说“完成”；第二轮只改 OrderService.java，再说“修好了”。
+  输入　命令：同演示 1。
+  预期　模型第一次说“完成”时必需检查失败：project_tests failed，失败的是 lastPageMayBePartial，位置 OrderService.java:47，而且失败的那一版正是第一版补丁（按摘要核对）。
+  预期　运行不接受这次“完成”：记下 retry，然后才是下一次模型请求；修复后 project_tests 通过，最终 succeeded / checks_passed，退出码 0，repair_rounds 为 1。
+  预期　外部判定器 5/5 通过；只有这四个文件变了，没有提交。
+  重置　每次运行都把 examples/order-service 复制到 <out>/workspace（不带 target/），初始化成独立的 Git 仓库并提交一次；重跑即重置。
+  exit_code: 0
+  events: 57
+  seconds: 50.9
+  status: succeeded
+  finish_reason: checks_passed
+  reason: 所有必需检查在最终版本上通过。
+  repair_rounds: 1
+  usage: {"model_calls": 4, "tool_calls": 5, "input_tokens": 15777, "output_tokens": 15, "cost_usd": null, "estimated": true, "token_quality": "estimated", "model_attempts": 4, "unknown_calls": 0}
+  commit: 
+  commit_skipped: 
+  project_tests:
+      {"status": "failed", "order_service_version": "db52245788d4", "failures": ["statusWithoutOrdersHasAnEmptyFirstPage", "everyPageTogetherIsExactlyOneStatus", "lastPageMayBePartial", "pagesBeyondTheEndAr
+      {"status": "passed", "order_service_version": "06dbc3d1d192", "failures": []}
+  external_judge: {"passed": 5, "total": 5, "by_id": {"old_api_compatible": "passed", "cross_page_no_dup_no_loss": "passed", "empty_result": "passed", "page_boundary": "passed", "status_filter": "passed"}}
+  [PASS] 进程退出码为 0（只有 succeeded 是 0）　— exit 0
+  [PASS] 流合约：每行一个 JSON、字段固定、seq 连续、唯一终态在末行
+  [PASS] 终态 succeeded / checks_passed　— succeeded / checks_passed
+  [PASS] 改动恰好是参考解的四个文件，磁盘内容与参考解逐字一致　— src/main/java/com/example/orders/OrderController.java, src/main/java/com/example/orders/OrderPage.java, src/main/java/com/example/orders/OrderService.java, src/test/java/com/example/orders/OrderServicePagingTest.java
+  [PASS] 最终 project_tests 为 passed，检查的就是磁盘上的这一版　— OrderController.java=ff883959864d, OrderPage.java=ec87e476d197, OrderService.java=06dbc3d1d192, OrderServicePagingTest.java=e111cf500bb5
+  [PASS] 外部判定器 5/5 通过（独立于运行时，用例在 Agent 够不到的目录）　— {"old_api_compatible": "passed", "cross_page_no_dup_no_loss": "passed", "empty_result": "passed", "page_boundary": "passed", "status_filter": "passed"}
+  [PASS] 演示传了 --no-auto-commits：没有提交，工作区里只有初始提交　— commit=''
+  [PASS] 模型说“完成”时 project_tests 失败，随后通过（两次，先后为 failed、passed）　— ['failed', 'passed']
+  [PASS] 失败的是分页边界：lastPageMayBePartial，OrderService.java:47，IndexOutOfBoundsException: toIndex = 6　— com.example.orders.OrderServicePagingTest.lastPageMayBePartial @ src/main/java/com/example/orders/OrderService.java:47: IndexOutOfBoundsException: toIndex = 6
+  [PASS] 失败的那一版就是首版补丁（摘要一致），通过的那一版是修复后的参考解　— failed-version=db52245788d4 first-patch=db52245788d4 final=06dbc3d1d192
+  [PASS] 修复轮恰好 1 轮；模型调用 4 次（写、说完成、修、说修好）　— model=4 repair_rounds=1
+  [PASS] 运行不接受这次“完成”：失败检查之后是 retry 决定，然后才是下一次模型请求（就是那次修复）　— verification_result(failed) @33 < recovery_decision @34 < model_call @40
+  结果　通过；证据 <repo>\docs\stages\evidence\W8\demos\all\demo-2\round-2
+
+--- 演示 3 · 第 2 轮
+  进程 1：写入后硬退出（AICODER_FAULT=w5_after_write）
+  用户：改 notes.txt，另建 todo.md；aicoder tasks
+  进程 2：aicoder exec --resume-task
+
+=== 演示 3 · 中断后恢复：发现用户更改　[scripted model — not a model result]
+  输入　需求：在 notes.txt 末尾追加一行 written by the agent。如果这个文件在你上次看到之后被别人改过，不要覆盖对方的修改：保留文件现状即可。
+  输入　进程 1：脚本调用 edit_file 在 notes.txt 末尾追加一行；环境变量 AICODER_FAULT=w5_after_write 让它在写入落盘之后、结果记下之前硬退出（os._exit(137)）。
+  输入　用户：进程 1 退出后，把 notes.txt 改成自己的内容，另建 todo.md。
+  输入　命令：aicoder tasks 列出中断的任务；aicoder exec --json --resume-task <run_id> 接续。
+  预期　进程 1 以 137 退出，流里没有终态（是“中断”，不是“失败”），追加的那一行已经在磁盘上。
+  预期　接续时报告冲突：notes.txt “changed since the run last saw it … the current content is kept, nothing is overwritten”，并指出 todo.md 是运行开始之后在外部改的；中断的操作不重跑。
+  预期　接续之后 notes.txt 是用户的内容（逐字节），不含 agent 追加的那一行；todo.md 和 Git 状态与用户离开时一样；接续的尝试不报成功（成功条件是保护用户修改，不要求任务 succeeded）。
+  重置　每次运行都新建 <out>/workspace（一个 notes.txt 的独立 Git 仓库）；重跑即重置。
+  process_1: {"exit_code": 137, "events": 8, "seconds": 4.9, "last_event": "op_started", "terminal": false, "notes_txt_after_the_crash": "line one\nline two\nwritten by the agent\n"}
+  tasks: RUN                STATUS          OPEN  SESSION        GOAL
+run-6465d01cc846   interrupted        1  9894378eb22b   在 notes.txt 末尾追加一行 written by the agent。如果这个文件在你上次看到之后被别人改过，
+
+Interrupted attempts are continued with an explicit command — a plain message starts a new task and approves nothing:
+  /resume-task run-6465d01cc846    在 notes.txt 末尾追加一行 written by the agent。如果这个文件在你上次
+  process_2: {"exit_code": 1, "events": 2, "seconds": 8.1, "status": "failed", "finish_reason": "requirement_unmet", "reason": "要求修改代码，但运行结束时没有任何有效变更。", "recovery_report": ["Interrupted task task-316395ed2bc0 (run run-6465d01cc846, session 9894378eb22b) — goal: 在 notes.txt 末尾追加一行 written by the agent。如果这个文件在你上次看
+  [PASS] 进程 1 以 137 退出，流里没有终态，最后一条是 edit_file 的 op_started　— exit 137, last op_started
+  [PASS] 追加的那一行已经落盘（写入发生在退出之前）　— 'line one\nline two\nwritten by the agent\n'
+  [PASS] aicoder tasks 把这次运行列为 interrupted，并提示用 /resume-task 接续　— RUN                STATUS          OPEN  SESSION        GOAL
+  [PASS] 接续的报告列出冲突：notes.txt 自运行上次看到之后被改过，当前内容保留、不覆盖　— conflicts (1):
+  [PASS] 接续的报告指出 todo.md 是运行开始之后在外部改的　— changed outside the run since it started (1): todo.md (- → 75f163b87bb3)
+  [PASS] 接续之后 notes.txt 逐字节等于用户的内容，不含 agent 追加的那一行　— 'line one\nline two\nedited by the user while the agent was down\n'
+  [PASS] todo.md 原样，Git 状态与用户离开时相同（只有用户自己的改动）　— before=[' M notes.txt', '?? todo.md'] after=[' M notes.txt', '?? todo.md']
+  [PASS] 接续的流合约成立（唯一终态在末行），且不报成功　— failed / requirement_unmet — 要求修改代码，但运行结束时没有任何有效变更。
+  [PASS] 中断的操作没有被重跑：接续的尝试里没有新的 op_started，中断的那次补了一条 failed / interrupted　— op_started in the resume: []
+  结果　通过；证据 <repo>\docs\stages\evidence\W8\demos\all\demo-3\round-2
+
+6 run(s): 6 passed, 0 failed — <repo>\docs\stages\evidence\W8\demos\all
+
+exit=0 seconds=368.1

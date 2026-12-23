@@ -1,0 +1,39 @@
+{
+  "status": "failed",
+  "finish_reason": "requirement_unmet",
+  "reason": "要求修改代码，但运行结束时没有任何有效变更。",
+  "final_response": "已完成，无需修改。",
+  "changed_files": {},
+  "unresolved_changes": 0,
+  "checks": [],
+  "unmet": [
+    "要求修改代码，但没有任何有效变更"
+  ],
+  "rejected": [],
+  "commit": "",
+  "commit_skipped": "",
+  "usage": {
+    "model_calls": 2,
+    "tool_calls": 0,
+    "input_tokens": 208,
+    "output_tokens": 3,
+    "cost_usd": null,
+    "estimated": true
+  },
+  "error": "",
+  "event_kinds": [
+    "run_started",
+    "step_started",
+    "model_call",
+    "step_finished",
+    "step_started",
+    "model_call",
+    "step_finished",
+    "run_finished"
+  ],
+  "terminal_events": 1,
+  "cli_lines": [
+    "[run] failed — missing: 要求修改代码，但没有任何有效变更 (要求修改代码，但运行结束时没有任何有效变更。)"
+  ],
+  "warnings": []
+}

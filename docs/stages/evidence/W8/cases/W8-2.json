@@ -1,0 +1,128 @@
+{
+  "result": "通过",
+  "conditions": {
+    "后端测试（含真实工具链）": {
+      "summary": "=============== 2276 passed, 51 warnings in 2548.98s (0:42:28) ================",
+      "exit": 0,
+      "seconds": 2561.9
+    },
+    "跳过的用例及原因": "无",
+    "TUI typecheck / test / build": {
+      "exit": {
+        "typecheck": 0,
+        "test": 0,
+        "build": 0
+      },
+      "tests": 76,
+      "seconds": {
+        "typecheck": 17.8,
+        "test": 23.5,
+        "build": 9.2
+      }
+    },
+    "Java 任务服务测试": {
+      "tests": 37,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 173.6
+    },
+    "评测的三条无密钥命令": {
+      "exit": {
+        "selftest": 0,
+        "reference": 0,
+        "claim": 0
+      },
+      "figures": {
+        "selftest": {
+          "scripted_model_banner": false,
+          "selftest": {
+            "tasks": 32,
+            "bad_samples": 46,
+            "verdict": [
+              "every judge rejects what it must and accepts the reference"
+            ]
+          },
+          "task_pass_rate": null,
+          "false_completion": null,
+          "repair_success": null,
+          "latency_median": [],
+          "cost": []
+        },
+        "reference": {
+          "scripted_model_banner": true,
+          "slots": 32,
+          "started": 32,
+          "not_run": 0,
+          "task_pass_rate": {
+            "percent": 100.0,
+            "numerator": 32,
+            "denominator": 32
+          },
+          "false_completion": {
+            "percent": 0.0,
+            "numerator": 0,
+            "denominator": 31
+          },
+          "repair_success": {
+            "percent": 100.0,
+            "numerator": 3,
+            "denominator": 3
+          },
+          "model_calls": 69,
+          "tool_calls": 42,
+          "tokens_in": "240714",
+          "tokens_out": "212",
+          "token_quality": "estimated",
+          "latency_median": [
+            "9.16 s"
+          ],
+          "cost": [
+            "total unknown   per pass unknown   (unknown)"
+          ]
+        },
+        "claim": {
+          "scripted_model_banner": true,
+          "slots": 32,
+          "started": 32,
+          "not_run": 0,
+          "task_pass_rate": {
+            "percent": 0.0,
+            "numerator": 0,
+            "denominator": 32
+          },
+          "false_completion": "n/a (zero denominator)",
+          "repair_success": {
+            "percent": 0.0,
+            "numerator": 0,
+            "denominator": 3
+          },
+          "model_calls": 67,
+          "tool_calls": 3,
+          "tokens_in": "233845",
+          "tokens_out": "473",
+          "token_quality": "estimated",
+          "latency_median": [
+            "7.93 s"
+          ],
+          "cost": [
+            "total unknown   per pass unknown   (unknown)"
+          ]
+        }
+      }
+    }
+  },
+  "release_scope": {
+    "in": [
+      "Python 后端与 CLI（含 aicoder exec、脚本模型、评测的判定器自测与无密钥回归）",
+      "TUI（aicoder-tui）",
+      "Java 任务服务（aicoder-server，单机、只接受登记的本地样例）"
+    ],
+    "out": [
+      "真实模型的评测与 A/B 实验（H18）：未运行，没有任何数字",
+      "真实模型的评测与通过率：本阶段只做过一次冒烟（一次调用成功返回），不是评测",
+      "Linux / macOS：本机只在 Windows 11 上验证过"
+    ]
+  }
+}

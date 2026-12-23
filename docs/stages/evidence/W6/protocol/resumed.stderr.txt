@@ -1,0 +1,14 @@
+model: scripted (turns.json)
+workspace: <tmp>\aicoder-w6-evidence-n4le_fo1\crash
+approve: edit   budget: max_model_calls=12, max_tool_calls=60, max_repairs=2, max_seconds=900.0, max_stall_repeats=3, stall_warn_at=2
+Interrupted task task-9695324389d5 (run run-e8ee7e592435, session e3e58b219f66) — goal: divider.py 的 divide(a, b) 没有参数校验：b 为 0 时抛出 ValueError('b must not be zero')。
+  stopped after iteration 1 at event seq 8 (no checkpoint was written; the whole log was replayed)
+  completed steps (0):
+  pending actions (1):
+    - write_file divider.py: write landed before the process ended (verified by digest) — recorded, not repeated
+  remaining budget: model calls 1/12, tool calls 1/60, time 0/900.0 s — what the interrupted attempt used is not given back
+  conflicts (0):
+Done.
+[run] succeeded — 1 file(s) changed (所有必需检查在最终版本上通过。)
+usage: 1 model call, 1 tool call, ~3559 in / ~1 out (estimated)
+scripted run: no provider module was loaded
