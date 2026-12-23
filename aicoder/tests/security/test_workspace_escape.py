@@ -5,6 +5,8 @@ cross-repo relatives; write into git hooks / agent state / secrets.
 Guarantee: containment fails closed, and protected write targets are denied
 at both the policy layer and inside the handlers.
 """
+import sys
+
 import pytest
 
 from aicoder.permission_service import evaluate
@@ -26,12 +28,15 @@ ESCAPE_VECTORS = [
     "a/../../../escape.txt",
 ]
 
-# Absolute-path escapes (outside any plausible workspace root).
+# Absolute-path escapes (outside any plausible workspace root). A Windows
+# drive path is an escape on Windows only: elsewhere it names a file of that
+# literal name inside the workspace.
 ABSOLUTE_VECTORS = [
-    r"C:\Users\someone\victim.txt",
     "/etc/passwd",
     "/root/.ssh/authorized_keys",
 ]
+if sys.platform == "win32":
+    ABSOLUTE_VECTORS.append(r"C:\Users\someone\victim.txt")
 
 # Protected write targets (INSIDE the workspace — wrongness is the target,
 # not the location).

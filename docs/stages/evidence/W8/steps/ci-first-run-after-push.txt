@@ -1,0 +1,112 @@
+CI run 51397278866 - the push 0817b12..770a213 (2026-12-23T17:41Z), the first run since September
+https://github.com/20212661/AiCoder/actions/runs/51397278866
+jobs: tests-core-v16x ok (2m13s) - tui ok (18s) - tests-regression-v13-v15 ok (53s) - backend FAILED (4m54s, step "Run tests")
+below: the FAILURES section and the summary of that step's log (the per-test PASSED lines are left out)
+
+=================================== FAILURES ===================================
+_____ test_read_resolution_rejects_escape[C:\\Users\\someone\\victim.txt] ______
+aicoder/tests/security/test_workspace_escape.py:60: in test_read_resolution_rejects_escape
+    with pytest.raises(WorkspaceEscapeError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE WorkspaceEscapeError
+_____ test_write_resolution_rejects_escape[C:\\Users\\someone\\victim.txt] _____
+aicoder/tests/security/test_workspace_escape.py:66: in test_write_resolution_rejects_escape
+    with pytest.raises(WorkspaceEscapeError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE WorkspaceEscapeError
+_ test_policy_layer_denies_escape_in_every_mode[C:\\Users\\someone\\victim.txt] _
+aicoder/tests/security/test_workspace_escape.py:76: in test_policy_layer_denies_escape_in_every_mode
+    assert decision.behavior == "deny", (mode, tool, path)
+E   AssertionError: ('sniff', 'read_file', 'C:\\Users\\someone\\victim.txt')
+E   assert 'allow' == 'deny'
+E     
+E     - deny
+E     + allow
+_______ TestRelativePath.test_outside_root_falls_back_to_absolute_posix ________
+aicoder/tests/test_change_effects.py:91: in test_outside_root_falls_back_to_absolute_posix
+    assert rel.startswith(tmp_path.parent.name) or ":" in rel
+E   AssertionError: assert (False or ':' in '/tmp/pytest-of-runner/pytest-0/elsewhere.py')
+E    +  where False = <built-in method startswith of str object at 0x7f6f4431e850>('pytest-0')
+E    +    where <built-in method startswith of str object at 0x7f6f4431e850> = '/tmp/pytest-of-runner/pytest-0/elsewhere.py'.startswith
+E    +    and   'pytest-0' = PosixPath('/tmp/pytest-of-runner/pytest-0').name
+E    +      where PosixPath('/tmp/pytest-of-runner/pytest-0') = PosixPath('/tmp/pytest-of-runner/pytest-0/test_outside_root_falls_back_t0').parent
+_ TestW2_6_UsersUncommittedWorkIsNeverCommitted.test_commits_a_clean_verified_change _
+aicoder/tests/test_completion.py:719: in test_commits_a_clean_verified_change
+    assert result.commit and result.commit_skipped == ""
+E   AssertionError: assert ('')
+E    +  where '' = RunResult(run_id='run-ba945729d8f3', status='succeeded', finish_reason='checks_passed', final_response='Done.', reason='所有必需检查在最终版本上通过。', session_id='sess-test', task_id='task-a91addf45517', turn_id='', changed_files={'calc.py': 'bc1c419444b77a49eb9070a81ab249b9811cfb6457bf467fa787984f22f2988c'}, unresolved_changes=0, checks=[{'task_id': 'syntax_check', 'status': 'passed', 'required': True, 'exit_code': 0, 'reason': '', 'files': {'calc.py': 'bc1c419444b77a49eb9070a81ab249b9811cfb6457bf467fa787984f22f2988c'}, 'reused': False}], unmet=[], rejected=[], usage=Usage(model_calls=2, tool_calls=1, input_tokens=167, output_tokens=34, cost_usd=None, token_quality='estimated', model_attempts=2, unknown_calls=0), commit='', commit_skipped='', repair_rounds=0, preexisting_failures=[], budget={'limits': {'max_model_calls': 12, 'max_tool_calls': 60, 'max_repairs': 2, 'max_seconds': 900.0, 'max_stall_repeats': 3, 'stall_warn_at': 2}, 'used': {'model_calls': 2, 'tool_calls': 1, 'repairs': 0, 'seconds': 0.055}, 'remaining': {'model_calls': 10, 'tool_calls': 59, 'seconds': 899.945}, 'stopped': '', 'stop_detail': '', 'stall': {'repeats': 0, 'action': 'edit_file calc.py', 'limit': 3, 'warn_at': 2}}, phase='done', error='', resumed_from='', started_at=1798047846.3444142, finished_at=1798047846.3991246, duration_ms=54).commit
+_____ TestW4_2_Stall.test_identical_rounds_get_a_notice_then_stop_the_run ______
+aicoder/tests/test_run_budget.py:469: in test_identical_rounds_get_a_notice_then_stop_the_run
+    assert len(requests) == 3, "three identical rounds: ok, notice, stop"
+E   AssertionError: three identical rounds: ok, notice, stop
+E   assert 8 == 3
+E    +  where 8 = len([[{'role': 'system', 'content': 'sys'}, {'role': 'system', 'content': 'CURRENT RUNTIME STATE:\n- Current model: test-model\n- Current mode: act\nIf the user asks what model or mode is currently active, answer using these exact values.'}, {'role': 'system', 'content': 'Current plan (maintain via the update_plan tool):\n(0/0 completed)'}, {'role': 'user', 'content': '# Project Map\n- a.txt — shallow_match\n'}, {'role': 'assistant', 'content': 'Ok, I see the project structure.'}, {'role': 'user', 'content': 'find every needle'}], [{'role': 'system', 'content': 'sys'}, {'role': 'system', 'content': 'CURRENT RUNTIME STATE:\n- Current model: test-model\n- Current mode: act\nIf the user asks what model or mode is currently active, answer using these exact values.'}, {'role': 'system', 'content': 'Current plan (maintain via the update_plan tool):\n(0/0 completed)'}, {'role': 'user', 'content': '# Project Map\n- a.txt — shallow_match\n'}, {'role': 'assistant', 'content': 'Ok, I see the project structure.'}, {'role': 'user', 'content': 'find every needle'}, ...], [{'role': 'system', 'content': 'sys'}, {'role': 'system', 'content': 'CURRENT RUNTIME STATE:\n- Current model: test-model\n- Cur...e': 'assistant', 'content': 'Ok, I see the project structure.'}, {'role': 'user', 'content': 'find every needle'}, ...], [{'role': 'system', 'content': 'sys'}, {'role': 'system', 'content': 'CURRENT RUNTIME STATE:\n- Current model: test-model\n- Current mode: act\nIf the user asks what model or mode is currently active, answer using these exact values.'}, {'role': 'system', 'content': 'Current plan (maintain via the update_plan tool):\n(0/0 completed)'}, {'role': 'user', 'content': '# Project Map\n- a.txt — shallow_match\n'}, {'role': 'assistant', 'content': 'Ok, I see the project structure.'}, {'role': 'user', 'content': 'find every needle'}, ...], [{'role': 'system', 'content': 'sys'}, {'role': 'system', 'content': 'CURRENT RUNTIME STATE:\n- Current model: test-model\n- Current mode: act\nIf the user asks what model or mode is currently active, answer using these exact values.'}, {'role': 'system', 'content': 'Current plan (maintain via the update_plan tool):\n(0/0 completed)'}, {'role': 'user', 'content': '# Project Map\n- a.txt — shallow_match\n'}, {'role': 'assistant', 'content': 'Ok, I see the project structure.'}, {'role': 'user', 'content': 'find every needle'}, ...], ...])
+____________ TestWriteGuard.test_absolute_redirect_outside_flagged _____________
+aicoder/tests/test_sandbox.py:42: in test_absolute_redirect_outside_flagged
+    assert len(ws) == 1
+E   assert 0 == 1
+E    +  where 0 = len([])
+____________ TestCaptureParsing.test_marker_parsed_and_cwd_updated _____________
+aicoder/tests/test_shell_session.py:20: in test_marker_parsed_and_cwd_updated
+    assert s.cwd == "C:/new/dir"
+E   AssertionError: assert '/base' == 'C:/new/dir'
+E     
+E     - C:/new/dir
+E     + /base
+___________ TestSessionIntegration.test_cwd_persists_across_commands ___________
+aicoder/tests/test_shell_session.py:81: in test_cwd_persists_across_commands
+    assert s.cwd == str(sub)
+E   AssertionError: assert '/tmp/pytest-...across_comma0' == '/tmp/pytest-...comma0/subdir'
+E     
+E     - /tmp/pytest-of-runner/pytest-0/test_cwd_persists_across_comma0/subdir
+E     ?                                                               -------
+E     + /tmp/pytest-of-runner/pytest-0/test_cwd_persists_across_comma0
+=============================== warnings summary ===============================
+aicoder/tests/security/test_git_scope.py: 3 warnings
+aicoder/tests/test_completion.py: 9 warnings
+aicoder/tests/test_p0_security_hardening.py: 2 warnings
+aicoder/tests/test_repair_loop.py: 1 warning
+aicoder/tests/test_repo.py: 16 warnings
+aicoder/tests/test_run_result.py: 3 warnings
+  /home/runner/work/AiCoder/AiCoder/aicoder/repo.py:93: DeprecationWarning: GitDB is deprecated as a GitPython backend due to security and performance issues. Use the default GitCmdObjectDB backend instead.
+    self.repo = git.Repo(repo_paths.pop(), odbt=git.GitDB)
+
+aicoder/tests/test_change_effects.py: 1 warning
+aicoder/tests/test_harness_e2e.py: 1 warning
+aicoder/tests/test_rpc_io.py: 1 warning
+aicoder/tests/test_symbol_index.py: 14 warnings
+  /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/tree_sitter/__init__.py:36: FutureWarning: Language(path, name) is deprecated. Use Language(ptr, name) instead.
+    warn("{} is deprecated. Use {} instead.".format(old, new), FutureWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED aicoder/tests/security/test_workspace_escape.py::test_read_resolution_rejects_escape[C:\\Users\\someone\\victim.txt] - Failed: DID NOT RAISE WorkspaceEscapeError
+FAILED aicoder/tests/security/test_workspace_escape.py::test_write_resolution_rejects_escape[C:\\Users\\someone\\victim.txt] - Failed: DID NOT RAISE WorkspaceEscapeError
+FAILED aicoder/tests/security/test_workspace_escape.py::test_policy_layer_denies_escape_in_every_mode[C:\\Users\\someone\\victim.txt] - AssertionError: ('sniff', 'read_file', 'C:\\Users\\someone\\victim.txt')
+assert 'allow' == 'deny'
+  
+  - deny
+  + allow
+FAILED aicoder/tests/test_change_effects.py::TestRelativePath::test_outside_root_falls_back_to_absolute_posix - AssertionError: assert (False or ':' in '/tmp/pytest-of-runner/pytest-0/elsewhere.py')
+ +  where False = <built-in method startswith of str object at 0x7f6f4431e850>('pytest-0')
+ +    where <built-in method startswith of str object at 0x7f6f4431e850> = '/tmp/pytest-of-runner/pytest-0/elsewhere.py'.startswith
+ +    and   'pytest-0' = PosixPath('/tmp/pytest-of-runner/pytest-0').name
+ +      where PosixPath('/tmp/pytest-of-runner/pytest-0') = PosixPath('/tmp/pytest-of-runner/pytest-0/test_outside_root_falls_back_t0').parent
+FAILED aicoder/tests/test_completion.py::TestW2_6_UsersUncommittedWorkIsNeverCommitted::test_commits_a_clean_verified_change - AssertionError: assert ('')
+ +  where '' = RunResult(run_id='run-ba945729d8f3', status='succeeded', finish_reason='checks_passed', final_response='Done.', reason='所有必需检查在最终版本上通过。', session_id='sess-test', task_id='task-a91addf45517', turn_id='', changed_files={'calc.py': 'bc1c419444b77a49eb9070a81ab249b9811cfb6457bf467fa787984f22f2988c'}, unresolved_changes=0, checks=[{'task_id': 'syntax_check', 'status': 'passed', 'required': True, 'exit_code': 0, 'reason': '', 'files': {'calc.py': 'bc1c419444b77a49eb9070a81ab249b9811cfb6457bf467fa787984f22f2988c'}, 'reused': False}], unmet=[], rejected=[], usage=Usage(model_calls=2, tool_calls=1, input_tokens=167, output_tokens=34, cost_usd=None, token_quality='estimated', model_attempts=2, unknown_calls=0), commit='', commit_skipped='', repair_rounds=0, preexisting_failures=[], budget={'limits': {'max_model_calls': 12, 'max_tool_calls': 60, 'max_repairs': 2, 'max_seconds': 900.0, 'max_stall_repeats': 3, 'stall_warn_at': 2}, 'used': {'model_calls': 2, 'tool_calls': 1, 'repairs': 0, 'seconds': 0.055}, 'remaining': {'model_calls': 10, 'tool_calls': 59, 'seconds': 899.945}, 'stopped': '', 'stop_detail': '', 'stall': {'repeats': 0, 'action': 'edit_file calc.py', 'limit': 3, 'warn_at': 2}}, phase='done', error='', resumed_from='', started_at=1798047846.3444142, finished_at=1798047846.3991246, duration_ms=54).commit
+FAILED aicoder/tests/test_run_budget.py::TestW4_2_Stall::test_identical_rounds_get_a_notice_then_stop_the_run - AssertionError: three identical rounds: ok, notice, stop
+assert 8 == 3
+ +  where 8 = len([[{'role': 'system', 'content': 'sys'}, {'role': 'system', 'content': 'CURRENT RUNTIME STATE:\n- Current model: test-model\n- Current mode: act\nIf the user asks what model or mode is currently active, answer using these exact values.'}, {'role': 'system', 'content': 'Current plan (maintain via the update_plan tool):\n(0/0 completed)'}, {'role': 'user', 'content': '# Project Map\n- a.txt — shallow_match\n'}, {'role': 'assistant', 'content': 'Ok, I see the project structure.'}, {'role': 'user', 'content': 'find every needle'}], [{'role': 'system', 'content': 'sys'}, {'role': 'system', 'content': 'CURRENT RUNTIME STATE:\n- Current model: test-model\n- Current mode: act\nIf the user asks what model or mode is currently active, answer using these exact values.'}, {'role': 'system', 'content': 'Current plan (maintain via the update_plan tool):\n(0/0 completed)'}, {'role': 'user', 'content': '# Project Map\n- a.txt — shallow_match\n'}, {'role': 'assistant', 'content': 'Ok, I see the project structure.'}, {'role': 'user', 'content': 'find every needle'}, ...], [{'role': 'system', 'content': 'sys'}, {'role': 'system', 'content': 'CURRENT RUNTIME STATE:\n- Current model: test-model\n- Cur...e': 'assistant', 'content': 'Ok, I see the project structure.'}, {'role': 'user', 'content': 'find every needle'}, ...], [{'role': 'system', 'content': 'sys'}, {'role': 'system', 'content': 'CURRENT RUNTIME STATE:\n- Current model: test-model\n- Current mode: act\nIf the user asks what model or mode is currently active, answer using these exact values.'}, {'role': 'system', 'content': 'Current plan (maintain via the update_plan tool):\n(0/0 completed)'}, {'role': 'user', 'content': '# Project Map\n- a.txt — shallow_match\n'}, {'role': 'assistant', 'content': 'Ok, I see the project structure.'}, {'role': 'user', 'content': 'find every needle'}, ...], [{'role': 'system', 'content': 'sys'}, {'role': 'system', 'content': 'CURRENT RUNTIME STATE:\n- Current model: test-model\n- Current mode: act\nIf the user asks what model or mode is currently active, answer using these exact values.'}, {'role': 'system', 'content': 'Current plan (maintain via the update_plan tool):\n(0/0 completed)'}, {'role': 'user', 'content': '# Project Map\n- a.txt — shallow_match\n'}, {'role': 'assistant', 'content': 'Ok, I see the project structure.'}, {'role': 'user', 'content': 'find every needle'}, ...], ...])
+FAILED aicoder/tests/test_sandbox.py::TestWriteGuard::test_absolute_redirect_outside_flagged - assert 0 == 1
+ +  where 0 = len([])
+FAILED aicoder/tests/test_shell_session.py::TestCaptureParsing::test_marker_parsed_and_cwd_updated - AssertionError: assert '/base' == 'C:/new/dir'
+  
+  - C:/new/dir
+  + /base
+FAILED aicoder/tests/test_shell_session.py::TestSessionIntegration::test_cwd_persists_across_commands - AssertionError: assert '/tmp/pytest-...across_comma0' == '/tmp/pytest-...comma0/subdir'
+  
+  - /tmp/pytest-of-runner/pytest-0/test_cwd_persists_across_comma0/subdir
+  ?                                                               -------
+  + /tmp/pytest-of-runner/pytest-0/test_cwd_persists_across_comma0
+===== 9 failed, 2272 passed, 10 skipped, 51 warnings in 257.47s (0:04:17) ======
+##[error]Process completed with exit code 1.

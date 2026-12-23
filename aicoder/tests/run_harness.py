@@ -271,6 +271,11 @@ def git(root, *args) -> str:
 def init_git(root, files: dict[str, str] | None = None, *, add_gitignore=True) -> str:
     """A committed repository containing *files*; returns the HEAD sha."""
     git(root, "init", "-q")
+    # The identity a developer's repository has (set globally or per
+    # repository). A CI runner has none, and the product's own commit is
+    # right to use the user's — so the test's repository brings its own.
+    git(root, "config", "user.name", "AiCoder Test")
+    git(root, "config", "user.email", "t@t")
     if add_gitignore:
         (Path(root) / ".gitignore").write_text(".aicoder/\n__pycache__/\n", encoding="utf-8")
     for name, content in (files or {}).items():

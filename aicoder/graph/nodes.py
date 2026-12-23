@@ -2036,14 +2036,19 @@ def _auto_commit_if_allowed(coder, result: RunResult) -> None:
     overlap = sorted(set(result.changed_files) & set(getattr(run, "user_dirty_paths", ()) or ()))
     if overlap:
         reasons.append("already had uncommitted changes before this run: " + ", ".join(overlap))
+    if not reasons:
+        result.commit = coder.auto_commit() or ""
+        if not result.commit:
+            # git was asked and made no commit — it said why on the tool
+            # output (no identity configured, a hook that refused, nothing
+            # left to commit); the run must not read as if nothing was to do
+            reasons.append("git made no commit (see the git error above, if any)")
     if reasons:
         result.commit_skipped = "; ".join(reasons)
         io = getattr(coder, "io", None)
         warning = getattr(io, "tool_warning", None)
         if warning is not None:
             warning(f"Auto-commit skipped — {result.commit_skipped}. Review and commit it yourself.")
-        return
-    result.commit = coder.auto_commit() or ""
 
 
 def _announce(coder, result: RunResult) -> None:

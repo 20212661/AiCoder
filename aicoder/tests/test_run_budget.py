@@ -13,6 +13,7 @@ Three layers:
 from __future__ import annotations
 
 import json
+from unittest.mock import patch
 
 import pytest
 
@@ -473,6 +474,25 @@ class TestW4_2_Stall:
         assert result.budget["stall"]["repeats"] == 3
         assert len(events_of(root, "stall_warning")) == 1
         one_terminal(root, "budget_exhausted")
+
+    def test_without_ripgrep_the_same_search_is_still_the_same_round(self, tmp_path):
+        # The fallback search used to descend into `.aicoder/` — the run's own
+        # event log, which grows with every round. No round then looked like the
+        # one before, and a run that only searched was never stopped (Linux CI).
+        from aicoder.tools.handlers.search_files_handler import SearchFilesHandler
+
+        root = tmp_path / "stall-without-ripgrep"
+        root.mkdir()
+        (root / "a.txt").write_text(f"{SEARCH} here\n", encoding="utf-8")
+        coder = h.make_coder(root, searches(6))
+        h.register_params(coder, "search_files", ["path", "regex", "file_pattern"])
+        requests = h.recording_cot(coder)
+
+        with patch.object(SearchFilesHandler, "_search_rg", return_value=None):
+            result = h.run(coder, "find every needle", budget=RunBudget(max_model_calls=12))
+
+        assert len(requests) == 3, "ok, notice, stop — with the fallback search as with ripgrep"
+        assert (result.status, result.finish_reason) == ("budget_exhausted", "stalled")
 
     def test_the_stop_point_is_the_setting(self, tmp_path):
         root = tmp_path / "stall-setting"

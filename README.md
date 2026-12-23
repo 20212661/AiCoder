@@ -83,7 +83,7 @@ aicoder exec --json --approve edit "…"     # 给程序读的结果：一行一
 
 **把 `default_model` 改成供应商当前提供的型号。** 模板和代码里的默认值 `deepseek/deepseek-chat`、别名 `machao-flash` 都是按 DeepSeek 早期的型号名写的；2026-12-22 查询 DeepSeek 的模型列表，当前提供的是 `deepseek-flash`（V4.1-Flash）和 `deepseek-v4-pro`，所以要用 `deepseek/deepseek-flash` 这样的写法。没登记的型号名按默认的 Token 上限处理（输入 131072、输出 8192）。
 
-**真实模型只做过一次冒烟，不是评测。** 这一轮改动之后，用 `deepseek/deepseek-flash` 做过一次真实调用（模型正常返回；共 4 次模型调用、3 次工具调用，没有改动任何文件）。真实模型的评测和 A/B 实验（计划里的 H18）没有运行，见 [docs/evaluation.md](docs/evaluation.md)。第一次在 TUI 里用真实模型时暴露并修掉了四个问题（子进程继承后端的标准输入会挂住、界面在运行结束后卡在 streaming、审批提示不写明命令、闲聊被当成改代码任务），见 CHANGELOG 的 Fixed 和 Changed。仍待处理的一件：这个型号的 Token 用量没有被实测到（显示为估算，输出记 0、费用记 0.0）。
+**真实模型只做过一次冒烟，不是评测。** 这一轮改动之后，用 `deepseek/deepseek-flash` 做过一次真实调用（模型正常返回；共 4 次模型调用、3 次工具调用，没有改动任何文件）。真实模型的评测和 A/B 实验（计划里的 H18）没有运行，见 [docs/evaluation.md](docs/evaluation.md)。第一次在 TUI 里用真实模型时暴露并修掉了四个问题（子进程继承后端的标准输入会挂住、界面在运行结束后卡在 streaming、审批提示不写明命令、闲聊被当成改代码任务），见 CHANGELOG 的 Fixed 和 Changed。之后又在 TUI 里用同一句问候复核过几次：模型只回答、不改代码，运行以“已回答”结束。仍待处理的一件：这个型号的 Token 用量没有被实测到（显示为估算，输出记 0、费用记 0.0）。
 
 ## 启动 TUI
 
@@ -146,7 +146,7 @@ java -jar aicoder-server\target\aicoder-server-0.1.0.jar --aicoder.server.regist
 
 | 命令 | 内容 | 耗时（本机） |
 |---|---|---|
-| `.venv\Scripts\python.exe -m pytest -q -rs aicoder/tests` | 后端全量（2291 个）。需要真实工具链的用例默认跳过，`$env:AICODER_REAL_TOOLS = "1"` 后才跑 | 热缓存 16～19 分钟；全新环境第一次约 42 分钟 |
+| `.venv\Scripts\python.exe -m pytest -q -rs aicoder/tests` | 后端全量（2298 个）。需要真实工具链的用例默认跳过，`$env:AICODER_REAL_TOOLS = "1"` 后才跑 | 热缓存 16～19 分钟；全新环境第一次约 42 分钟 |
 | `aicoder-tui`：`npm run typecheck`、`npm test`、`npm run build` | TUI 类型检查、单元测试（107 个）、构建 | 约 1 分钟 |
 | `mvn -B -f aicoder-server/pom.xml test` | Java 任务服务（38 个：假 Worker、真实的 Python 子进程、被强杀再重启的真实服务进程） | 约 3 分钟 |
 | `.venv\Scripts\python.exe -m aicoder benchmark --selftest` | 判定器自测：32 题，初始状态和 46 个坏样本必须被拒，参考解必须被接受 | 1.5～3 分钟 |
@@ -171,7 +171,7 @@ CI（[.github/workflows/ci.yml](.github/workflows/ci.yml)）在后端任务里�
 
 `pyproject.toml` 只写了版本下限；上表是这次安装解析到的版本，完整列表在 [docs/stages/evidence/W8/pip-freeze.txt](docs/stages/evidence/W8/pip-freeze.txt)。要得到同一套版本，安装时加 `-c` 指向这个文件（去掉第一段里 `aicoder` 那一行）。
 
-**已测操作系统只有 Windows 11。** 代码按跨平台写（Linux / macOS 上用 `sh mvnw` 调用 Wrapper，路径处理有分支），CI 配置在 Ubuntu 上，但这一轮改动没有在 Linux / macOS 上人工验证过。
+**后端在 Windows 11 和 Ubuntu 24.04 上验证过。** 后端全量在这两个系统上都通过（2026-12-24；第一次在 Linux 上跑时发现的 9 个失败已修，见 [docs/stages/W8.md](docs/stages/W8.md)）。CI 配置在 GitHub 的 Ubuntu 上运行后端和 TUI 的检查。TUI 界面、Java 任务服务和四段演示只在 Windows 上运行过；macOS 没有验证过。
 
 ## 发布范围与已知限制
 

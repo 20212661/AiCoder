@@ -735,6 +735,45 @@ layer enforces; the model is never its own permission administrator.
 
 ### Fixed
 
+**What the first Linux run found** (CI on the pushed tree, 2026-12-24: 9
+failures, 2272 passed — none of it reachable from the Windows machine the
+tests were written on; each is reproduced and verified on Ubuntu).
+
+- **The search tool no longer searches the run's own log when ripgrep is
+  missing** (`tools/handlers/search_files_handler.py`). The `grep` and the
+  pure-Python fallback skipped `.git`, `node_modules` and the like, but not
+  `.aicoder/` — the event log inside the workspace, which holds the
+  conversation and every tool result. A search fed the run its own words;
+  and as the log grew with every round, the same search never returned the
+  same answer, so the budget's stall detector never saw two alike rounds
+  and a run that only searched was not stopped. ripgrep skips hidden
+  entries by default, so it never showed where ripgrep is installed. Both
+  fallbacks skip `.aicoder/` now; the pure-Python one judges "skipped" by
+  the path below the workspace (a workspace that itself sits in a `dist/`
+  or `venv/` directory had lost every file); and the `grep` output is split
+  at the first `:<line>:` — a plain split on `:` took the colon of a Windows
+  drive letter for the end of the path (the file was `C`).
+  `aicoder/tests/test_search_files.py`; `test_run_budget.py` runs the stall
+  case with the fallback
+- **`cd` holds across commands in a shell session on Linux and macOS**
+  (`tools/shell_session.py`). The wrapper ran the command in a subshell and
+  printed the working directory outside it — always the old one, so the
+  cwd never moved. The marker is printed inside the subshell now (Windows
+  has a wrapper of its own and is not touched)
+- **A commit git does not make is said in the result**
+  (`graph/nodes.py`). The run had succeeded, the auto-commit was asked for,
+  and git made none — no identity configured (a CI runner), a hook that
+  refused: `commit` was `""` and so was `commit_skipped`, as if there had
+  been nothing to commit. `commit_skipped` now says that git made no
+  commit, with the warning the other reasons get. The test harness gives
+  its repositories a git identity, as a developer's has
+  (`tests/run_harness.py`)
+- **Four tests took a Windows drive path for an absolute path**
+  (`security/test_workspace_escape.py`, `test_change_effects.py`,
+  `test_sandbox.py`, `test_shell_session.py`) — on Linux `C:\…` names a
+  file inside the workspace, so there was nothing to reject and the cwd
+  did not move. They take the platform's own absolute path now
+
 - **A child process no longer inherits the backend's own stdin** — in
   `--serve` mode that is the pipe the TUI writes to, with a read pending on
   it, and on Windows a child that inherits it hangs until the caller's

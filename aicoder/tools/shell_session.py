@@ -44,10 +44,17 @@ class ShellSession:
         return self._wrap_posix(command)
 
     def _wrap_posix(self, command: str) -> str:
+        # The command and the marker share one subshell: a `cd` in the
+        # command is to be seen by the `pwd` that reports where the session
+        # now is. (With the subshell around the command alone, the `pwd`
+        # outside it always named the old directory, so the cwd never moved
+        # on — Linux CI, 2026-12-24.) The subshell stays, so that an `exit`
+        # or `set -e` in the command cannot take the marker with it.
         return (
-            f"(\n{command}\n)\n"
+            f"(\n{command}\n"
             f"__ec=$?\n"
             f'printf \'{MARKER}%s__%s\\n\' "$(pwd)" "$__ec"\n'
+            f")\n"
         )
 
     def _wrap_win(self, command: str) -> str:

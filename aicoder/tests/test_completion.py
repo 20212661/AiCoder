@@ -723,6 +723,23 @@ class TestW2_6_UsersUncommittedWorkIsNeverCommitted:
         assert coder.touched.all() == [], "ledger cleared after the commit"
         assert any("committed" in line for line in coder.io.outputs)
 
+    def test_a_commit_git_refuses_is_said_in_the_result(self, tmp_path):
+        h.init_git(tmp_path, {"calc.py": h.GOOD})
+        # a hook that refuses every commit: git says so and makes nothing
+        hook = tmp_path / ".git" / "hooks" / "pre-commit"
+        hook.write_text("#!/bin/sh\necho refused by the hook >&2\nexit 1\n", encoding="utf-8", newline="\n")
+        hook.chmod(0o755)
+        coder = h.make_coder(tmp_path, [self.EDIT, "Done."], confirm=[True], git=True, auto_commits=True)
+
+        result = h.run(coder, "add a docstring")
+
+        assert result.status == "succeeded", result.reason
+        assert result.commit == ""
+        # not passed over as if there had been nothing to commit
+        assert "git made no commit" in result.commit_skipped
+        assert any("Auto-commit skipped" in line for line in coder.io.warnings)
+        assert h.git(tmp_path, "status", "--short").split() == ["M", "calc.py"], "the change stays in the working tree"
+
     def test_never_commits_a_run_that_did_not_succeed(self, tmp_path):
         h.init_git(tmp_path, {"calc.py": h.GOOD})
         base = h.head(tmp_path)

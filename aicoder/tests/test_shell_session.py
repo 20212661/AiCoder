@@ -12,12 +12,14 @@ from aicoder.tools.shell_session import (
 
 class TestCaptureParsing:
     def test_marker_parsed_and_cwd_updated(self):
-        s = ShellSession("C:/base" if sys.platform == "win32" else "/base")
-        out, ec, cwd = s.capture(f"hello\n{MARKER}C:/new/dir__0\n")
+        windows = sys.platform == "win32"
+        s = ShellSession("C:/base" if windows else "/base")
+        new = "C:/new/dir" if windows else "/new/dir"  # absolute only on the platform it belongs to
+        out, ec, cwd = s.capture(f"hello\n{MARKER}{new}__0\n")
         assert out == "hello"
         assert ec == 0
-        assert cwd == "C:/new/dir"
-        assert s.cwd == "C:/new/dir"
+        assert cwd == new
+        assert s.cwd == new
 
     def test_nonzero_exit_code(self):
         s = ShellSession("/base")

@@ -7,6 +7,20 @@ from ..result import ToolCall, ToolResult
 MAX_RESULTS = 300
 MAX_OUTPUT_BYTES = 200 * 1024  # 200KB
 
+# Directories the fallbacks (grep, pure Python) never descend into — what
+# ripgrep does by default (hidden entries, gitignored trees), in plain form.
+# `.aicoder` is the agent's own state inside the workspace: its event log
+# holds the conversation and every tool result, so a search that includes it
+# feeds the run its own words — and as the log grows with each round, the
+# same search never returns the same answer, which hid every stall from the
+# budget (seen on Linux CI, where ripgrep was not there to skip it).
+SKIP_DIRS = (".git", ".aicoder", "node_modules", "__pycache__", ".venv", "venv", "dist", ".mypy_cache")
+
+# One line of `grep -rn`: `path:line:text`. The first `:<digits>:` is the
+# end of the path — a Windows path begins with a drive letter and a colon of
+# its own, which a plain split on ":" took for that end (the file was "C").
+_GREP_LINE = re.compile(r"^(.+?):(\d+):(.*)$")
+
 class SearchFilesHandler(ToolHandler):
     name = "search_files"
     requires_approval = False
@@ -80,9 +94,10 @@ class SearchFilesHandler(ToolHandler):
                 continue
             if ext_filter and filepath.suffix != ext_filter:
                 continue
-            # 跳过常见二进制/无关目录
-            skip_dirs = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", ".mypy_cache"}
-            if any(p in skip_dirs for p in filepath.parts):
+            # 跳过常见二进制/无关目录 — by the path below the root, not the
+            # whole path: a workspace that itself sits in a `dist/` or `venv/`
+            # has files like any other
+            if any(p in SKIP_DIRS for p in filepath.relative_to(root).parts[:-1]):
                 continue
 
             try:
@@ -237,9 +252,11 @@ class SearchFilesHandler(ToolHandler):
 
     def _search_grep(self, full_path: str, regex: str, file_pattern: str) -> str | None:
         """回退方案：grep -rn"""
-        args = ["grep", "-rn", "--max-count=" + str(MAX_RESULTS), regex, full_path]
+        args = ["grep", "-rn", "--max-count=" + str(MAX_RESULTS)]
         if file_pattern:
-            args.insert(2, "--include=" + file_pattern)
+            args.append("--include=" + file_pattern)
+        args += [f"--exclude-dir={name}" for name in SKIP_DIRS]
+        args += [regex, full_path]
 
         result = subprocess.run(args, capture_output=True, text=True, timeout=30, stdin=subprocess.DEVNULL)
         if result.returncode > 1:
@@ -257,10 +274,10 @@ class SearchFilesHandler(ToolHandler):
         # 按文件分组
         results_by_file: dict[str, list[str]] = {}
         for line in lines:
-            parts = line.split(":", 2)
-            if len(parts) >= 3:
-                f = parts[0]
-                results_by_file.setdefault(f, []).append(f"{parts[1]:>5}: {parts[2]}")
+            m = _GREP_LINE.match(line)
+            if m:
+                path, number, text = m.groups()
+                results_by_file.setdefault(path, []).append(f"{number:>5}: {text}")
 
         output_parts = []
         for f, matches in results_by_file.items():

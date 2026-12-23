@@ -35,10 +35,13 @@ class TestConfig:
 
 
 class TestWriteGuard:
-    ALLOW = default_write_allowlist("C:/work/proj")
+    # This platform's absolute paths: a drive on Windows, the root elsewhere.
+    WORK = "C:/work/proj" if sys.platform == "win32" else "/work/proj"
+    ALLOW = default_write_allowlist(WORK)
 
     def test_absolute_redirect_outside_flagged(self):
-        ws = detect_writes_outside("echo x > C:/Windows/evil.txt", self.ALLOW)
+        outside = "C:/Windows/evil.txt" if sys.platform == "win32" else "/etc/evil.txt"
+        ws = detect_writes_outside(f"echo x > {outside}", self.ALLOW)
         assert len(ws) == 1
         assert "outside allowlist" in ws[0]
 

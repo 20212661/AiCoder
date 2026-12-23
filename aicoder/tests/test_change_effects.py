@@ -11,6 +11,7 @@ merges them into the run-level ledger.  These tests pin the contract that
 """
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 from aicoder.coders.touched_files import TouchedFiles
@@ -88,7 +89,8 @@ class TestRelativePath:
     def test_outside_root_falls_back_to_absolute_posix(self, tmp_path):
         other = tmp_path.parent / "elsewhere.py"
         rel = relative_path(str(other), str(tmp_path))
-        assert rel.startswith(tmp_path.parent.name) or ":" in rel
+        # absolute: a drive on Windows, the root elsewhere — never a `..` form
+        assert (":" in rel) if sys.platform == "win32" else rel.startswith("/"), rel
         assert "\\" not in rel
 
 
