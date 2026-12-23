@@ -84,10 +84,10 @@ class ListFilesHandler(ToolHandler):
         try:
             if platform.system() == "Windows":
                 r = subprocess.run(["cmd", "/c", "dir", "/b", full_path],
-                                   capture_output=True, text=True, timeout=10)
+                                   capture_output=True, text=True, timeout=10, stdin=subprocess.DEVNULL)
             else:
                 r = subprocess.run(["ls", "-1", full_path],
-                                   capture_output=True, text=True, timeout=10)
+                                   capture_output=True, text=True, timeout=10, stdin=subprocess.DEVNULL)
             if r.returncode == 0 and r.stdout.strip():
                 lines = [l for l in r.stdout.strip().splitlines()
                          if not l.startswith(".")][:MAX_FILES]

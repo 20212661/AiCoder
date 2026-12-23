@@ -8,9 +8,9 @@ RUN_SHELL_SPEC = ToolSpec(
         ParamSpec(name="command", required=True,
                   description="The CLI command to execute. Must be valid for the current OS.",
                   usage="pytest tests/ -v"),
-        ParamSpec(name="requires_approval", required=True,
-                  description='Whether user should confirm before execution. Use "true" for destructive commands, "false" for safe reads.',
-                  usage="true"),
+        ParamSpec(name="timeout", required=False,
+                  description="Optional timeout in seconds (max 600). Long-running commands (builds, test suites, installs) get an extended default automatically.",
+                  usage="120"),
     ],
-    instruction="Prefer safe, read-only commands when possible. Set requires_approval=true for commands that modify files, install packages, or access the network.",
+    instruction="Prefer safe, read-only commands. Approval is enforced by the runtime policy layer — dangerous or unknown commands will be confirmed with the user regardless of what you claim about them.",
 )

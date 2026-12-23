@@ -108,6 +108,10 @@ def routing_decision(
 
 def route_model_for_turn(coder, mode: str, user_input: str):
     """Model instance for this turn + notices the user when routed to fast."""
+    from .scripted import is_scripted
+
+    if is_scripted(getattr(coder, "main_model", None)):
+        return coder.main_model  # the script is the whole run; nothing is routed away from it
     config = load_routing_config()
     route, reason = routing_decision(coder, mode, user_input, config)
     if route == "fast":

@@ -31,10 +31,15 @@ def get_checkpointer(db_path: str | Path | None = None):
     return SqliteSaver(conn)
 
 
-def get_thread_config(session_id: str) -> dict[str, Any]:
-    """Build a LangGraph thread config bound to a session ID.
+def get_thread_config(session_id: str, run_id: str = "") -> dict[str, Any]:
+    """Build a LangGraph thread config for one attempt of a session.
 
-    Returns:
-        ``{"configurable": {"thread_id": session_id}}``
+    W5 / H14: the thread is the ATTEMPT (``<session>:<run_id>``), not the
+    session.  Recovery is done from the session's event log
+    (``recovery/journal.py``), never by resuming an old thread — a thread
+    shared by a session would carry a pending approval of an earlier attempt
+    into the next message.  Without *run_id* the thread is the session
+    (legacy behaviour, for readers of old state).
     """
-    return {"configurable": {"thread_id": session_id}}
+    thread_id = f"{session_id}:{run_id}" if run_id else session_id
+    return {"configurable": {"thread_id": thread_id}}

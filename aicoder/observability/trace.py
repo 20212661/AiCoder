@@ -73,6 +73,10 @@ class TraceSummary:
     recovery_decisions: int = 0
     unknown_tools: int = 0
     files_touched: set[str] = field(default_factory=set)
+    # W4 / H10: where the token figures come from
+    model_attempts: int = 0  # requests sent, retries included
+    unknown_model_calls: int = 0  # requests that reported no usage
+    token_quality: str = "unknown"  # measured | estimated | unknown
 
     def to_dict(self) -> dict:
         d = {k: v for k, v in self.__dict__.items() if k != "files_touched"}
@@ -83,14 +87,29 @@ class TraceSummary:
 def summarize(events: list[dict]) -> TraceSummary:
     s = TraceSummary()
     iterations: set[int] = set()
+    seen: set = set()  # an event counts once, however often it is replayed
+    has_figures = False
     for e in events:
+        event_id = e.get("event_id")
+        if event_id:
+            if event_id in seen:
+                continue
+            seen.add(event_id)
         iterations.add(e.get("iteration", 0))
         kind = e.get("kind", "")
         payload = e.get("payload", {}) or {}
         if kind == "model_call":
             s.model_calls += 1
-            s.input_tokens += int(payload.get("input_tokens", 0) or 0)
-            s.output_tokens += int(payload.get("output_tokens", 0) or 0)
+            tries = int(payload.get("attempts") or 1)
+            s.model_attempts += tries
+            tokens_in, tokens_out = payload.get("input_tokens"), payload.get("output_tokens")
+            if isinstance(tokens_in, int) and isinstance(tokens_out, int):
+                s.input_tokens += tokens_in
+                s.output_tokens += tokens_out
+                s.unknown_model_calls += tries - 1  # the attempts that failed first
+                has_figures = True
+            else:
+                s.unknown_model_calls += tries  # nothing was reported: not zero
             s.model_ms += int(payload.get("duration_ms", 0) or 0)
             s.cache_read_tokens += int(payload.get("cache_read_tokens", 0) or 0)
             if payload.get("cost_usd") is not None:
@@ -115,6 +134,10 @@ def summarize(events: list[dict]) -> TraceSummary:
             if isinstance(f, str) and f:
                 s.files_touched.add(f.replace("\\", "/"))
     s.iterations = len(iterations)
+    if s.unknown_model_calls or not has_figures:
+        s.token_quality = "unknown"
+    else:
+        s.token_quality = "estimated" if s.estimated_model_calls else "measured"
     return s
 
 
@@ -122,6 +145,18 @@ def _fmt_tokens(n: int) -> str:
     if n >= 1000:
         return f"{n / 1000:.1f}k"
     return str(n)
+
+
+def _quality_note(summary: TraceSummary) -> str:
+    """W4: say where the token figures come from — never pass a missing one
+    off as a real 0."""
+    if summary.token_quality == "estimated":
+        return " (estimated)"
+    if summary.token_quality == "unknown":
+        if summary.unknown_model_calls:
+            return f" ({summary.unknown_model_calls} request(s) without usage data)"
+        return " (no usage reported)" if summary.model_calls else ""
+    return ""
 
 
 def render_trace(events: list[dict], session_id: str) -> str:
@@ -143,7 +178,7 @@ def render_trace(events: list[dict], session_id: str) -> str:
     lines.append(
         f"  iterations {summary.iterations} · model calls {summary.model_calls} "
         f"· tokens in {_fmt_tokens(summary.input_tokens)} / out {_fmt_tokens(summary.output_tokens)}"
-        f"{cache_note}{cost_note} · tools {summary.tool_calls} ({summary.tool_failures} failed)"
+        f"{_quality_note(summary)}{cache_note}{cost_note} · tools {summary.tool_calls} ({summary.tool_failures} failed)"
     )
     lines.append("")
 
@@ -164,12 +199,19 @@ def render_trace(events: list[dict], session_id: str) -> str:
             kind = e.get("kind", "")
             p = e.get("payload", {}) or {}
             if kind == "model_call":
-                est = " (estimated)" if p.get("estimated") else ""
-                lines.append(
-                    f"  model   {p.get('model', '?')}  in {_fmt_tokens(int(p.get('input_tokens', 0) or 0))}"
-                    f"  out {_fmt_tokens(int(p.get('output_tokens', 0) or 0))}"
-                    f"  {(int(p.get('duration_ms', 0) or 0) / 1000):.2f}s{est}"
-                )
+                seconds = f"{(int(p.get('duration_ms', 0) or 0) / 1000):.2f}s"
+                retried = f" · {p['attempts']} requests" if p.get("attempts", 1) > 1 else ""
+                if not isinstance(p.get("input_tokens"), int):
+                    # W4: a call that reported no usage says so — "0" would be a lie
+                    note = " · no usage reported" if p.get("outcome") == "error" else ""
+                    lines.append(f"  model   {p.get('model', '?')}  in ?  out ?  {seconds}{retried}{note}")
+                else:
+                    est = " (estimated)" if p.get("estimated") else ""
+                    lines.append(
+                        f"  model   {p.get('model', '?')}  in {_fmt_tokens(int(p.get('input_tokens', 0) or 0))}"
+                        f"  out {_fmt_tokens(int(p.get('output_tokens', 0) or 0))}"
+                        f"  {seconds}{retried}{est}"
+                    )
             elif kind == "tool_call":
                 lines.append(f"  tool    {p.get('tool_name', '?')}")
             elif kind == "tool_result":

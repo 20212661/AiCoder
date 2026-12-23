@@ -309,7 +309,7 @@ class TestApplyCondensation:
 
 
 class TestCondensationViaLLMView:
-    def _make_coder_with_long_history(self):
+    def _make_coder_with_long_history(self, root):
         """Create a coder with enough events to trigger condensation."""
         from unittest.mock import MagicMock
         from pathlib import Path
@@ -322,6 +322,9 @@ class TestCondensationViaLLMView:
         session_id = "condense-integ-test"
         coder = MagicMock()
         coder.session_id = session_id
+        # where condensation keeps its snapshots: a temporary directory, never
+        # a "MagicMock/…" inside the repository the suite is run from
+        coder.root = str(root)
         coder.done_messages = []
         for i in range(5):
             coder.done_messages.append({"role": "user", "content": f"question {i}"})
@@ -367,39 +370,39 @@ class TestCondensationViaLLMView:
         from aicoder.runners import unregister_runner
         unregister_runner("condense-integ-test")
 
-    def test_llm_view_applies_condensation(self):
+    def test_llm_view_applies_condensation(self, tmp_path):
         from aicoder.context.history_view import build_llm_history_view
 
-        coder, _ = self._make_coder_with_long_history()
+        coder, _ = self._make_coder_with_long_history(tmp_path)
         view = build_llm_history_view(coder, "act", "cot")
 
         # Should contain condensed summary
         condensed_msgs = [m for m in view if m.get("condensed")]
         assert len(condensed_msgs) >= 1, "LLM view should contain condensed summary"
 
-    def test_ui_view_not_condensed(self):
+    def test_ui_view_not_condensed(self, tmp_path):
         from aicoder.context.history_view import build_ui_history_view
 
-        coder, _ = self._make_coder_with_long_history()
+        coder, _ = self._make_coder_with_long_history(tmp_path)
         view = build_ui_history_view(coder, "act", "cot")
 
         # UI view should NOT have condensed messages
         condensed = [e for e in view if isinstance(e, dict) and e.get("condensed")]
         assert len(condensed) == 0, "UI view should not be condensed"
 
-    def test_runtime_view_not_condensed(self):
+    def test_runtime_view_not_condensed(self, tmp_path):
         from aicoder.context.history_view import build_runtime_history_view
 
-        coder, _ = self._make_coder_with_long_history()
+        coder, _ = self._make_coder_with_long_history(tmp_path)
         view = build_runtime_history_view(coder, "act", "cot")
 
         # Runtime view should NOT have condensed messages
         condensed = [e for e in view if isinstance(e, dict) and e.get("condensed")]
         assert len(condensed) == 0, "Runtime view should not be condensed"
 
-    def test_original_events_preserved(self):
+    def test_original_events_preserved(self, tmp_path):
         """Condensation must not destroy the original events in the store."""
-        coder, _ = self._make_coder_with_long_history()
+        coder, _ = self._make_coder_with_long_history(tmp_path)
 
         from aicoder.runners import get_runner
         runner = get_runner("condense-integ-test")

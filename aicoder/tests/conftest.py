@@ -7,6 +7,11 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+# main.py sets this before litellm is imported (use the bundled price table,
+# no network fetch).  Tests import litellm without going through main, which
+# made every run retry a GitHub fetch on restricted networks.
+os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+
 
 # ---------------------------------------------------------------------------
 # Mock IO — lightweight (for handler / command tests)
@@ -147,6 +152,11 @@ class FakeModel:
             yield SimpleNamespace(choices=[choice])
 
     def token_count(self, messages):
+        # Like the real Model: a single message, a list, or plain text.
+        if isinstance(messages, dict):
+            messages = [messages]
+        if isinstance(messages, str):
+            return len(messages) // 4
         total = sum(len(m.get("content", "")) for m in messages) // 4
         return total
 
@@ -155,15 +165,17 @@ class FakeModel:
 # Mock Coder factories
 # ---------------------------------------------------------------------------
 
-# Tool parameter specs: name -> list of param names
+# Tool parameter specs: name -> list of param names (mirrors the real specs
+# in aicoder/tools/tools — the XML parser only recognizes registered names)
 _TOOL_PARAMS = {
     "read_file": ["path"],
     "write_file": ["path", "content"],
-    "edit_file": ["path", "old_text", "new_text"],
+    "edit_file": ["path", "search", "replace"],
     "run_shell": ["command"],
     "list_files": ["path"],
     "search_files": ["query", "path"],
     "list_code_defs": ["path"],
+    "find_symbol": ["name", "substring"],
 }
 
 
@@ -218,6 +230,7 @@ def make_graph_coder(
     from aicoder.tools.handlers.edit_file_handler import EditFileHandler
     from aicoder.tools.handlers.write_file_handler import WriteFileHandler
     from aicoder.tools.handlers.run_shell_handler import RunShellHandler
+    from aicoder.tools.handlers.find_symbol_handler import FindSymbolHandler
     from aicoder.tools.spec import ToolSpec, ParamSpec
 
     root = root or os.getcwd()
@@ -242,6 +255,7 @@ def make_graph_coder(
     coder.verbose = False
     coder.summarizer = None
     coder.edit_format = "whole"
+    coder.fence = ("```", "```")
     coder.abs_root_path_cache = {}
 
     coder._save_session = MagicMock()
@@ -268,6 +282,7 @@ def make_graph_coder(
         EditFileHandler(),
         WriteFileHandler(),
         RunShellHandler(),
+        FindSymbolHandler(),
     ]
     for h in handlers:
         param_names = _TOOL_PARAMS.get(h.name, [])

@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from typing import Any, TYPE_CHECKING, Union
 
 from aicoder.events.types import AgentEventRecord
+from aicoder.context.tool_trace_policy import is_tool_result
 
 if TYPE_CHECKING:
     from aicoder.context.summary_types import SummaryBlock
@@ -208,8 +209,13 @@ def apply_condensation_to_history_view(
     if len(history_view) <= _KEEP_RECENT_COUNT:
         return list(history_view)
 
-    # Split: older messages get replaced, recent ones stay
+    # Split: older messages get replaced, recent ones stay.  The cut is moved
+    # back to a whole tool round (W4 / H11): a kept ``tool`` result whose
+    # call was replaced by the summary is a stray result — the provider
+    # rejects it.
     split_point = len(history_view) - _KEEP_RECENT_COUNT
+    while split_point > 0 and is_tool_result(history_view[split_point]):
+        split_point -= 1
     recent = history_view[split_point:]
 
     # Build the summary message pair — duck-typed: both have .summary and .covered_event_ids

@@ -4,11 +4,8 @@ from __future__ import annotations
 import threading
 import time
 
-from ..permission_modes import (
-    FILE_EDIT_TOOLS,
-    ToolPermissionContext,
-    can_use_tool_in_mode,
-)
+from ..permission_modes import FILE_EDIT_TOOLS
+from ..permission_service import PermissionDecision, evaluate
 from .handlers.base import ToolHandler
 from .result import ExecutionState, ToolCall, ToolResult
 
@@ -151,7 +148,12 @@ class ToolExecutor:
             if permission.behavior == "allow" and permission.reason:
                 self._emit_mode_reason(permission.reason)
 
-        if self._state.is_looping:
+        # The executor-level loop guard is for direct callers only.  On the
+        # graph path (skip_permission=True) a repeated call is judged by the
+        # run — stall detection and the budget (W4 / H10) say what is
+        # happening and stop the run.  Turning the fourth identical call
+        # into a silent failure hid the loop and spent the remaining budget.
+        if not skip_permission and self._state.is_looping:
             return ToolResult.fail(
                 tool_call.name,
                 "Loop detected: same tool called "
@@ -340,35 +342,36 @@ class ToolExecutor:
                 break
         return results
 
-    def _get_permission_decision(self, tool_call: ToolCall, handler: ToolHandler):
+    def _get_permission_decision(self, tool_call: ToolCall, handler: ToolHandler) -> PermissionDecision:
+        """Single decision point — permission_service.evaluate (shared with the graph path).
+
+        The service already consults the ApprovalController tiers; the only
+        executor-local adjustment is the error-strictness escalation below.
+        """
         coder = self._coder
         approval = getattr(coder, "_approval", None)
-        mode_result = can_use_tool_in_mode(
+        decision = evaluate(
+            self._state.mode,
             tool_call.name,
             tool_call.params,
-            ToolPermissionContext(mode=self._state.mode),
-            approval,
+            approval=approval,
+            root=getattr(coder, "root", None),
         )
-        if mode_result.behavior != "ask":
-            return mode_result
+        if decision.behavior != "ask":
+            return decision
 
         if not handler.requires_approval:
-            return mode_result
-
-        if approval is not None:
-            ok, reason = approval.should_auto_approve(tool_call.name, tool_call.params)
-            if ok:
-                return type(mode_result)(behavior="allow", reason=reason)
-            if reason:
-                return type(mode_result)(behavior="ask", reason=reason)
+            return decision
 
         if self._state.should_require_approval:
-            return type(mode_result)(
-                behavior="ask",
+            return PermissionDecision(
+                allowed=False,
+                requires_confirmation=True,
                 reason="recent tool failures increased approval strictness",
+                risk_level=decision.risk_level,
             )
 
-        return mode_result
+        return decision
 
     def _request_approval(self, tool_call, handler, reason_override=""):
         desc = (
@@ -376,7 +379,7 @@ class ToolExecutor:
             if hasattr(handler, "description")
             else tool_call.name
         )
-        params_preview = str(tool_call.params)[:200]
+        params_preview = "" if tool_call.name == "run_shell" else str(tool_call.params)[:200]   # the command is in the title
         coder = self._coder
         reason = reason_override or ""
         if hasattr(coder, "_approval") and coder._approval is not None:

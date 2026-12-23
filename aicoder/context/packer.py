@@ -12,6 +12,10 @@ v1.2: Budget is applied in layered order:
 2. history_tokens — trim the (possibly condensed) history to budget
 3. focused_file_tokens — trim chat file content to budget
 4. repo_map_tokens — repo map budget
+
+W4 / H11: every trim says what it cut and why (``PackedContext._layer_trace["trims"]``),
+history is dropped in whole pairs and tool rounds, and ``compact_messages``
+protects what the run still needs when the input outgrows the window.
 """
 from __future__ import annotations
 
@@ -20,6 +24,12 @@ from dataclasses import dataclass, field
 from typing import Any, TYPE_CHECKING
 
 from .policies import ContextBudget, get_context_budget_for_mode, get_context_policy
+from .tool_trace_policy import (
+    classify_output,
+    is_tool_call as _is_call,
+    is_tool_result as _is_result,
+    output_allowance,
+)
 
 if TYPE_CHECKING:
     from ..coders.base_coder import Coder
@@ -50,18 +60,46 @@ def _approx_token_count(messages: list[dict[str, Any]]) -> int:
 def _trim_to_budget(
     messages: list[dict[str, Any]],
     budget_tokens: int,
+    reasons: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
-    """Drop oldest message pairs until within budget.
+    """Drop the oldest history until within budget — in whole units.
 
-    Keeps messages intact — removes complete user/assistant pairs
-    starting from the oldest.
+    A user/assistant pair goes together and a tool call goes with all of its
+    results; the kept history never starts with a result whose call is gone
+    (W4 / H11: a stray ``tool`` message is rejected by the provider).
+    ``reasons`` collects what was dropped and why.
     """
     if _approx_token_count(messages) <= budget_tokens:
         return messages
 
     trimmed = list(messages)
+    before = _approx_token_count(trimmed)
+    dropped = 0
     while len(trimmed) >= 2 and _approx_token_count(trimmed) > budget_tokens:
-        trimmed = trimmed[2:]
+        first = trimmed[0]
+        if _is_call(first):
+            count = 1
+            while count < len(trimmed) and _is_result(trimmed[count]):  # a call with all its results
+                count += 1
+        elif len(trimmed) > 1 and _is_call(trimmed[1]):
+            count = 2  # the request and the call that answers it go together
+            while count < len(trimmed) and _is_result(trimmed[count]):
+                count += 1
+        elif len(trimmed) > 1 and first.get("role") == "user" and trimmed[1].get("role") == "assistant":
+            count = 2  # a user/assistant pair
+        else:
+            count = 1
+        trimmed = trimmed[count:]
+        dropped += count
+        while trimmed and _is_result(trimmed[0]):  # never start with a stray result
+            trimmed = trimmed[1:]
+            dropped += 1
+    if reasons is not None and dropped:
+        reasons.append({
+            "layer": "history", "reason": "history_tokens",
+            "detail": f"{dropped} oldest message(s) dropped (whole pairs and tool rounds)",
+            "tokens_before": before, "tokens_after": _approx_token_count(trimmed),
+        })
     return trimmed
 
 
@@ -213,6 +251,7 @@ def _trim_focused_files(
 def _trim_tool_traces(
     messages: list[dict[str, Any]],
     budget_tokens: int,
+    reasons: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Trim old tool output bodies to fit within tool_trace_tokens.
 
@@ -222,6 +261,7 @@ def _trim_tool_traces(
     - tool: structured FC tool messages
 
     Only older half of traces are trimmed — recent traces stay intact.
+    ``reasons`` (W4 / H11) collects what was done and why.
     """
     if not messages or budget_tokens <= 0:
         return messages
@@ -256,6 +296,7 @@ def _trim_tool_traces(
 
     # Only trim the older half of traces — recent traces stay full
     split = len(tool_trace_indices) // 2
+    shortened = 0
     for idx_pos in range(split):
         i = tool_trace_indices[idx_pos]
         content = result[i].get("content", "")
@@ -263,8 +304,344 @@ def _trim_tool_traces(
             result[i] = dict(result[i])
             result[i]["content"] = content[:max_trace_content] + "\n...[trimmed]"
             result[i]["_trace_trimmed"] = True
-
+            shortened += 1
+    if reasons is not None and shortened:
+        reasons.append({
+            "layer": "tool_trace", "reason": "tool_trace_tokens",
+            "detail": f"{shortened} old tool outputs shortened (older half only)",
+            "tokens_before": total_trace,
+            "tokens_after": sum(len(result[i].get("content", "")) // 4 for i in tool_trace_indices),
+        })
     return result
+
+
+# ---------------------------------------------------------------------------
+# W4 / H11 — protected compaction
+# ---------------------------------------------------------------------------
+
+#: How many of the latest non-result user messages (reminders, recovery
+#: hints, the judge's unmet conditions) can never be dropped.
+_PROTECTED_INSTRUCTIONS = 3
+#: Upper bound on the per-item entries of a report: the record of a long
+#: output must not become the next long output.
+_MAX_REPORT_ACTIONS = 200
+
+
+@dataclass
+class CompactionReport:
+    """What one compaction did — the occupancy of every part of the input
+    and, item by item, what was shortened or dropped and why."""
+
+    budget_tokens: int = 0
+    tool_output_budget: int = 0
+    before_tokens: int = 0
+    after_tokens: int = 0
+    tool_output_tokens_after: int = 0
+    #: tokens each part takes AFTER compaction: norms, goal, instructions,
+    #: failures, latest_results, tool_output, other
+    sections: dict[str, int] = field(default_factory=dict)
+    #: whether the parts the next repair needs are still there (None: the
+    #: input never had one): goal, norms, instructions, last_failure
+    kept: dict[str, bool | None] = field(default_factory=dict)
+    #: ``{"index", "kind": "truncate" | "drop", "reason", "before", "after"}``
+    actions: list[dict[str, Any]] = field(default_factory=list)
+    truncated: int = 0
+    dropped_rounds: int = 0
+    #: the protected part alone is larger than the budget: the input goes
+    #: out over the budget rather than losing the goal or the rules
+    over_budget: bool = False
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "budget_tokens": self.budget_tokens,
+            "tool_output_budget": self.tool_output_budget,
+            "before_tokens": self.before_tokens,
+            "after_tokens": self.after_tokens,
+            "tool_output_tokens_after": self.tool_output_tokens_after,
+            "sections": dict(self.sections),
+            "kept": dict(self.kept),
+            "actions": [dict(a) for a in self.actions[:_MAX_REPORT_ACTIONS]],
+            "truncated": self.truncated,
+            "dropped_rounds": self.dropped_rounds,
+            "over_budget": self.over_budget,
+        }
+
+
+def is_tool_call(message: dict) -> bool:
+    """An assistant message that asks for tool calls (either runner writes
+    ``tool_calls`` on it)."""
+    return _is_call(message)
+
+
+def is_tool_result(message: dict) -> bool:
+    """A tool result as either runner writes it (see tool_trace_policy)."""
+    return _is_result(message)
+
+
+def _is_failure(message: dict) -> bool:
+    content = message.get("content") or ""
+    head = content.split("\n", 1)[0]
+    if message.get("role") == "tool":
+        return content.startswith("FAILED:") or content.startswith("User rejected the tool call.")
+    return "FAILED:" in head or "REJECTED by user" in head
+
+
+def _message_tokens(token_fn, message: dict) -> int:
+    try:
+        return int(token_fn([message]))
+    except Exception:
+        return len(str(message.get("content") or "")) // 4
+
+
+def _truncate_marker(kept: int, total: int, reason: str) -> str:
+    return f"\n...[output truncated: {kept} of {total} chars kept — {reason}]...\n"
+
+
+def _shorten(content: str, allowance_tokens: int, reason: str) -> str:
+    """Head + tail of a long output.  The head keeps the label a reader (and
+    the parser of a CoT observation) needs; the tail often holds the error."""
+    total_chars = len(content)
+    if allowance_tokens <= 0:
+        return _truncate_marker(0, total_chars, reason)
+    budget_chars = max(60, allowance_tokens * 4 - 80)
+    head_chars = int(budget_chars * 0.75)
+    tail_chars = budget_chars - head_chars
+    if head_chars + tail_chars >= total_chars:
+        return content
+    head, tail = content[:head_chars], (content[-tail_chars:] if tail_chars else "")
+    return head + _truncate_marker(len(head) + len(tail), total_chars, reason) + tail
+
+
+def _rounds(messages: list[dict]) -> list[list[int]]:
+    """``[call index, result index, ...]`` for every tool call, in order."""
+    rounds: list[list[int]] = []
+    i = 0
+    while i < len(messages):
+        if is_tool_call(messages[i]):
+            group = [i]
+            i += 1
+            while i < len(messages) and is_tool_result(messages[i]):
+                group.append(i)
+                i += 1
+            rounds.append(group)
+        else:
+            i += 1
+    return rounds
+
+
+def _classify(messages: list[dict], goal: str | None, rounds: list[list[int]]) -> list[str]:
+    """A class per message: what it may cost and what it may lose."""
+    classes: list[str] = []
+    goal_index = None
+    if goal is not None:
+        goal_index = next((i for i, m in enumerate(messages)
+                           if m.get("role") == "user" and (m.get("content") or "") == goal), None)
+    instructions = [i for i, m in enumerate(messages)
+                    if m.get("role") == "user" and not is_tool_result(m)]
+    protected_instructions = set(instructions[-_PROTECTED_INSTRUCTIONS:])
+    last_failure = None
+    for group in rounds:
+        for i in group[1:]:
+            if _is_failure(messages[i]):
+                last_failure = i
+    failure_round = next((g for g in rounds if last_failure in g), []) if last_failure is not None else []
+    latest_round = rounds[-1] if rounds else []
+    for i, m in enumerate(messages):
+        if m.get("role") == "system":
+            classes.append("norms")
+        elif i == goal_index:
+            classes.append("goal")
+        elif i in protected_instructions:
+            classes.append("instruction")
+        elif i in failure_round:
+            classes.append("failure")
+        elif i in latest_round:
+            classes.append("latest")
+        elif is_tool_call(m):
+            classes.append("call")
+        elif is_tool_result(m):
+            classes.append("tool_output")
+        else:
+            classes.append("other")
+    return classes
+
+
+_OUTPUT_CLASSES = ("tool_output", "latest", "failure")
+_NEVER_DROPPED = ("norms", "goal", "instruction", "failure", "latest")
+
+
+def compact_messages(
+    messages: list[dict[str, Any]],
+    *,
+    budget_tokens: int,
+    token_fn,
+    tool_output_tokens: int | None = None,
+    goal: str | None = None,
+    relevance=None,
+) -> tuple[list[dict[str, Any]], CompactionReport]:
+    """Bring the effective input within its budgets without losing what the
+    next step needs (W4 / H11).
+
+    Two budgets: the whole input (``budget_tokens``: the model's window minus
+    the reserve) and the tool results in it (``tool_output_tokens``: the
+    mode's ``tool_trace_tokens``).
+
+    What can never be dropped: the system messages (the rules), the task
+    goal, the latest few user instructions (reminders, unmet conditions) and
+    the latest failure with its call.  The latest round's results are kept
+    whole unless they alone overflow the window.
+
+    What gives way, in order: old tool outputs are shortened — least
+    relevant first (``relevance(result, call)`` in 0..1 says which are about
+    key files; recency counts too) — then the oldest tool rounds are dropped
+    call and results together, then old plain history.  A call is never
+    separated from its results.
+
+    Returns the compacted list and the report of what was done and why.
+    """
+    report = CompactionReport(budget_tokens=budget_tokens,
+                              tool_output_budget=tool_output_tokens or 0)
+    if not messages:
+        return list(messages), report
+    sizes = [_message_tokens(token_fn, m) for m in messages]
+    rounds = _rounds(messages)
+    classes = _classify(messages, goal, rounds)
+    work = list(messages)
+    present = [True] * len(messages)
+    shortened: set[int] = set()
+
+    def total() -> int:
+        return sum(s for s, p in zip(sizes, present) if p)
+
+    def output_total() -> int:
+        return sum(s for s, p, c in zip(sizes, present, classes) if p and c in _OUTPUT_CLASSES)
+
+    try:
+        report.before_tokens = int(token_fn(messages))
+    except Exception:
+        report.before_tokens = total()
+
+    def round_of(index: int) -> list[int]:
+        return next((g for g in rounds if index in g), [index])
+
+    def truncate(index: int, reason: str, max_tokens: int | None = None) -> None:
+        call = round_of(index)[0]
+        tier = classify_output(
+            is_failure=classes[index] == "failure",
+            is_latest=classes[index] == "latest",
+            age_rank=sum(1 for g in rounds if g[0] > call),
+            relevance=float(relevance(work[index], work[call])) if relevance else 0.0,
+        )
+        allowance = output_allowance(tier.tier)
+        if allowance is None and max_tokens is None:
+            return  # must keep whole
+        allowance_tokens = (allowance // 4) if allowance is not None else None
+        if max_tokens is not None:
+            allowance_tokens = max_tokens if allowance_tokens is None else min(allowance_tokens, max_tokens)
+        label = reason if tier.reason in reason else f"{reason}: {tier.reason}"
+        before = sizes[index]
+        content = work[index].get("content") or ""
+        new_content = _shorten(content, allowance_tokens or 0, label)
+        if len(new_content) >= len(content):
+            return
+        work[index] = {**work[index], "content": new_content}
+        sizes[index] = _message_tokens(token_fn, work[index])
+        shortened.add(index)
+        report.truncated += 1
+        report.actions.append({
+            "index": index, "kind": "truncate", "reason": label,
+            "before": before, "after": sizes[index],
+        })
+
+    def order(indices: list[int]) -> list[int]:
+        """Least relevant first, oldest first among equals."""
+        def key(i: int) -> tuple:
+            call = round_of(i)[0]
+            rel = float(relevance(work[i], work[call])) if relevance else 0.0
+            return (rel, i)
+        return sorted(indices, key=key)
+
+    # 1. the tool results alone: over their own budget -> shorten old outputs
+    if tool_output_tokens is not None and output_total() > tool_output_tokens:
+        candidates = order([i for i, c in enumerate(classes)
+                            if c == "tool_output" and present[i] and i not in shortened])
+        for i in candidates:
+            if output_total() <= tool_output_tokens:
+                break
+            truncate(i, "tool_trace_budget")
+
+    # 2. the whole input: over the window
+    if total() > budget_tokens:
+        for i in order([i for i, c in enumerate(classes)
+                        if c == "tool_output" and present[i] and i not in shortened]):
+            if total() <= budget_tokens:
+                break
+            truncate(i, "context_window")
+        # oldest rounds, call and results together
+        for group in rounds:
+            if total() <= budget_tokens:
+                break
+            if any(classes[i] in _NEVER_DROPPED for i in group):
+                continue
+            lost = sum(sizes[i] for i in group)
+            for i in group:
+                present[i] = False
+            report.dropped_rounds += 1
+            report.actions.append({
+                "index": group[0], "kind": "drop", "reason": "context_window: oldest tool round (call and results)",
+                "before": lost, "after": 0, "messages": len(group),
+            })
+        # old plain history, oldest first, in user/assistant pairs
+        i = 0
+        while i < len(messages) and total() > budget_tokens:
+            if classes[i] != "other" or not present[i]:
+                i += 1
+                continue
+            lost = sizes[i]
+            present[i] = False
+            count = 1
+            if (i + 1 < len(messages) and classes[i + 1] == "other" and present[i + 1]
+                    and messages[i].get("role") == "user" and messages[i + 1].get("role") == "assistant"):
+                present[i + 1] = False
+                lost += sizes[i + 1]
+                count = 2
+            report.actions.append({
+                "index": i, "kind": "drop", "reason": "context_window: oldest history",
+                "before": lost, "after": 0, "messages": count,
+            })
+            i += count
+        # last resort: the latest round's successes (never the latest
+        # failure) — and only as far as the window demands: everything else
+        # stays, so the latest result keeps all the room that is left
+        if total() > budget_tokens and rounds:
+            for i in reversed(rounds[-1][1:]):
+                if total() <= budget_tokens:
+                    break
+                if classes[i] == "latest" and present[i] and i not in shortened:
+                    others = total() - sizes[i]
+                    truncate(i, "context_window: latest result", max_tokens=int((budget_tokens - others) * 0.95))
+            # the protected part alone is too large: it goes out as it is
+            report.over_budget = total() > budget_tokens
+
+    kept = [m for m, p in zip(work, present) if p]
+    try:
+        report.after_tokens = int(token_fn(kept))
+    except Exception:
+        report.after_tokens = total()
+    report.tool_output_tokens_after = output_total()
+    kept_classes = [c for c, p in zip(classes, present) if p]
+    report.sections = {name: 0 for name in ("norms", "goal", "instructions", "failures", "latest_results",
+                                              "tool_output", "other")}
+    for s, p, c in zip(sizes, present, classes):
+        if p:
+            key = {"instruction": "instructions", "failure": "failures", "latest": "latest_results",
+                   "call": "tool_output"}.get(c, c)
+            report.sections[key] += s
+    for name, cls in (("goal", "goal"), ("norms", "norms"), ("instructions", "instruction"),
+                      ("last_failure", "failure")):
+        had = any(c == cls for c in classes)
+        report.kept[name] = (cls in kept_classes) if had else None
+    return kept, report
 
 
 def pack_context(
@@ -347,10 +724,11 @@ def pack_context(
         history = build_llm_history_view(coder, mode, runner_type)
 
     # v1.2: apply tool_trace_tokens trimming before history budget trim
-    history = _trim_tool_traces(history, budget.tool_trace_tokens)
+    trims: list[dict[str, Any]] = []  # W4 / H11: what was cut, and why
+    history = _trim_tool_traces(history, budget.tool_trace_tokens, trims)
 
     # v1.2: history_tokens now applies to the (possibly condensed) history view
-    history = _trim_to_budget(history, budget.history_tokens)
+    history = _trim_to_budget(history, budget.history_tokens, trims)
     trace["history_start"] = len(conversation_messages)
     conversation_messages.extend(history)
     trace["history_end"] = len(conversation_messages)
@@ -361,6 +739,13 @@ def pack_context(
     trace["focused_file_tokens_before"] = _approx_token_count(chat_files_raw)
     chat_files = _trim_focused_files(chat_files_raw, budget.focused_file_tokens, mode)
     trace["focused_file_tokens_after"] = _approx_token_count(chat_files)
+    if trace["focused_file_tokens_after"] < trace["focused_file_tokens_before"]:
+        trims.append({
+            "layer": "focused_files", "reason": "focused_file_tokens",
+            "detail": f"{policy.focused_file_preference}: file sections shortened",
+            "tokens_before": trace["focused_file_tokens_before"],
+            "tokens_after": trace["focused_file_tokens_after"],
+        })
     conversation_messages.extend(chat_files)
     trace["chat_files_end"] = len(conversation_messages)
 
@@ -398,6 +783,7 @@ def pack_context(
     trace["policy_include_symbols"] = policy.include_symbols
     trace["policy_include_snippets"] = policy.include_snippets
     trace["policy_focused_pref"] = policy.focused_file_preference
+    trace["trims"] = trims
 
     return PackedContext(
         system_messages=system_messages,

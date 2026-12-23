@@ -138,7 +138,7 @@ class TestPermissionNodeUserApproval:
         state: AgentGraphState = {
             "session_id": "test-session",
             "pending_tool_calls": [
-                {"name": "run_shell", "params": {"command": "python --version"}},
+                {"name": "run_shell", "params": {"command": "pytest -q"}},
             ],
             "mode": "default",
             "tool_observations": [],
@@ -146,6 +146,35 @@ class TestPermissionNodeUserApproval:
 
         result = permission_node(state)
         assert len(result["pending_tool_calls"]) == 1
+
+    def test_the_question_names_the_command(self):
+        """The user is asked about what would run, not about `[run_shell]`:
+        a request that only named the tool was left to expire in the TUI
+        (2026-12-22).  Nothing under the title repeats the parameters."""
+        coder = make_graph_coder(responses=[], confirm_answers=[True], mode="default")
+        register_coder("test-session", coder)
+        asked: list[tuple[str, str]] = []
+        coder.io.request_structured_approval = (
+            lambda kind, desc, preview="": asked.append((desc, preview)) or True)
+        state: AgentGraphState = {
+            "session_id": "test-session",
+            "pending_tool_calls": [
+                {"name": "run_shell", "params": {"command": "git  status --short &&\ngit log --oneline -3"}},
+            ],
+            "mode": "default",
+            "tool_observations": [],
+        }
+
+        permission_node(state)
+        assert asked == [("Run shell command: git status --short && git log --oneline -3", "")]
+
+    def test_the_tool_itself_describes_itself_by_its_command(self):
+        from aicoder.tools.handlers.run_shell_handler import RunShellHandler
+        from aicoder.tools.result import ToolCall
+
+        handler = RunShellHandler()
+        assert handler.description(ToolCall(name="run_shell", params={"command": "dir  /b"})) == "Run shell command: dir /b"
+        assert handler.description(ToolCall(name="run_shell", params={})) == "[run_shell]"
 
     def test_user_rejects_tool(self):
         """When behavior is 'ask' and user rejects, tool should not execute.
@@ -157,7 +186,7 @@ class TestPermissionNodeUserApproval:
         state: AgentGraphState = {
             "session_id": "test-session",
             "pending_tool_calls": [
-                {"name": "run_shell", "params": {"command": "python --version"}},
+                {"name": "run_shell", "params": {"command": "pytest -q"}},
             ],
             "mode": "default",
             "tool_observations": [],
@@ -180,7 +209,7 @@ class TestPermissionNodeUserApproval:
         state: AgentGraphState = {
             "session_id": "test-session",
             "pending_tool_calls": [
-                {"name": "run_shell", "params": {"command": "python --version"}},
+                {"name": "run_shell", "params": {"command": "pytest -q"}},
             ],
             "mode": "default",
             "tool_observations": [],

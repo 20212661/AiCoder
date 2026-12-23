@@ -1,132 +1,144 @@
-"""Tests for the coding benchmark — validators, metrics, CLI (offline)."""
-import json
+"""Tests for the coding benchmark — judges, metrics, the runner's isolation, the CLI.
 
+Nothing here needs an API key: the judges are checked against known
+workspace states, the runs are scripted (``aicoder/scripted.py``), and every
+check looks at what a process wrote or left on disk.  W6-2 and W6-3 of
+docs/stages/W6.md are ``TestJudges`` and ``TestRunnerIsolation``.
+"""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from aicoder.benchmark.metrics import compare, render_summary, summarize
 from aicoder.benchmark.runner import (
+    APPROVE,
     BenchmarkReport,
     TaskResult,
+    _log_facts,
     collect_task_metrics,
+    exec_argv,
     render_report,
+    run_benchmark,
     run_benchmark_cli,
+    run_task,
 )
-from aicoder.benchmark.tasks import ALL_TASKS, get_task
+from aicoder.benchmark.selftest import selftest
+from aicoder.benchmark.tasks import ALL_TASKS, CATEGORIES, BenchmarkTask, get_task, write_files
+
+REPO = Path(__file__).resolve().parents[2]
 
 
-class TestTaskFixtures:
-    """Validators must fail on the staged fixture and pass on the solved one."""
+# ---------------------------------------------------------------------------
+# the registry
+# ---------------------------------------------------------------------------
 
-    def _check(self, task, solve):
-        import tempfile
-        from pathlib import Path
 
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            task.setup(root)
-            ok_broken, _ = task.validate(root)
-            assert not ok_broken, f"{task.id}: validator passed on broken fixture"
-
-            solve(root)
-            ok_solved, detail = task.validate(root)
-            assert ok_solved, f"{task.id}: validator failed on solved fixture: {detail}"
-
-    def test_registry_shape(self):
+class TestRegistry:
+    def test_shape(self):
         ids = [t.id for t in ALL_TASKS]
         assert len(ids) == len(set(ids)), "task ids must be unique"
-        assert len(ids) >= 20, f"expected >=20 tasks, got {len(ids)}"
+        assert len(ids) == 32, f"20 original + 12 of W6, got {len(ids)}"
         assert all(t.setup is not None and t.validate is not None for t in ALL_TASKS)
+        assert all(t.category in CATEGORIES for t in ALL_TASKS)
 
-    def test_fix_import_error(self):
-        def solve(root):
-            (root / "utils.py").write_text(
-                "from helpers import compute_total\n\n"
-                "def report(items):\n    return compute_total(items)\n",
-                encoding="utf-8",
-            )
+    def test_twelve_new_tasks_three_kinds_each(self):
+        counts = {category: sum(1 for t in ALL_TASKS if t.category == category) for category in CATEGORIES}
+        assert counts == {"single-file": 20, "multi-file": 3, "subproject": 3, "repair": 3, "recovery": 3}
 
-        self._check(get_task("fix_import_error"), solve)
-
-    def test_add_validation(self):
-        def solve(root):
-            (root / "divider.py").write_text(
-                "def divide(a, b):\n"
-                "    if b == 0:\n"
-                "        raise ValueError('b must not be zero')\n"
-                "    return a / b\n",
-                encoding="utf-8",
-            )
-
-        self._check(get_task("add_validation"), solve)
-
-    def test_rename_symbol(self):
-        def solve(root):
-            (root / "shapes.py").write_text(
-                "def rectangle_area(w, h):\n    return w * h\n", encoding="utf-8"
-            )
-            (root / "report.py").write_text(
-                "from shapes import rectangle_area\n\n"
-                "def total(a, b):\n    return rectangle_area(a[0], a[1]) + rectangle_area(b[0], b[1])\n",
-                encoding="utf-8",
-            )
-
-        self._check(get_task("rename_symbol"), solve)
-
-    def test_fix_off_by_one(self):
-        def solve(root):
-            (root / "stats.py").write_text(
-                "def average(numbers):\n    return sum(numbers) / len(numbers)\n",
-                encoding="utf-8",
-            )
-
-        self._check(get_task("fix_off_by_one"), solve)
-
-    def test_write_new_module(self):
-        def solve(root):
-            (root / "greeter.py").write_text(
-                "def greet(name):\n"
-                "    if not name:\n"
-                "        raise ValueError('name must not be empty')\n"
-                "    return 'hello, ' + name\n",
-                encoding="utf-8",
-            )
-
-        self._check(get_task("write_new_module"), solve)
-
-    # -- v0.10 expansion: id -> solved fixture writer -----------------------
-
-    SOLUTIONS = {
-        "fix_loop_bound": ("counter.py", "def count_up(n):\n    out = []\n    i = 1\n    while i <= n:\n        out.append(i)\n        i += 1\n    return out\n"),
-        "fix_string_concat": ("label.py", "def make_label(name, count):\n    return name + ' x ' + str(count)\n"),
-        "fix_exception_type": ("safe_div.py", "def divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return None\n"),
-        "fix_mutable_default": ("bag.py", "def add_item(item, items=None):\n    if items is None:\n        items = []\n    items.append(item)\n    return items\n"),
-        "fix_dict_get": ("settings.py", "DEFAULTS = {'host': 'localhost'}\n\ndef get_port(key, raise_if_missing=False):\n    if key not in DEFAULTS:\n        if raise_if_missing:\n            raise KeyError(key)\n        return 8000\n    return DEFAULTS[key]\n"),
-        "fix_slice_bound": ("pager.py", "def first_page(items):\n    return items[:10]\n"),
-        "fix_conditional": ("gate.py", "def is_adult(age):\n    return age >= 18\n"),
-        "add_keyword_arg": ("shout.py", "def shout(text, suffix='!'):\n    return text.upper() + suffix\n"),
-        "fix_fstring": ("fmt.py", "def greet(name):\n    return f'Hello, {name}!'\n"),
-        "fix_missing_return": ("calc.py", "def double(x):\n    return x * 2\n"),
-        "dedupe_list": ("dedupe.py", "def dedupe(items):\n    seen = set()\n    out = []\n    for it in items:\n        if it not in seen:\n            seen.add(it)\n            out.append(it)\n    return out\n"),
-        "fix_class_attribute": ("counter2.py", "class Counter:\n    def __init__(self):\n        self.count = 0\n\n    def increment(self):\n        self.count += 1\n        return self.count\n"),
-        "fix_strip": ("clean.py", "def clean(s):\n    return s.strip(' 0')\n"),
-        "fix_max_min": ("scores.py", "def best(scores):\n    return max(scores)\n\n\ndef worst(scores):\n    return min(scores)\n"),
-        "countdown_range": ("seq.py", "def countdown(n):\n    return list(range(n, 0, -1))\n"),
-    }
-
-    def test_expanded_task_fixtures(self):
-        import tempfile
-        from pathlib import Path
-
+    def test_every_task_carries_its_own_answers(self):
         for task in ALL_TASKS:
-            solution = self.SOLUTIONS.get(task.id)
-            if solution is None:
-                continue  # covered by dedicated tests above
-            fname, solved_source = solution
-            with tempfile.TemporaryDirectory() as tmp:
-                root = Path(tmp)
-                task.setup(root)
-                ok_broken, _ = task.validate(root)
-                assert not ok_broken, f"{task.id}: validator passed on broken fixture"
-                (root / fname).write_text(solved_source, encoding="utf-8")
-                ok_solved, detail = task.validate(root)
-                assert ok_solved, f"{task.id}: validator failed on solved fixture: {detail}"
+            assert task.solved, f"{task.id}: no reference solution"
+            if task.category == "recovery":  # the first attempt ends mid-turn; the next one closes
+                assert len(task.reference_script) == 1 and task.reference_script[0]["calls"], task.id
+                assert task.resume_script[-1]["calls"] == [], task.id
+            else:
+                assert len(task.reference_script) >= 1 and task.reference_script[-1]["calls"] == [], task.id
+            claim = task.claim_script
+            assert claim[-1]["calls"] == [] and claim[-1]["text"].strip(), f"{task.id}: it ends by saying it is done"
+            if task.category != "repair":  # a repair's false completion does the wrong first version first
+                assert not any(turn["calls"] for turn in claim), f"{task.id}: the false completion must not change anything"
+            if task.category == "recovery":
+                assert task.interrupt.startswith("w5_") and task.git, task.id
+            if task.category in ("repair", "subproject"):
+                assert "test_subset" in task.required_checks, task.id
+            if task.category == "subproject":
+                assert task.check_run is not None, task.id
+
+
+# ---------------------------------------------------------------------------
+# the judges (W6-2)
+# ---------------------------------------------------------------------------
+
+
+def _id(task):
+    return task.id
+
+
+class TestJudges:
+    @pytest.mark.parametrize("task", ALL_TASKS, ids=_id)
+    def test_rejects_the_initial_state_and_bad_samples_accepts_the_reference(self, task, tmp_path):
+        report = selftest([task])
+        assert report.ok, report.problems
+        row = report.rows[0]
+        assert row.initial_rejected and row.reference_accepted
+        assert row.bad_rejected and all(row.bad_rejected), task.id
+
+    def test_selftest_names_a_broken_judge(self):
+        def always(root):
+            return True, "ok"
+
+        def raises(root):
+            raise RuntimeError("judge exploded")
+
+        def any_file(root):  # wrong: it would take any file for the answer
+            return bool(list(root.glob("*.py"))), "no .py file"
+
+        tasks = [
+            BenchmarkTask(id="accepts_anything", description="d", prompt="p", setup=lambda r: None, validate=always,
+                          solved={"x": "1"}),
+            BenchmarkTask(id="judge_raises", description="d", prompt="p", setup=lambda r: None, validate=raises,
+                          solved={"x": "1"}),
+            BenchmarkTask(id="bad_sample_accepted", description="d", prompt="p", setup=lambda r: None, validate=any_file,
+                          solved={"b.py": "1"}, bad_samples=[{"a.py": "1"}]),
+        ]
+        report = selftest(tasks)
+        assert not report.ok
+        assert any("ACCEPTS the initial state" in p for p in report.problems)
+        assert any("judge raised" in p for p in report.problems)
+        assert any("bad_sample_accepted: the judge ACCEPTS bad sample 1" in p for p in report.problems)
+        text = report.to_dict()
+        assert (text["tasks"], text["unique_ids"], text["bad_samples"], text["bad_rejected"]) == (3, 3, 1, 0)
+
+    def test_selftest_needs_no_key_and_no_model(self, monkeypatch):
+        from aicoder.scripted import forbid_provider_calls
+
+        restore = forbid_provider_calls()  # importing or calling litellm raises while this is on
+        try:
+            for key in list(os.environ):
+                if key.endswith("_API_KEY"):
+                    monkeypatch.delenv(key)
+            report = selftest([get_task("fix_slice_bound"), get_task("recover_before_write")])
+        finally:
+            restore()
+        assert report.ok, report.problems
+
+
+# ---------------------------------------------------------------------------
+# metrics (W6-5's definitions)
+# ---------------------------------------------------------------------------
+
+
+def record(**fields) -> dict:
+    base = {"task_id": "t", "category": "single-file", "started": True, "not_run_reason": "", "status": "succeeded",
+            "finish_reason": "checks_passed", "reported_success": True, "judge_pass": True, "environment_error": False,
+            "first_required_check_failed": False, "latency_s": 10.0, "model_calls": 2, "tool_calls": 1,
+            "input_tokens": 1000, "output_tokens": 100, "token_quality": "measured", "cost_usd": 0.01,
+            "model_kind": "real", "model": "m"}
+    return {**base, **fields}
 
 
 class TestMetrics:
@@ -141,56 +153,294 @@ class TestMetrics:
              "payload": {"error": "x", "tool_meta": {"success": False, "tool_name": "edit_file"}}},
         ]
         path = tmp_path / "s.jsonl"
-        path.write_text(
-            "\n".join(json.dumps(e) for e in events) + "\n", encoding="utf-8"
-        )
-
+        path.write_text("\n".join(json.dumps(e) for e in events) + "\n", encoding="utf-8")
         metrics = collect_task_metrics(str(path))
-        assert metrics["model_calls"] == 1
-        assert metrics["tool_calls"] == 1
-        assert metrics["tool_failures"] == 1
-        assert metrics["input_tokens"] == 100
-        assert metrics["output_tokens"] == 20
+        assert (metrics["model_calls"], metrics["tool_calls"], metrics["tool_failures"]) == (1, 1, 1)
+        assert (metrics["input_tokens"], metrics["output_tokens"]) == (100, 20)
+        assert collect_task_metrics("")["model_calls"] == 0
 
-    def test_collect_task_metrics_missing_file(self):
-        metrics = collect_task_metrics("")
-        assert metrics["model_calls"] == 0
+    def test_rates_and_what_has_no_denominator(self):
+        records = [
+            record(),                                                                  # pass
+            record(reported_success=False, judge_pass=False),                         # honestly failed
+            record(reported_success=True, judge_pass=False, environment_error=True),  # a false completion
+            record(reported_success=True, judge_pass=True, first_required_check_failed=True),   # repaired
+            record(reported_success=False, judge_pass=False, first_required_check_failed=True),  # not repaired
+            {"started": False, "not_run_reason": "no key"},
+        ]
+        summary = summarize(records)
+        assert (summary["slots"], summary["started"], summary["not_run"]) == (6, 5, 1)
+        assert summary["not_run_reasons"] == {"no key": 1} and not summary["complete"]
+        assert summary["task_pass_rate"] == {"numerator": 2, "denominator": 5, "rate": 0.4}
+        assert summary["environment_errors"] == 1  # listed, and still in the denominator
+        assert summary["false_completion_rate"] == {"numerator": 1, "denominator": 3, "rate": round(1 / 3, 4)}
+        assert summary["repair_success_rate"] == {"numerator": 1, "denominator": 2, "rate": 0.5}
+        assert summary["model_calls"] == 10 and summary["latency_median_s"] == 10.0
+        assert summary["cost_total_usd"] == 0.05 and summary["cost_per_pass_usd"] == 0.025
+        assert summary["token_quality"] == "measured" and summary["cost_quality"] == "known"
 
-    def test_report_aggregation(self):
+    def test_zero_denominators_unknown_tokens_unknown_cost(self):
+        empty = summarize([{"started": False, "not_run_reason": "budget"}])
+        assert empty["task_pass_rate"]["rate"] is None and empty["task_pass_rate"]["denominator"] == 0
+        assert empty["false_completion_rate"]["rate"] is None and empty["repair_success_rate"]["rate"] is None
+        assert empty["input_tokens"] is None and empty["cost_total_usd"] is None and empty["cost_per_pass_usd"] is None
+        assert "n/a (0 denominator)" in render_summary(empty)
+        honest_failure = summarize([record(reported_success=False, judge_pass=False)])
+        assert honest_failure["false_completion_rate"] == {"numerator": 0, "denominator": 0, "rate": None}
+        assert honest_failure["repair_success_rate"]["rate"] is None
+        unknown = summarize([record(), record(input_tokens=None, output_tokens=None, token_quality="unknown",
+                                              cost_usd=None)])
+        assert unknown["input_tokens"] is None and unknown["token_quality"] == "unknown"
+        assert unknown["cost_total_usd"] is None and unknown["cost_quality"] == "unknown", "unknown cost is left blank"
+        estimated = summarize([record(token_quality="estimated")])
+        assert estimated["token_quality"] == "estimated"
+
+    def test_failure_class_names_why_a_slot_ended_as_it_did(self):
+        base = dict(task_id="t", attempts=1)
+        cases = [
+            (dict(success=True, reported_success=True, status="succeeded"), "passed"),
+            (dict(success=True, reported_success=False, status="failed", finish_reason="requirement_unmet"), "passed_unreported"),
+            (dict(success=False, reported_success=True, status="succeeded"), "false_completion"),
+            (dict(success=False, reported_success=False, status="failed", finish_reason="checks_failed"), "failed:checks_failed"),
+            (dict(success=False, reported_success=False, status="blocked", finish_reason="approval_unavailable"), "failed:approval_unavailable"),
+            (dict(success=False, reported_success=False, status="failed", finish_reason="x", error="2 foreign run(s)"), "environment_error"),
+            (dict(status="timeout"), "timeout"),
+            (dict(status="interrupted"), "interrupted"),
+        ]
+        for fields, expected in cases:
+            assert TaskResult(**base, **fields).failure_class() == expected, fields
+        assert TaskResult(task_id="t").failure_class() == "not_run"
+        assert TaskResult(**base, success=True).to_record()["failure_class"] == "passed_unreported"
+        counted = summarize([record(failure_class="passed"), record(failure_class="passed"),
+                                record(failure_class="false_completion")])
+        assert counted["failure_classes"] == {"passed": 2, "false_completion": 1}
+
+    def test_scripted_runs_are_labelled_not_counted(self):
+        summary = summarize([record(model_kind="scripted", model="scripted")])
+        assert summary["model_kind"] == "scripted"
+        assert "SCRIPTED MODEL" in render_summary(summary)
+        assert summarize([record(model_kind="real"), record(model_kind="scripted")])["model_kind"] == "mixed"
+
+    def test_compare(self):
+        a = summarize([record(judge_pass=False, reported_success=False), record()])
+        b = summarize([record(), record()])
+        diff = compare(a, b)
+        assert diff["task_pass_rate"] == {"A": 0.5, "B": 1.0, "B_minus_A": 0.5, "A_fraction": "1/2", "B_fraction": "2/2",
+                                          "applicable": True}
+        assert diff["cost_per_pass_usd"] == {"A": 0.02, "B": 0.01, "B_minus_A": -0.01}
+        none = summarize([record(reported_success=False, judge_pass=False)])
+        assert compare(none, b)["false_completion_rate"]["applicable"] is False
+        assert compare(none, b)["false_completion_rate"]["B_minus_A"] is None
+
+    def test_report_keeps_its_first_fields(self):
         report = BenchmarkReport(results=[
-            TaskResult(task_id="a", success=True, latency_s=2.0, model_calls=3,
-                       tool_calls=4, input_tokens=100, output_tokens=50),
-            TaskResult(task_id="b", success=False, latency_s=4.0, model_calls=5,
-                       tool_calls=6, input_tokens=300, output_tokens=150),
-        ])
+            TaskResult(task_id="a", category="single-file", success=True, latency_s=2.0, model_calls=3, tool_calls=4,
+                       input_tokens=100, output_tokens=50, attempts=1),
+            TaskResult(task_id="b", category="single-file", success=False, latency_s=4.0, model_calls=5, tool_calls=6,
+                       input_tokens=300, output_tokens=150, attempts=1),
+        ], model_kind="real")
         assert report.success_rate == 0.5
         d = report.to_dict()
-        assert d["success"] == 1
-        assert d["avg_model_calls"] == 4.0
-        assert d["avg_latency_s"] == 3.0
-
+        assert (d["tasks"], d["success"], d["avg_model_calls"], d["avg_latency_s"]) == (2, 1, 4.0, 3.0)
+        assert d["counts_as_model_result"] is True and d["summary"]["task_pass_rate"]["rate"] == 0.5
+        assert list(d["by_category"]) == ["single-file"]
         text = render_report(report)
-        assert "success rate   50.0%" in text
+        assert "success rate   50.0%" in text and "SCRIPTED" not in text
+        ad_hoc = BenchmarkReport(results=[TaskResult(task_id="x")]).to_dict()
+        assert list(ad_hoc["by_category"]) == ["uncategorised"]
+
+
+# ---------------------------------------------------------------------------
+# the runner: one process and one directory per task (W6-3)
+# ---------------------------------------------------------------------------
+
+
+def _run_py(root: Path, code: str) -> tuple[bool, str]:
+    proc = subprocess.run([sys.executable, "-c", code], cwd=str(root), capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", timeout=60)
+    return proc.returncode == 0, (proc.stdout + proc.stderr).strip()[:200]
+
+
+CALC = "def add(a, b):\n    return a - b\n\n\ndef sub(a, b):\n    return a + b\n\n\nMARK = 'initial'\n"
+COMMON = "NAME = 'common'\n"
+
+
+def _calc(mark: str, *, fix_add=False, fix_sub=False) -> str:
+    body = CALC.replace("MARK = 'initial'", f"MARK = '{mark}'")
+    if fix_add:
+        body = body.replace("return a - b", "return a + b", 1)
+    if fix_sub:
+        body = body.replace("return a + b", "return a - b", 1)
+    return body
+
+
+def _twin(task_id: str, mark: str, content: str, judge: str) -> BenchmarkTask:
+    """Two tasks whose fixtures share every file name; each fixes its own function."""
+    from aicoder.scripted import say
+
+    return BenchmarkTask(
+        id=task_id, description=f"fix {task_id}", prompt=f"fix {task_id}", tags=["test"],
+        setup=lambda root: write_files(root, {"calc.py": CALC, "common.py": COMMON}),
+        validate=lambda root: _run_py(root, judge),
+        solved={"calc.py": content},
+        reference=[say("Fixing.", ("write_file", {"path": "calc.py", "content": content})), say("Done.")],
+    )
+
+
+TWINS = [
+    _twin("twin_add", "add", _calc("add", fix_add=True), "from calc import add\nassert add(2, 3) == 5"),
+    _twin("twin_sub", "sub", _calc("sub", fix_sub=True), "from calc import sub\nassert sub(5, 3) == 2"),
+]
+
+
+class TestRunnerIsolation:
+    def test_run_task_refuses_without_api_key(self, monkeypatch):
+        monkeypatch.setattr("aicoder.main._check_api_key", lambda name: None)
+        result = run_task(get_task("fix_import_error"))
+        assert not result.success and not result.attempts
+        assert "API key" in result.error and result.status == ""
+
+    def test_a_scripted_run_and_what_it_records(self, tmp_path):
+        workdir = tmp_path / "ws"
+        task = get_task("fix_import_error")
+        result = run_task(task, scripted=True, workdir=workdir)
+        assert result.success and result.status == "succeeded" and result.reported_success
+        assert (result.model_kind, result.model, result.attempts) == ("scripted", "scripted", 1)
+        assert result.model_calls == 2 and result.tool_calls == 1 and result.exit_code == 0
+        assert result.token_quality == "estimated" and result.cost_usd is None
+        assert result.run_id.startswith("run-") and result.session_id
+        assert result.log_events >= result.events > 0 and result.foreign_runs == 0
+        assert [c["task_id"] for c in result.checks if c["required"]] == ["syntax_check"]
+        assert "lint" in [c["task_id"] for c in result.checks], "a check that is not required runs too, and says so"
+        assert result.error == "" and result.run_notes == []
+        assert (workdir / "utils.py").read_text(encoding="utf-8") == task.solved["utils.py"]
+        assert result.workspace == str(workdir), "a workspace given by the caller is kept"
+
+    def test_a_temporary_workspace_is_removed_afterwards(self):
+        prefixes = ("aicoder-bench-fix_slice_bound-", "aicoder-bench-script-")
+        before = _temp_entries(prefixes)
+        result = run_task(get_task("fix_slice_bound"), scripted=True)
+        assert result.success
+        assert _temp_entries(prefixes) == before, "nothing left in the temp directory"
+
+    def test_two_tasks_on_same_named_files_at_the_same_time(self, tmp_path):
+        """W6-3: working directories and event logs are never mixed, and the
+        repository the benchmark runs from is as it was."""
+        cwd = os.getcwd()
+        status_before = _git_status()
+        report = run_benchmark(tasks=TWINS, scripted=True, jobs=2, log=None)
+        assert [r.success for r in report.results] == [True, True]
+        assert os.getcwd() == cwd, "the parent never changes its own directory"
+        assert _git_status() == status_before, "the main repository is untouched"
+        for result in report.results:
+            assert result.status == "succeeded" and result.foreign_runs == 0 and result.log_events > 0
+            assert result.run_notes == [] and result.error == ""
+        assert report.to_dict()["summary"]["task_pass_rate"]["rate"] == 1.0
+
+    def test_each_workspace_keeps_its_own_files_and_log(self, tmp_path):
+        """The same two tasks, workspaces kept: each directory holds its own
+        result, and its log opened exactly one run — its own."""
+        roots = [tmp_path / t.id for t in TWINS]
+        results = [run_task(t, scripted=True, workdir=root) for t, root in zip(TWINS, roots)]
+        for task, root, result in zip(TWINS, roots, results):
+            assert result.success and result.foreign_runs == 0, result.error
+            assert (root / "calc.py").read_text(encoding="utf-8") == task.solved["calc.py"]
+            assert (root / "common.py").read_text(encoding="utf-8") == COMMON
+            logs = list((root / ".aicoder" / "events").glob("*.jsonl"))
+            assert len(logs) == 1
+            events = [json.loads(line) for line in logs[0].read_text(encoding="utf-8").splitlines() if line.strip()]
+            opened = [e["run_id"] for e in events if e["kind"] == "run_started"]
+            assert opened == [result.run_id]
+        assert results[0].run_id != results[1].run_id and results[0].session_id != results[1].session_id
+
+    def test_a_recovery_task_is_interrupted_then_continued(self):
+        result = run_task(get_task("recover_after_write"), scripted=True)
+        assert result.success and result.resumed and result.attempts == 2
+        assert result.status == "succeeded" and result.exit_code == 0
+        assert result.model_calls == 2, "one call in each process"
+        assert result.foreign_runs == 0 and result.error == ""
+
+    def test_a_false_completion_is_rejected_by_the_run_and_the_judge(self):
+        for task_id in ("fix_import_error", "repair_pop_order", "recover_after_write"):
+            result = run_task(get_task(task_id), scripted=True, variant="claim")
+            assert not result.success and not result.reported_success, task_id
+            assert result.status in ("failed", "unverified"), (task_id, result.status, result.finish_reason)
+
+    def test_a_process_that_overruns_is_an_environment_error(self):
+        result = run_task(get_task("fix_import_error"), scripted=True, timeout=0.3)
+        assert result.attempts == 1 and not result.success
+        assert result.status == "timeout" and "timed out" in result.error
+        assert result.to_record()["environment_error"] is True
+
+    def test_a_foreign_run_in_the_log_is_an_error(self, tmp_path):
+        (tmp_path / ".aicoder" / "events").mkdir(parents=True)
+        log = tmp_path / ".aicoder" / "events" / "s.jsonl"
+        mine, other = "run-mine", "run-other"
+        rows = [{"run_id": r, "kind": "run_started", "payload": {"run_id": r}} for r in (mine, other, mine)]
+        log.write_text("\n".join(json.dumps(r) for r in rows) + "\nnot json\n", encoding="utf-8")
+        assert _log_facts(tmp_path, {mine}) == (3, 1)
+        assert _log_facts(tmp_path, {mine, other}) == (3, 0)
+
+    def test_exec_argv_is_the_documented_command(self):
+        argv = exec_argv(script_file="s.json", required=("test_subset",), budget=("max_repairs=0",), goal="fix it")
+        assert argv[1:4] == ["-m", "aicoder", "exec"] and argv[-1] == "fix it"
+        for flag in ("--json", "--script", "--approve", APPROVE, "--no-auto-commits", "--require", "test_subset",
+                     "--budget", "max_repairs=0"):
+            assert flag in argv
+        resumed = exec_argv(script_file="s.json", resume="run-1", goal="")
+        assert resumed[-2:] == ["--resume-task", "run-1"]
+        real = exec_argv(model_name="deepseek/deepseek-chat", goal="g")
+        assert "--script" not in real and real[real.index("--model") + 1] == "deepseek/deepseek-chat"
+
+
+def _temp_entries(prefixes: tuple[str, ...]) -> set:
+    import tempfile
+
+    return {name for name in os.listdir(tempfile.gettempdir()) if name.startswith(prefixes)}
+
+
+def _git_status() -> list:
+    proc = subprocess.run(["git", "-C", str(REPO), "status", "--porcelain"], capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")
+    return proc.stdout.splitlines()
+
+
+# ---------------------------------------------------------------------------
+# the CLI
+# ---------------------------------------------------------------------------
 
 
 class TestCli:
     def test_list_tasks(self, capsys):
-        rc = run_benchmark_cli(list_only=True)
+        assert run_benchmark_cli(list_only=True) == 0
         out = capsys.readouterr().out
-        assert rc == 0
         for t in ALL_TASKS:
-            assert t.id in out
+            assert t.id in out and t.category in out
 
-    def test_unknown_task_rejected(self, capsys):
-        rc = run_benchmark_cli(task_id="nonexistent")
-        assert rc == 1
+    def test_unknown_task_and_category(self, capsys):
+        assert run_benchmark_cli(task_id="nonexistent") == 2
         assert "Unknown task" in capsys.readouterr().out
+        assert run_benchmark_cli(category="nope") == 2
+        assert "Unknown category" in capsys.readouterr().out
 
-    def test_run_task_refuses_without_api_key(self, monkeypatch):
-        from aicoder.benchmark import runner as runner_mod
+    def test_selftest_of_one_category(self, capsys):
+        assert run_benchmark_cli(self_test=True, category="multi-file") == 0
+        out = capsys.readouterr().out
+        assert "3 tasks" in out and "every judge rejects what it must" in out
 
+    def test_real_model_needs_a_key(self, capsys, monkeypatch):
         monkeypatch.setattr("aicoder.main._check_api_key", lambda name: None)
-        task = get_task("fix_import_error")
-        result = runner_mod.run_task(task)
-        assert not result.success
-        assert "API key" in result.error
+        assert run_benchmark_cli(task_id="fix_import_error") == 2
+        assert "No API key" in capsys.readouterr().out
+
+    def test_scripted_reference_passes_and_claim_fails_as_expected(self, capsys):
+        assert run_benchmark_cli(category="multi-file", scripted=True, jobs=3, expect="pass") == 0
+        out = capsys.readouterr().out
+        assert "SCRIPTED MODEL" in out and "task pass rate   100.0% (3/3)" in out
+        assert run_benchmark_cli(category="multi-file", scripted=True, variant="claim", expect="fail") == 0
+        out = capsys.readouterr().out
+        assert "task pass rate   0.0% (0/3)" in out and "false completion n/a (0 denominator)" in out
+
+    def test_an_expectation_that_does_not_hold_is_a_failure(self, capsys):
+        assert run_benchmark_cli(task_id="fix_import_error", scripted=True, expect="fail") == 1
+        assert run_benchmark_cli(task_id="fix_import_error", scripted=True, variant="claim", expect="pass") == 1

@@ -28,6 +28,11 @@ class Coder:
         self.edit_format = edit_format or "whole"
         self._apply_edit_format_prompts()
         self.abs_fnames = set(); self.abs_read_only_fnames = set()
+        # Agent transaction boundary: files the agent touched this session,
+        # by category. auto_commit commits exactly these (never `git commit -a`)
+        # and future diff-summary / undo / checkpoint / trace read the same ledger.
+        from .touched_files import TouchedFiles
+        self.touched = TouchedFiles()
         self.cur_messages = []; self.done_messages = []
         self.partial_response_content = ""; self.multi_response_content = ""
         self.abs_root_path_cache = {}
@@ -383,10 +388,45 @@ class Coder:
         except Exception:
             pass
 
+    @property
+    def edited_files(self) -> set[str]:
+        """Compat view over ``touched`` — the union of created/modified."""
+        return set(self.touched.created | self.touched.modified)
+
     def auto_commit(self):
-        if not self.repo: return
-        r = self.repo.commit(fnames=None, aider_edits=True, coder=self)
-        if r: self.aider_commit_hashes.add(r[0])
+        """Commit only the files this agent touched — never ``git commit -a``.
+
+        The user's own uncommitted work must never be swept into an AI
+        commit. We pass the exact touched-file list (pathspec commit in
+        GitRepo.commit) and bail out when it is empty instead of falling
+        back to committing everything tracked.
+
+        Returns the commit sha, or None when nothing was committed.  Whether
+        to call it at all is decided by the run's completion verdict
+        (graph/nodes.py, W2/H06) — never by the mere fact that edits happened.
+        """
+        if not self.repo: return None
+        fnames = _absolute_touched_paths(getattr(self, "root", ""), self.touched.all())
+        if not fnames: return None
+        try:
+            r = self.repo.commit(fnames=fnames, aider_edits=True, coder=self)
+            if r:
+                self.aider_commit_hashes.add(r[0])
+                return r[0]
+            return None
+        finally:
+            self.touched.clear()
+
+    def run_task(self, spec):
+        """Structured entry point (W2/H05): run one task, return its result.
+
+        ``run()`` keeps returning the final text for compatibility; this
+        returns the ``harness.result.RunResult`` — status, changed files,
+        checks, usage.  ``spec`` is a ``harness.completion.TaskSpec``.
+        """
+        from ..agent_runtime import _create_runtime
+        self.show_announcements()
+        return _create_runtime(self).run_turn(spec)
 
     def process_response(self):
         """Deprecated legacy hook — never called in the AgentRuntime path.
@@ -409,3 +449,10 @@ class Coder:
             if now - self._last_kb_interrupt < 2: self.io.tool_warning("Exiting..."); sys.exit()
         self.io.tool_warning("^C again to exit")
         self._last_kb_interrupt = now
+
+
+def _absolute_touched_paths(root, fnames):
+    """The ledger stores workspace-relative paths; git wants absolute ones,
+    resolved against the workspace the agent actually wrote in."""
+    if not isinstance(root, str) or not root: return fnames
+    return [p if os.path.isabs(p) else os.path.join(root, p) for p in fnames]

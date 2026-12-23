@@ -5,30 +5,164 @@ Nodes access Coder infrastructure via state['_coder'].
 """
 from __future__ import annotations
 
+import os
 import time
 from typing import Any
 
-from ..exceptions import LLMError
-from .state import AgentGraphState
+from ..coders.touched_files import TouchedFiles
+from ..context.packer import _message_tokens, compact_messages, is_tool_result
+from ..context.policies import get_context_budget_for_mode
+from ..context.working_set import WorkingSet, call_relevance
+from ..exceptions import LLMError, RunCancelled
+from ..harness.budget import stall_action, stall_fingerprint
+from ..harness.completion import (
+    BUDGET_DIMENSIONS,
+    DECLINE_MARKER,
+    CompletionPolicy,
+    CompletionVerdict,
+    RunView,
+    check_applies,
+    evaluate_completion,
+    preexisting_only,
+    status_line,
+)
+from ..harness.result import TERMINAL_STATUSES, RunResult, Usage
+from ..observability.usage import format_usage
+from ..recovery.journal import UNATTENDED, journal_for, params_digest
+from ..tools.result import FileEffect, file_digest
+from ..verification.project import TEST_CHECKS
+from .state import AgentGraphState, coder_run_key, run_key
 
 
 def _get_coder(state: AgentGraphState):
     from .state import get_registered_coder
-    session_id = state.get("session_id", "")
-    coder = get_registered_coder(session_id)
+    coder = get_registered_coder(run_key(state))
     if coder:
         return coder
     # Fallback for legacy state that still has _coder
     return state.get("_coder")
 
 
-def _trim_messages(coder, messages: list[dict], reserve: int = 4096) -> list[dict]:
-    """Trim messages to fit within the model's context window.
+def _raise_if_cancelled(coder) -> None:
+    """Stop the run at the next safe point once the user cancelled.
 
-    3-tier strategy (mirrors legacy _trim_context_for_model):
-    1. LLM summarization of older messages (if summarizer available)
+    Checked before a model call, before each tool execution and before
+    verification — never in the middle of a write.
+    """
+    io = getattr(coder, "io", None)
+    if io is not None and getattr(io, "cancel_requested", False) is True:
+        raise RunCancelled("cancelled by the user")
+
+
+# ---------------------------------------------------------------------------
+# Budget (W4 / H10) — the run's tracker, reached through the run registry
+# ---------------------------------------------------------------------------
+
+
+def _budget(state: AgentGraphState):
+    """The run's budget tracker, or None when the graph is driven without a
+    run (tests that build state by hand)."""
+    try:
+        from ..runners import get_run
+        run = get_run(run_key(state))
+    except Exception:
+        return None
+    return getattr(run, "budget", None) if run is not None else None
+
+
+def _report_compaction(coder, report, state: dict | None) -> None:
+    """Put a compaction on the record — and in front of the user."""
+    try:
+        if state is not None:
+            _budget_emit(state)("compaction_applied", report.to_dict(), state.get("loop_count", 0))
+        note = getattr(coder, "io", None) and getattr(coder.io, "tool_output", None)
+        if note is not None:
+            note(f"context compacted: {report.before_tokens} → {report.after_tokens} tokens "
+                 f"({report.truncated} tool output(s) shortened, {report.dropped_rounds} round(s) dropped)")
+    except Exception:
+        pass  # reporting must never break the run
+
+
+def _budget_emit(state: AgentGraphState):
+    """``emit(kind, payload, iteration)`` into the run's event store, or a no-op."""
+    store = _get_event_store(state)
+
+    def emit(kind: str, payload: dict, iteration: int = 0) -> None:
+        if store is not None:
+            store.append(iteration=iteration, kind=kind, payload=payload)
+
+    return emit
+
+
+def _budget_used(tracker) -> dict:
+    """``{dimension: [used, limit]}`` — what the stop reason quotes."""
+    if tracker is None:
+        return {}
+    snap = tracker.snapshot()
+    used, limits = snap["used"], snap["limits"]
+    return {
+        "model_calls": [used["model_calls"], limits["max_model_calls"]],
+        "tool_calls": [used["tool_calls"], limits["max_tool_calls"]],
+        "time": [used["seconds"], limits["max_seconds"]],
+        "repairs": [used["repairs"], limits["max_repairs"]],
+    }
+
+
+def _not_executed(tc: dict, reason: str, error_type: str) -> dict[str, Any]:
+    """The result of a call the budget refused: not run, and said so."""
+    return {
+        "tool_name": tc["name"],
+        "params": tc.get("params", {}),
+        "success": False,
+        "output": "",
+        "error": reason,
+        "rejected": False,
+        "error_type": error_type,
+        "summary": f"{tc['name']} was not executed",
+        "recommended_next": "Finish with a final answer that says what is still open.",
+        "files": [],
+        "effects": [],
+        "tool_call_id": tc.get("tool_call_id", ""),
+    }
+
+
+def _stall_notice(repeats: int, limit: int, action: str) -> dict[str, Any]:
+    """A round that repeated the previous one: tell the model before it costs
+    the run."""
+    return {
+        "tool_name": "stall_warning",
+        "success": True,
+        "output": (
+            f"You just repeated the previous action ({action}) and got exactly the same result; "
+            f"nothing in the workspace changed ({repeats} times in a row). Repeating it "
+            f"{limit - repeats + 1} more time(s) stops the run. Take a different approach, "
+            "or finish with a final answer that says what is still open."
+        ),
+        "error": "",
+        "rejected": False,
+        "params": {},
+        "summary": f"no progress: the same action {repeats} times in a row",
+        "recommended_next": "Change the approach or finish.",
+        "files": [],
+        "effects": [],
+    }
+
+
+def _trim_messages(coder, messages: list[dict], reserve: int = 4096, state: dict | None = None) -> list[dict]:
+    """Bring the input within the model's window without losing what the run
+    still needs.
+
+    0. Protected compaction (W4 / H11) — deterministic, no model call: old
+       tool outputs are shortened and old tool rounds dropped, while the
+       rules, the task goal, the latest instructions, the latest failure and
+       the latest result stay.  Every cut is reported
+       (``compaction_applied``).
+    1. LLM summarization of older messages (if a summarizer is available)
     2. ContextManager truncation (progressive pair dropping)
     3. Emergency truncation (keep system prefix + last N messages)
+
+    Tier 0 handles every case short of a protected part that is alone larger
+    than the window; the other tiers remain for that one.
     """
     max_tokens = getattr(coder.main_model, "max_input_tokens", 0)
     if max_tokens <= 0:
@@ -37,9 +171,36 @@ def _trim_messages(coder, messages: list[dict], reserve: int = 4096) -> list[dic
     if token_fn is None:
         return messages
     try:
-        if token_fn(messages) <= max_tokens - reserve:
-            return messages
+        within_window = token_fn(messages) <= max_tokens - reserve
     except Exception:
+        return messages
+
+    mode = getattr(getattr(coder, "tool_exec_state", None), "mode", None) or "act"
+    try:
+        tool_budget = get_context_budget_for_mode(mode).tool_trace_tokens
+        results = [m for m in messages if is_tool_result(m)]
+        within_tool_budget = not results or sum(
+            _message_tokens(token_fn, m) for m in results
+        ) <= tool_budget
+    except Exception:
+        return messages
+    if within_window and within_tool_budget:
+        return messages
+
+    working_set = getattr(coder, "working_set", None)
+    if not isinstance(working_set, WorkingSet):
+        working_set = None
+    compacted, report = compact_messages(
+        messages, budget_tokens=max(1, max_tokens - reserve), token_fn=token_fn,
+        tool_output_tokens=tool_budget, goal=(state or {}).get("user_input"),
+        relevance=call_relevance(working_set),
+    )
+    if report.actions:
+        _report_compaction(coder, report, state)
+        if report.after_tokens <= max_tokens - reserve:
+            return compacted
+        messages = compacted
+    elif report.after_tokens <= max_tokens - reserve:
         return messages
 
     # Tier 1: LLM summarization (if summarizer is available on the coder)
@@ -145,7 +306,7 @@ def _build_llm_messages(coder) -> list[dict[str, Any]]:
     runner_type = "cot"
     try:
         from ..runners import get_runner as _get_runner
-        runner = _get_runner(getattr(coder, "session_id", ""))
+        runner = _get_runner(coder_run_key(coder))
         if runner and hasattr(runner, "_runner_type"):
             runner_type = runner._runner_type()
     except Exception:
@@ -171,6 +332,10 @@ def prepare_context(state: AgentGraphState) -> dict[str, Any]:
         messages = _build_llm_messages(coder)
 
     messages.append(dict(role="user", content=state.get("user_input", "")))
+    # W5: a resumed attempt is told what the interrupted one already did
+    brief = (state.get("recovery") or {}).get("brief") or ""
+    if brief:
+        messages.append(dict(role="user", content=brief))
 
     return {
         "phase": "preparing",
@@ -184,8 +349,14 @@ def route_mode(state: AgentGraphState) -> str:
     v1.1: sniff / plan / act all enter the same model -> parse -> permission
     -> execute -> observe cycle.  Mode-specific behavior is controlled by
     ModeConfig (read-only tools, permissions, completion criteria).
+
+    W5: an attempt that continues an interrupted task (``resume_round``) does
+    not start with a model call.  It re-enters the loop at the permission
+    step with the operations the task still owes, each under its original
+    operation id — done ones are skipped by the guard, authorized ones run
+    once, the rest is asked about again.
     """
-    return "model"
+    return "resume" if state.get("resume_round") else "model"
 
 
 def plan_node(state: AgentGraphState) -> dict[str, Any]:
@@ -246,9 +417,20 @@ def model_node(state: AgentGraphState) -> dict[str, Any]:
 
     io = coder.io
     has_finalize = hasattr(io, "finalize_streaming")
+    iteration = state.get("loop_count", 0)
+
+    # W4 / H10: the cap is checked before the call.  With no model call left,
+    # or the time budget spent, the model is not asked at all and the run
+    # goes to the judge — which reports it as budget-exhausted.
+    budget = _budget(state)
+    if budget is not None and not budget.reserve("model_calls", iteration):
+        warning = getattr(io, "tool_warning", None)
+        if warning is not None:
+            warning(f"Budget: {budget.stopped} is used up — the model is not called again.")
+        return {"phase": "judging", "pending_tool_calls": [], "budget_stop": budget.stopped}
 
     # First call: append user_input; subsequent loops: messages already contain tool results
-    if state.get("loop_count", 0) == 0:
+    if iteration == 0:
         io.user_input(state.get("user_input", ""))
 
     messages = state.get("messages", [])
@@ -258,14 +440,16 @@ def model_node(state: AgentGraphState) -> dict[str, Any]:
         messages.append(dict(role="user", content=state.get("user_input", "")))
 
     # Trim context if messages are too long for the model
-    messages = _trim_messages(coder, messages)
+    messages = _trim_messages(coder, messages, state=state)
 
-    # Reset execution state for each model call
-    coder.tool_exec_state.reset()
+    # Step boundary, not a reset (W2 / H04): edits, rejections and repeat
+    # counts belong to the run and must survive the next model call.
+    coder.tool_exec_state.begin_step()
+    _raise_if_cancelled(coder)
 
     # --- Try runner delegation first ---
     from ..runners import get_runner as _get_runner
-    runner = _get_runner(state.get("session_id", ""))
+    runner = _get_runner(run_key(state))
 
     if runner:
         return _model_node_via_runner(state, coder, messages, runner, has_finalize)
@@ -293,7 +477,7 @@ def _model_node_via_runner(state, coder, messages, runner, has_finalize) -> dict
         if idx < len(ids):
             entry["tool_call_id"] = ids[idx]
         else:
-            entry["tool_call_id"] = f"tc_{idx}"
+            entry["tool_call_id"] = f"tc_{iteration}_{idx}"  # never just tc_N: the next round would repeat it
         pending.append(entry)
 
     assistant_tool_message = None
@@ -360,6 +544,7 @@ def _model_node_via_runner(state, coder, messages, runner, has_finalize) -> dict
             "messages": messages + [dict(role="assistant", content=response_text)],
             "pending_tool_calls": [],
             "loop_count": new_loop,
+            "model_finished": True,
         }
 
     if has_finalize:
@@ -376,6 +561,7 @@ def _model_node_via_runner(state, coder, messages, runner, has_finalize) -> dict
         "messages": messages + [assistant_tool_message or dict(role="assistant", content=response_text)],
         "pending_tool_calls": pending,
         "loop_count": new_loop,
+        "model_finished": False,
     }
     if failed_obs:
         result["tool_observations"] = list(state.get("tool_observations", [])) + failed_obs
@@ -410,6 +596,7 @@ def _model_node_fallback(state, coder, messages, has_finalize) -> dict[str, Any]
             "messages": messages + [dict(role="assistant", content=response_text)],
             "pending_tool_calls": [],
             "loop_count": new_loop,
+            "model_finished": True,
         }
 
     if has_finalize:
@@ -425,6 +612,7 @@ def _model_node_fallback(state, coder, messages, has_finalize) -> dict[str, Any]
         "messages": messages + [dict(role="assistant", content=response_text)],
         "pending_tool_calls": pending,
         "loop_count": new_loop,
+        "model_finished": False,
     }
 
 
@@ -444,7 +632,7 @@ def permission_node(state: AgentGraphState) -> dict[str, Any]:
     if not coder:
         return {}
 
-    from ..permission_modes import can_use_tool_in_mode, ToolPermissionContext
+    from ..permission_service import evaluate as evaluate_permission
 
     approval = getattr(coder, "_approval", None)
     pending = state.get("pending_tool_calls", [])
@@ -454,12 +642,18 @@ def permission_node(state: AgentGraphState) -> dict[str, Any]:
     approved: list[dict] = []
     new_obs: list[dict[str, Any]] = []
 
+    # W5 / H14: operations whose start the journal recorded before an
+    # interruption had been approved for exactly these arguments.  They are
+    # not asked again — everything else that needs the user is.
+    authorized: dict[str, str] = (state.get("recovery") or {}).get("authorized") or {}
+
     for tc in pending:
-        decision = can_use_tool_in_mode(
+        decision = evaluate_permission(
+            mode,
             tc["name"],
             tc.get("params"),
-            ToolPermissionContext(mode=mode),
-            approval,
+            approval=approval,
+            root=getattr(coder, "root", None),
         )
         if decision.behavior == "deny":
             new_obs.append({
@@ -471,56 +665,93 @@ def permission_node(state: AgentGraphState) -> dict[str, Any]:
                 "error_type": "permission_denied",
                 "summary": f"Tool '{tc['name']}' denied: {decision.reason}",
                 "recommended_next": "Try a read-only tool or switch mode.",
+                **({"tool_call_id": tc["tool_call_id"]} if tc.get("tool_call_id") else {}),
             })
             coder.io.tool_warning(f"Denied: {tc['name']} — {decision.reason}")
+            _record_permission_refusal(state, tc, decision.reason, "permission_denied")
             continue
 
         if decision.behavior == "ask":
-            needs_approval.append(tc)
+            op_id = str(tc.get("tool_call_id") or "")
+            if op_id in authorized and authorized[op_id] == params_digest(tc.get("params")):
+                approved.append({**tc, "_approval": "recorded"})
+            else:
+                needs_approval.append(tc)
         else:
-            approved.append(tc)
+            approved.append({**tc, "_approval": "policy"})
 
     if needs_approval:
+        from contextlib import nullcontext
+
         from .interrupts import request_tool_approval
 
+        # W4 / H10: the time the user takes to decide is not the run's.
+        budget = _budget(state)
         for tc in needs_approval:
             handler = coder.tool_coordinator.get(tc["name"])
             desc = handler.description(tc) if handler and hasattr(handler, "description") else tc["name"]
-            params_preview = str(tc.get("params", ""))[:200]
-            ok = request_tool_approval(
-                state,
-                tool_name=tc["name"],
-                desc=desc,
-                params_preview=params_preview,
-            )
+            # a shell command's title is the command itself — no dict repr under it
+            params_preview = "" if tc["name"] == "run_shell" else str(tc.get("params", ""))[:200]
+            with budget.paused() if budget is not None else nullcontext():
+                ok = request_tool_approval(
+                    state,
+                    tool_name=tc["name"],
+                    desc=desc,
+                    params_preview=params_preview,
+                )
             if ok:
-                approved.append(tc)
+                approved.append({**tc, "_approval": "user"})
             else:
+                # W6 / H16: a run with nobody to ask (``aicoder exec``) was
+                # not rejected by a user — nobody decided.  The observation,
+                # the record and the final result all say so.
+                unattended = bool(getattr(getattr(coder, "io", None), "unattended", False))
+                why = ("No approval: this run has nobody to ask." if unattended
+                       else "User rejected the tool call.")
                 new_obs.append({
                     "tool_name": tc["name"],
                     "params": tc.get("params", {}),
                     "success": False,
-                    "error": "User rejected the tool call.",
+                    "error": why,
                     "rejected": True,
-                    "error_type": "user_rejected",
-                    "summary": f"Tool '{tc['name']}' rejected by user.",
+                    "error_type": UNATTENDED if unattended else "user_rejected",
+                    "summary": (f"Tool '{tc['name']}' needs an approval nobody can give." if unattended
+                                else f"Tool '{tc['name']}' rejected by user."),
                     "recommended_next": "Try an alternative approach.",
                     "files": [],
+                    **({"tool_call_id": tc["tool_call_id"]} if tc.get("tool_call_id") else {}),
                 })
+                _record_permission_refusal(state, tc, why, UNATTENDED if unattended else "user_rejected")
 
     result: dict[str, Any] = {
         "pending_tool_calls": approved,
     }
     # Record rejection as turn-scoped graph state. Do NOT set
-    # tool_exec_state.did_reject_tool here: model_node resets ExecutionState
-    # each loop iteration, and the executor-level flag would turn sibling
-    # approved calls in this round into fake "Skipped" failures.
+    # tool_exec_state.did_reject_tool here: the executor-level flag would
+    # turn sibling approved calls in this round into fake "Skipped" failures.
     if any(o.get("rejected") for o in new_obs):
         result["user_rejected_tool"] = True
     if new_obs:
         result["tool_observations"] = list(state.get("tool_observations", [])) + new_obs
+    # Refusals outlive the round's observations: the completion judge reads
+    # them at the exit (W2), by which time observations are cleared.
+    refused = [
+        {"tool_name": o.get("tool_name", ""), "reason": o.get("error", ""), "by": _refused_by(o)}
+        for o in new_obs
+        if o.get("rejected") or o.get("error_type") == "permission_denied"
+    ]
+    if refused:
+        result["rejected"] = list(state.get("rejected", [])) + refused
 
     return result
+
+
+def _refused_by(observation: dict) -> str:
+    """Who refused a call: the user, the policy — or nobody, because the run
+    had nobody to ask."""
+    if observation.get("error_type") == UNATTENDED:
+        return "unattended"
+    return "user" if observation.get("rejected") else "policy"
 
 
 def _suggest_next_step(result) -> str:
@@ -541,6 +772,27 @@ def _fallback_summary(result) -> str:
     return f"Tool '{result.tool_name}' succeeded."
 
 
+def _result_effects(result) -> list[FileEffect]:
+    """Effects reported by one tool result (tolerates stub results)."""
+    raw = getattr(result, "effects", None)
+    if not isinstance(raw, (list, tuple)):
+        meta = getattr(result, "meta", None)
+        raw = meta.get("effects", []) if isinstance(meta, dict) else []
+    return [FileEffect.from_dict(item) for item in raw]
+
+
+def _record_effects(coder, effects) -> int:
+    """The one place a tool call's effects reach the run-level ledger.
+
+    Returns the number of new valid changes recorded (0 when the coder has
+    no real ledger, e.g. stub coders in tests).
+    """
+    touched = getattr(coder, "touched", None)
+    if not isinstance(touched, TouchedFiles):
+        return 0
+    return touched.apply_effects(effects)
+
+
 def execute_tool_node(state: AgentGraphState) -> dict[str, Any]:
     """Execute approved tool calls via the existing ToolExecutor."""
     coder = _get_coder(state)
@@ -554,16 +806,30 @@ def execute_tool_node(state: AgentGraphState) -> dict[str, Any]:
     from ..tools.result import ToolCall as TC
 
     observations: list[dict[str, Any]] = list(state.get("tool_observations", []))
+    executed: list[dict[str, Any]] = []  # what this node really ran (W4)
 
     # Resolve runner for step store sync
     from ..runners import get_runner as _get_runner
-    runner = _get_runner(state.get("session_id", ""))
+    runner = _get_runner(run_key(state))
 
     # Checkpoint recovery: skip already-completed tools
     from ..recovery.checkpoint_guard import get_guard
-    guard = get_guard(state.get("session_id", ""))
+    guard = get_guard(run_key(state))
 
-    for tc in pending:
+    _raise_if_cancelled(coder)
+    baselines: dict[str, dict] = dict(state.get("baselines", {}) or {})
+    last_changes: list[dict] = list(state.get("last_changes", []) or [])
+    # W4 / H10: every call is paid for before it runs; a round that changes
+    # no file version and repeats the previous one is a stall.
+    budget = _budget(state)
+    iteration = state.get("loop_count", 0)
+    version_before = _workspace_version(_ledger(coder))
+    budget_stop = ""
+    # W5 / H14: the run's operation journal — None outside a run
+    journal = journal_for(coder)
+    if journal is not None:
+        journal.iteration = iteration
+    for position, tc in enumerate(pending):
         tc_id = tc.get("tool_call_id", "")
         tc_params = tc.get("params", {})
         tc_name = tc["name"]
@@ -572,18 +838,28 @@ def execute_tool_node(state: AgentGraphState) -> dict[str, Any]:
         if guard and guard.is_completed(tc_name, tc_params, tc_id):
             stored_obs = guard.get_observation(tc_name, tc_params, tc_id)
             if stored_obs:
+                stored_obs = dict(stored_obs)
                 stored_obs["iteration"] = state.get("loop_count", 0)
+                stored_obs.setdefault("params", tc_params if isinstance(tc_params, dict) else {})
                 if tc_id:
                     stored_obs["tool_call_id"] = tc_id
                 observations.append(stored_obs)
+                # A write completed before the crash still counts for this run.
+                _record_effects(coder, stored_obs.get("effects"))
+                # W5: an operation that had landed before the interruption is
+                # written into THIS attempt's log as done — without running it
+                if journal is not None and stored_obs.get("recovered"):
+                    journal.record_recovered(stored_obs)
 
                 # Emit checkpoint_skip audit event
-                if runner and runner.step_store:
+                store = _get_event_store(state)
+                if store is not None:
                     step_id = ""
-                    last = runner.step_store.last_step()
-                    if last:
-                        step_id = last.id
-                    runner.step_store.event_store.append(
+                    if runner and runner.step_store:
+                        last = runner.step_store.last_step()
+                        if last:
+                            step_id = last.id
+                    store.append(
                         iteration=state.get("loop_count", 0),
                         kind="checkpoint_skip",
                         payload={
@@ -595,14 +871,47 @@ def execute_tool_node(state: AgentGraphState) -> dict[str, Any]:
                     )
                 continue
 
+        # W4 / H10: the tool budget (and the time limit) is checked before
+        # the call.  A refused call is not run — and still gets a result, so
+        # the model's tool_calls are never left without an answer.
+        if budget is not None:
+            stop = budget.check("tool_calls")
+            if stop:
+                left = pending[position:]
+                budget.stop(stop, detail=f"{len(left)} tool call(s) not executed", iteration=iteration)
+                reason = (
+                    f"Not executed: the run's tool-call budget is used up "
+                    f"({budget.tool_calls}/{budget.limits.tool_calls_limit})."
+                    if stop == "tool_calls" else
+                    "Not executed: the run's time budget is used up."
+                )
+                for skipped in left:
+                    refusal = _not_executed(skipped, reason, "budget_exhausted")
+                    observations.append(refusal)
+                    _record_refusal(runner, refusal, iteration)
+                coder.io.tool_warning(f"BUDGET - {stop} used up; {len(left)} tool call(s) not executed")
+                budget_stop = stop
+                break
+            budget.reserve("tool_calls", iteration)
+
+        # W3 / H09: the first write into a project runs its required test
+        # suite ONCE, before anything changes — the baseline that later tells
+        # "the change broke it" from "it was already failing".
+        if tc_name in ("write_file", "edit_file") and isinstance(tc_params, dict):
+            _take_baseline(state, str(tc_params.get("path") or ""), baselines)
+
         # Unified call id: graph tool_call_id flows through ToolCall into the
         # RPC notifications, joining model_call → tool_call → UI across layers.
+        # W5: it is also the operation's identity in the journal, and it
+        # carries how the call was authorized.
         tool_call = TC()
         tool_call.name = str(tc.get("name", ""))
         tool_call.params = tc.get("params", {})
         tool_call.id = str(tc.get("tool_call_id") or "")
+        tool_call.approval = str(tc.get("_approval") or "")
         result = coder.tool_executor.execute(tool_call, skip_permission=True)
 
+        effects = _result_effects(result)
         obs: dict[str, Any] = {
             "tool_name": result.tool_name,
             "success": result.success,
@@ -614,12 +923,21 @@ def execute_tool_node(state: AgentGraphState) -> dict[str, Any]:
             "summary": result.meta.get("summary", "") or _fallback_summary(result),
             "recommended_next": result.meta.get("recommended_next", "") or _suggest_next_step(result),
             "files": result.meta.get("files", []),
+            "effects": [e.to_dict() for e in effects],
             "iteration": state.get("loop_count", 0),
         }
         # Preserve tool_call_id for FC runner structured message path
         if tc.get("tool_call_id"):
             obs["tool_call_id"] = tc["tool_call_id"]
         observations.append(obs)
+        executed.append(obs)
+
+        # Single merge point: this call's effects → run-level TouchedFiles.
+        _record_effects(coder, effects)
+        real_changes = [e for e in effects if e.is_change]
+        if real_changes:
+            # What the repair nudge names as "your last change".
+            last_changes = [{"path": e.path, "action": e.action, "tool": e.tool} for e in real_changes]
 
         # WorkingSet: translate the executed call into activity events so the
         # context packer prefers files the current task actually touches.
@@ -666,36 +984,64 @@ def execute_tool_node(state: AgentGraphState) -> dict[str, Any]:
             # CoT / fallback path: text-form observation is correct
             coder.cur_messages.append(result.to_message())
 
-        # Sync step store: write observation back to the current step
-        if runner and runner.step_store:
-            step = runner.step_store.last_step()
-            if step and step.status == "parsed":
-                tool_meta = {
-                    "success": result.success,
-                    "rejected": result.rejected,
-                    "tool_name": result.tool_name,
-                }
-                if result.error:
-                    tool_meta["error"] = result.error
-                # v1.2: propagate structured fields into event payload
-                summary = result.meta.get("summary", "")
-                if summary:
-                    tool_meta["summary"] = summary
-                files = result.meta.get("files", [])
-                if files:
-                    tool_meta["files"] = files
-                rec_next = result.meta.get("recommended_next", "")
-                if rec_next:
-                    tool_meta["recommended_next"] = rec_next
-                error_type = result.meta.get("error_type", "")
-                if error_type:
-                    tool_meta["error_type"] = error_type
-                runner._update_step_after_tool(
-                    step,
-                    observation=result.output or result.error or "",
-                    tool_meta=tool_meta,
-                    tool_error=not result.success,
+        # Sync step store: write observation back to the current step.  One
+        # event per executed call — a round with several calls has several
+        # results (W4: that is what makes the tool-call count exact).
+        tool_meta = {
+            "success": result.success,
+            "rejected": result.rejected,
+            "tool_name": result.tool_name,
+        }
+        if result.error:
+            tool_meta["error"] = result.error
+        # v1.2: propagate structured fields into event payload
+        summary = result.meta.get("summary", "")
+        if summary:
+            tool_meta["summary"] = summary
+        files = result.meta.get("files", [])
+        if files:
+            tool_meta["files"] = files
+        rec_next = result.meta.get("recommended_next", "")
+        if rec_next:
+            tool_meta["recommended_next"] = rec_next
+        error_type = result.meta.get("error_type", "")
+        if error_type:
+            tool_meta["error_type"] = error_type
+        if effects:
+            tool_meta["effects"] = [e.to_dict() for e in effects]
+        step = runner.step_store.last_step() if runner and runner.step_store else None
+        if step is not None and step.status in ("parsed", "observed"):
+            runner._update_step_after_tool(
+                step,
+                observation=result.output or result.error or "",
+                tool_meta=tool_meta,
+                tool_error=not result.success,
+                tool_call_id=tc_id,
+            )
+        else:
+            # W5: a resumed round has no model step yet — the call that asked
+            # for these operations was made before the interruption.  The
+            # result still goes on the record, or the journal would never
+            # learn that the operation finished.
+            store = _get_event_store(state)
+            if store is not None:
+                store.append(
+                    iteration=iteration,
+                    kind="tool_error" if not result.success else "tool_result",
+                    payload={
+                        "observation": result.output or result.error or "",
+                        "tool_call_id": tc_id,
+                        "tool_meta": tool_meta,
+                        "resumed": True,
+                    },
                 )
+
+        # W5 / H14: the result is on disk — save the progress right after
+        # it, naming the event it covers.  A process that ends between the
+        # two leaves a result the next checkpoint has not folded in yet;
+        # the recovery applies it on top ("按事件补齐进度").
+        if journal is not None:
+            journal.checkpoint(state)
 
         # Stop if rejected
         if result.rejected:
@@ -707,103 +1053,368 @@ def execute_tool_node(state: AgentGraphState) -> dict[str, Any]:
             coder.io.tool_warning("ERROR LIMIT - stopping")
             break
 
-    return {
+    result: dict[str, Any] = {
         "tool_observations": observations,
         "pending_tool_calls": [],
+        "baselines": baselines,
+        "last_changes": last_changes,
     }
+    if budget_stop:
+        result["budget_stop"] = budget_stop
+    elif budget is not None and executed:
+        # Same actions, same results, same workspace version as the round
+        # before: the model is circling.  Noticed first, stopped next.
+        changed = _workspace_version(_ledger(coder)) != version_before
+        verdict = budget.observe_round(
+            stall_fingerprint(executed), workspace_changed=changed,
+            action=stall_action(executed), iteration=iteration,
+        )
+        if verdict in ("warn", "stalled"):
+            result["tool_observations"] = observations + [
+                _stall_notice(budget.stall_repeats, budget.limits.max_stall_repeats, budget.stall_action)
+            ]
+            if verdict == "stalled":
+                result["budget_stop"] = "stalled"
+    return result
+
+
+def _workspace_version(ledger) -> tuple:
+    """The version of everything the run changed — what "nothing changed"
+    means for stall detection."""
+    if ledger is None:
+        return ()
+    return tuple(sorted(ledger.versions.items())), ledger.unresolved
+
+
+def _record_refusal(runner, refusal: dict, iteration: int) -> None:
+    """Log a call the budget refused (kind ``tool_skipped``: it is not a tool
+    result and must not count as an executed call)."""
+    try:
+        if runner is not None and runner.step_store is not None:
+            step = runner.step_store.last_step()
+            runner.step_store.event_store.append(
+                iteration=iteration,
+                kind="tool_skipped",
+                payload={
+                    "step_id": step.id if step else "",
+                    "tool_name": refusal["tool_name"],
+                    "tool_call_id": refusal.get("tool_call_id", ""),
+                    "reason": refusal["error"],
+                    "code": "budget_exhausted",
+                },
+            )
+    except Exception:
+        pass  # the log must not break the stop
+
+
+def _record_permission_refusal(state: AgentGraphState, tc: dict, reason: str, code: str) -> None:
+    """Put a call the policy or the user refused on the record (``tool_skipped``).
+
+    W5 / H14: the process may end before anything else says the call was
+    refused; with this line the log does, and a recovery does not ask again
+    for something that was already turned down.
+    """
+    store = _get_event_store(state)
+    if store is None or not tc.get("tool_call_id"):
+        return
+    store.append(
+        iteration=state.get("loop_count", 0),
+        kind="tool_skipped",
+        payload={
+            "tool_name": tc["name"],
+            "tool_call_id": tc["tool_call_id"],
+            "reason": reason,
+            "code": code,
+        },
+    )
+
+
+def _take_baseline(state: AgentGraphState, path: str, baselines: dict[str, dict]) -> None:
+    """Run a project's required test suite once, before the first write into
+    it (W3 / H09).
+
+    Only projects whose required checks include a test suite pay for this.
+    The result is kept apart from ``verification_results`` — it speaks about
+    the state BEFORE the change, so it is never evidence for or against the
+    final version; it is what later failures are compared with.
+    """
+    if not path or not any(c in TEST_CHECKS for c in _required_checks(state)):
+        return
+    from ..permission_service import evaluate_command
+    from ..verification.planner import plan_verification_tasks
+    from ..verification.runner import run_verification_tasks
+    from ..verification.types import VerificationResult
+
+    root = state.get("root", ".")
+    mode = state.get("mode", "act")
+    digest = file_digest(os.path.join(root, path)) or ""
+    tasks = plan_verification_tasks(
+        [path], root=root, mode=mode, file_versions={path: digest},
+        required_checks=_required_checks(state), stage="final",
+    )
+    coder = _get_coder(state)
+    approval = getattr(coder, "_approval", None) if coder else None
+    event_store = _get_event_store(state)
+    for task in tasks:
+        if task.task_id not in TEST_CHECKS or not task.required:
+            continue  # only the test suite the project MUST pass gets a baseline
+        key = _baseline_key(task.task_id, task.project)
+        if key in baselines:
+            continue
+        task.files = {}  # about the pre-change state, not about any version of the change
+        decision = evaluate_command(
+            mode, task.argv, cwd=task.cwd or root, approval=approval, root=root,
+        )
+        if decision.allowed:
+            result = run_verification_tasks([task], root=root).results[0]
+        else:
+            result = VerificationResult.not_run(task, "not_authorized", decision.reason)
+        baselines[key] = {
+            "task_id": task.task_id, "project": task.project, "status": result.status,
+            "reason": result.reason, "error_message": result.error_message,
+            "failing": result.failing_tests, "signature": result.signature,
+        }
+        if event_store:
+            event_store.append(
+                iteration=state.get("loop_count", 0),
+                kind="baseline_result",
+                payload={**result.to_dict(), "purpose": "before the first write of this run"},
+            )
+
+
+def _changed_versions(observations: list[dict[str, Any]]) -> dict[str, str]:
+    """Files this round really changed: relative path -> digest after the write.
+
+    Only structured ``effects`` count.  ``files`` is deliberately ignored —
+    it lists what a read-only tool looked up, and a lookup changes nothing.
+    Later effects win, so the value is the version the file was left in.
+    """
+    changed: dict[str, str] = {}
+    for obs in observations:
+        for raw in obs.get("effects", []) or ():
+            effect = FileEffect.from_dict(raw)
+            if effect.is_change and effect.path:
+                changed[effect.path] = effect.after
+    return changed
+
+
+def _effect_tools(observations: list[dict[str, Any]]) -> str:
+    tools = sorted({
+        FileEffect.from_dict(raw).tool
+        for obs in observations
+        for raw in obs.get("effects", []) or ()
+        if FileEffect.from_dict(raw).is_change and FileEffect.from_dict(raw).tool
+    })
+    return ", ".join(tools)
+
+
+def _reusable_result(task, prior_rounds: list[dict]) -> dict | None:
+    """An earlier result about exactly the file versions *task* would check.
+
+    Dedup is by file version: the same (check, {path: digest}) pair is not
+    run twice, while a file that changed since is always checked again — its
+    result is never inherited from another version.  Only outcomes that say
+    something about those versions are reused (passed / failed / refused);
+    environment errors (timeout, missing tool) are retried.
+    """
+    if not task.files:
+        return None
+    for round_dict in prior_rounds:
+        for r in round_dict.get("results", []):
+            if r.get("task_id") != task.task_id or not r.get("files"):
+                continue
+            reusable = r.get("status") in ("passed", "failed") or r.get("reason") == "not_authorized"
+            if reusable and dict(r["files"]) == dict(task.files):
+                return dict(r)
+    return None
 
 
 def verify_node(state: AgentGraphState) -> dict[str, Any]:
-    """Run post-action verification tasks when files were modified.
+    """Run post-action verification for the files this round really changed.
 
-    Only triggers in modes that support verification and when tool
-    observations indicate file changes.  Results are stored as
-    structured dicts in state['verification_results'].
-
-    When verification failures are detected, invokes the recovery
-    decision engine and appends RecoveryDecision to state.
-
-    Verification and recovery events are emitted to the event store
-    when a runner with step_store is available.
+    The cheap checks — see :func:`_run_checks`; the judge runs the expensive
+    ones (a project's test suite) on the final versions before the run ends.
     """
-    observations = state.get("tool_observations", [])
+    return _run_checks(state, state.get("tool_observations", []), "after_write")
+
+
+def _baseline_key(task_id: str, project: str) -> str:
+    return f"{task_id}@{project or '.'}"
+
+
+def _run_checks(state: AgentGraphState, observations: list[dict], stage: str) -> dict[str, Any]:
+    """Verify the files named in *observations*' ``effects`` — W1 / H03,
+    per project (W3 / H07).
+
+    The order matters:
+
+      1. trigger   only real changes (``effects``) start a check; a lookup
+                   or an identical rewrite starts none
+      2. place     every changed file belongs to a project; a file that
+                   cannot be placed is recorded with the reason
+      3. bind      every check is tied to the sha256 of the files on disk
+      4. dedupe    a (check, file versions) pair with a result is not re-run;
+                   a new version is never given an old result
+      5. authorize each command goes through permission_service BEFORE any
+                   process is spawned; a refused command is recorded, never
+                   executed, and never counts as a pass
+      6. run       argv + cwd, no shell; missing interpreter / tool, timeout
+                   and cwd errors are recorded as reasons, not as code failures
+      7. attribute a failing test that already failed before the run (the
+                   baseline) is marked pre-existing, not blamed on the change
+
+    ``stage`` is ``"after_write"`` (cheap checks, after every write) or
+    ``"final"`` (everything a project requires, before the run ends).
+
+    Results are stored as structured dicts in state['verification_results']
+    and emitted as ``verification_*`` events when an event store is
+    available.  Verification failures feed the recovery decision engine.
+    """
     mode = state.get("mode", "act")
     iteration = state.get("loop_count", 0)
-
-    # Check if any tool modified files
-    changed_files: list[str] = []
-    for obs in observations:
-        for f in obs.get("files", []):
-            if f not in changed_files:
-                changed_files.append(f)
-
-    if not changed_files:
-        return {"phase": "verifying"}
-
-    from ..verification.policy import VerificationPolicy, should_suppress_verification
-    from ..verification.planner import plan_verification_tasks, format_failure_feedback
-    from ..verification.runner import run_verification_tasks
-
     root = state.get("root", ".")
-    policy = VerificationPolicy()
-    tasks = plan_verification_tasks(changed_files, root=root, mode=mode, policy=policy)
 
-    if not tasks:
+    changed = _changed_versions(observations)
+    if not changed:
         return {"phase": "verifying"}
+    _raise_if_cancelled(_get_coder(state))
+
+    # W4 / H10: a check is work too.  Out of time, nothing is started; the
+    # judge then reports the run as stopped by its time budget, with the
+    # checks that are missing listed as unmet.
+    budget = _budget(state)
+    if budget is not None and budget.check() == "time":
+        budget.stop("time", detail="verification not started", iteration=iteration)
+        store = _get_event_store(state)
+        if store is not None:
+            store.append(iteration=iteration, kind="verification_suppressed",
+                         payload={"task_id": "*", "reason": "time_budget", "files": dict(changed)})
+        return {"phase": "verifying", "budget_stop": "time"}
+
+    from ..verification.policy import VerificationPolicy
+    from ..verification.planner import (
+        format_failure_feedback,
+        format_not_run_feedback,
+        plan_verification_tasks,
+        unplaced_changes,
+    )
+    from ..verification.project import TEST_CHECKS
+    from ..verification.runner import run_verification_tasks
+    from ..verification.types import VerificationRound, VerificationResult
+    from ..permission_service import evaluate_command
 
     event_store = _get_event_store(state)
 
-    # Debounce: suppress tasks that already failed in this iteration
-    prior_vr = state.get("verification_results", [])
-    prior_results_flat: list[dict] = []
-    for vr_dict in prior_vr:
-        for r in vr_dict.get("results", []):
-            prior_results_flat.append({**r, "iteration": iteration})
+    def suppressed(task_id: str, reason: str, files: dict[str, str], **extra: Any) -> None:
+        if event_store:
+            event_store.append(
+                iteration=iteration,
+                kind="verification_suppressed",
+                payload={"task_id": task_id, "reason": reason, "files": dict(files), **extra},
+            )
 
-    suppressed_count = 0
-    run_tasks = []
-    for task in tasks:
-        if should_suppress_verification(task.task_id, iteration, prior_results_flat):
-            suppressed_count += 1
-            if event_store:
-                event_store.append(
-                    iteration=iteration,
-                    kind="verification_suppressed",
-                    payload={
-                        "task_id": task.task_id,
-                        "reason": "duplicate_failure_same_iteration",
-                        "iteration": iteration,
-                    },
-                )
+    # Bind the checks to what is on disk right now — that is the version the
+    # verifier will look at.  A file that vanished since the write is not
+    # checked, and the omission is recorded rather than silently dropped.
+    versions: dict[str, str] = {}
+    for path, claimed in changed.items():
+        actual = file_digest(os.path.join(root, path))
+        if actual is None:
+            suppressed("*", "file_missing", {path: claimed})
         else:
-            run_tasks.append(task)
-
-    if not run_tasks:
+            versions[path] = actual
+    if not versions:
         return {"phase": "verifying"}
 
-    # Emit verification_started
+    policy = VerificationPolicy()
+    required = _required_checks(state)
+    # Everything the run has changed so far, at its current version: a check
+    # that looks at a whole project speaks about all of it, not only about
+    # the files of this round.
+    ledger = _ledger(_get_coder(state))
+    run_files: dict[str, str] = {}
+    for path in (ledger.versions if ledger else {}):
+        current = file_digest(os.path.join(root, path))
+        if current:
+            run_files[path] = current
+    tasks = plan_verification_tasks(
+        list(versions), root=root, mode=mode, policy=policy, file_versions=versions,
+        required_checks=required, stage=stage, run_files=run_files,
+    )
+    # A file no check could be planned for is said so — never dropped.
+    for item in unplaced_changes(list(versions), root):
+        suppressed(item["path"], item["reason"], {item["path"]: versions.get(item["path"], "")},
+                   detail=item["detail"])
+    if not tasks:
+        return {"phase": "verifying"}
+
+    prior = state.get("verification_results", [])
+    coder = _get_coder(state)
+    approval = getattr(coder, "_approval", None) if coder else None
+
+    # Decide, for every planned task, whether it may run — before any spawn.
+    planned: list[tuple[Any, VerificationResult | None]] = []
+    for task in tasks:
+        earlier = _reusable_result(task, prior)
+        if earlier is not None:
+            reused = VerificationResult.from_dict(earlier)
+            reused.reused = True
+            reused.duration_ms = 0
+            planned.append((task, reused))
+            suppressed(task.task_id, "same_file_version", task.files)
+            continue
+        decision = evaluate_command(
+            mode, task.argv, cwd=task.cwd or root, approval=approval, root=root,
+        )
+        if decision.allowed:
+            planned.append((task, None))
+        else:
+            planned.append((task, VerificationResult.not_run(task, "not_authorized", decision.reason)))
+            suppressed(task.task_id, "not_authorized", task.files, detail=decision.reason)
+
+    to_run = [task for task, outcome in planned if outcome is None]
     if event_store:
         event_store.append(
             iteration=iteration,
             kind="verification_started",
             payload={
-                "task_count": len(run_tasks),
-                "changed_files": changed_files,
+                "task_count": len(to_run),
+                "tasks": [{"task_id": t.task_id, "argv": list(t.argv), "cwd": t.cwd} for t in to_run],
+                "changed_files": versions,
                 "mode": mode,
-                "suppressed_count": suppressed_count,
+                "reused_count": sum(1 for _, o in planned if o is not None and o.reused),
+                "not_authorized_count": sum(
+                    1 for _, o in planned if o is not None and not o.reused
+                ),
             },
         )
 
-    round_ = run_verification_tasks(run_tasks, root=root, changed_files=changed_files)
+    run_results = iter(run_verification_tasks(to_run, root=root, changed_files=list(versions)).results)
+    round_ = VerificationRound(
+        results=[outcome if outcome is not None else next(run_results) for _, outcome in planned],
+        triggered_by=_effect_tools(observations),
+    )
+
+    # Attribute test failures: one that already failed before the run (the
+    # baseline taken ahead of the first write) is not what the change broke.
+    baselines: dict[str, dict] = state.get("baselines", {}) or {}
+    for vr in round_.results:
+        if vr.status == "failed" and vr.task_id in TEST_CHECKS:
+            base = baselines.get(_baseline_key(vr.task_id, vr.project)) or {}
+            known = set(base.get("failing") or [])
+            if base.get("status") == "failed":
+                vr.preexisting = [t for t in vr.failing_tests if t in known]
+
     round_dict = round_.to_dict()
 
-    existing_vr = list(state.get("verification_results", []))
+    existing_vr = list(prior)
     existing_vr.append(round_dict)
 
     result: dict[str, Any] = {
         "phase": "verifying",
         "verification_results": existing_vr,
     }
+    round_decisions: list[dict] = []
 
     # Emit individual verification_result events
     if event_store:
@@ -814,47 +1425,66 @@ def verify_node(state: AgentGraphState) -> dict[str, Any]:
                 payload=vr.to_dict(),
             )
 
-    # Edit-Verify loop: surface the actual diagnostics to the model as a
-    # synthetic observation (consumed by observe_tool_result into messages)
-    # so the next round can repair the failures instead of guessing. Also
-    # mark the involved files in the working set.
-    if not round_.all_passed:
-        feedback = format_failure_feedback(round_dict)
-        if feedback:
-            obs = list(observations)
-            obs.append({
-                "tool_name": "verification",
-                "success": False,
-                "output": "",
-                "error": feedback,
-                "rejected": False,
-                "params": {},
-                "summary": (
-                    f"verification failed ({round_.fail_count} failed, "
-                    f"{round_.error_count} error)"
-                ),
-                "recommended_next": "Fix the reported issues, then verify again.",
-                "files": [],
-                "iteration": iteration,
-            })
-            result["tool_observations"] = obs
+    # Edit-Verify loop: tell the model what actually happened.
+    #  - failed checks   -> diagnostics to repair
+    #  - a required check that did not run -> an explicit "NOT verified"
+    #    notice, so the model cannot mistake a refused / broken check for a
+    #    pass.  Optional checks that were not authorized stay in the events
+    #    only — telling the model would just make it ask for them.
+    failed = [r.to_dict() for r in round_.results if r.status == "failed"]
+    not_run = [
+        r.to_dict() for r in round_.results
+        if r.status in ("skipped", "error") and r.required
+    ]
+    notices = [text for text in (
+        format_failure_feedback({"results": failed}),
+        format_not_run_feedback({"results": not_run}),
+    ) if text]
+    if notices:
+        obs = list(observations)
+        obs.append({
+            "tool_name": "verification",
+            # Always a failure-style observation: observe_tool_result only
+            # renders `error` when success is False, and a notice exists
+            # only when something is wrong (failed, or not verified).
+            "success": False,
+            "output": "",
+            "error": "\n\n".join(notices),
+            "rejected": False,
+            "params": {},
+            "summary": (
+                f"verification failed ({len(failed)} failed, {len(not_run)} not run)"
+                if failed else f"verification not run ({len(not_run)} checks)"
+            ),
+            "recommended_next": (
+                "Fix the reported issues, then verify again." if failed
+                else "Do not claim the change is verified."
+            ),
+            "files": [],
+            "effects": [],
+            "iteration": iteration,
+        })
+        result["tool_observations"] = obs
 
+    # Run recovery decisions for real check failures (a check that did not
+    # run says nothing about the code, so there is nothing to recover).
+    if failed:
         coder = _get_coder(state)
         ws = getattr(coder, "working_set", None) if coder else None
         if ws is not None:
-            ws.record_many(changed_files, "error")
+            ws.record_many(list(versions), "error")
 
-    # Run recovery decisions for verification failures
-    if not round_.all_passed:
         from ..recovery.engine import decide_recovery_action
         from ..recovery.policy import RecoveryContext, RecoveryPolicy
 
         recovery_policy = RecoveryPolicy()
         recovery_decisions = list(state.get("recovery_decisions", []))
+        round_decisions: list[dict] = []  # this round only (W2): routing and
+        # model hints must not re-read earlier rounds' decisions.
 
         # Resolve current step_id for traceability
         from ..runners import get_runner as _get_runner
-        _runner = _get_runner(state.get("session_id", ""))
+        _runner = _get_runner(run_key(state))
         step_id = ""
         if _runner and _runner.step_store:
             last = _runner.step_store.last_step()
@@ -862,18 +1492,30 @@ def verify_node(state: AgentGraphState) -> dict[str, Any]:
                 step_id = last.id
 
         for vr in round_.results:
-            if vr.ok:
+            if vr.status != "failed":
                 continue
+            earlier = sum(
+                1 for rd in state.get("verification_results", [])
+                if any(r.get("task_id") == vr.task_id and r.get("status") == "failed"
+                       for r in rd.get("results", []))
+            )
             ctx = RecoveryContext(
                 error_type="verification_failed",
+                retry_count=earlier,
                 task_id=vr.task_id,
-                is_required=_task_is_required(tasks, vr.task_id),
+                is_required=vr.required,
                 detail=vr.error_message or vr.output_preview,
+                failure_class="preexisting" if preexisting_only(vr.to_dict()) else "new",
             )
             decision = decide_recovery_action(ctx, recovery_policy)
             decision.source_step_id = step_id
             decision.verification_task = vr.task_id
+            if vr.failures:
+                # the diagnostics themselves are the guidance; a stock hint
+                # after them would only be noise
+                decision.next_hint = ""
             recovery_decisions.append(decision.to_dict())
+            round_decisions.append(decision.to_dict())
 
             # Emit recovery_decision event
             if event_store:
@@ -884,6 +1526,11 @@ def verify_node(state: AgentGraphState) -> dict[str, Any]:
                 )
 
         result["recovery_decisions"] = recovery_decisions
+        # Recovery may ask the loop to halt; the judge then gives the model
+        # no further repair chances (W2 / H06).
+        result["halt_requested"] = any(d.get("action") == "halt" for d in round_decisions)
+
+    result["round_decisions"] = round_decisions
 
     # Emit verification_finished
     if event_store:
@@ -895,6 +1542,8 @@ def verify_node(state: AgentGraphState) -> dict[str, Any]:
                 "pass_count": round_.pass_count,
                 "fail_count": round_.fail_count,
                 "error_count": round_.error_count,
+                "skip_count": round_.skip_count,
+                "executed_count": len(round_.executed),
             },
         )
 
@@ -902,7 +1551,7 @@ def verify_node(state: AgentGraphState) -> dict[str, Any]:
     # This runs in verify_node so it fires regardless of whether
     # route_after_verify is called through the graph or directly.
     if event_store:
-        decisions = result.get("recovery_decisions", [])
+        decisions = round_decisions
         target = "continue"
         route_reason = "all_passed" if round_.all_passed else "has_retry_or_fallback"
         if decisions:
@@ -922,15 +1571,12 @@ def verify_node(state: AgentGraphState) -> dict[str, Any]:
             },
         )
 
+    # W5 / H14: verification results are progress too — save them with the rest
+    journal = journal_for(_get_coder(state))
+    if journal is not None:
+        journal.checkpoint(state)
+
     return result
-
-
-def _task_is_required(tasks: list, task_id: str) -> bool:
-    """Check if a verification task is marked as required."""
-    for t in tasks:
-        if t.task_id == task_id:
-            return t.required
-    return False
 
 
 def route_after_verify(state: AgentGraphState) -> str:
@@ -943,7 +1589,7 @@ def route_after_verify(state: AgentGraphState) -> str:
     Writes ``last_recovery_route`` to state and emits ``recovery_routed``
     event for auditability.
     """
-    decisions = state.get("recovery_decisions", [])
+    decisions = state.get("round_decisions", state.get("recovery_decisions", []))
 
     if not decisions:
         state["last_recovery_route"] = {
@@ -1002,7 +1648,7 @@ def _get_event_store(state: AgentGraphState):
     """Get the event store from the runner's step store, if available."""
     try:
         from ..runners import get_runner as _get_runner
-        runner = _get_runner(state.get("session_id", ""))
+        runner = _get_runner(run_key(state))
         if runner and hasattr(runner, "step_store") and runner.step_store:
             return runner.step_store.event_store
     except Exception:
@@ -1047,8 +1693,8 @@ def observe_tool_result(state: AgentGraphState) -> dict[str, Any]:
                 text = f"{label} FAILED:\n{obs.get('error', '')}"
             messages.append(dict(role="user", content=text))
 
-    # Merge recovery hints from verify_node's recovery_decisions
-    decisions = state.get("recovery_decisions", [])
+    # Merge recovery hints from this round's recovery decisions
+    decisions = state.get("round_decisions", state.get("recovery_decisions", []))
     hints = [
         d["next_hint"] for d in decisions
         if d.get("action") in ("retry", "fallback") and d.get("next_hint")
@@ -1066,7 +1712,7 @@ def observe_tool_result(state: AgentGraphState) -> dict[str, Any]:
 def _is_fc_runner(state: AgentGraphState) -> bool:
     """Check whether the current runner is function-calling type."""
     from ..runners import get_runner as _get_runner
-    runner = _get_runner(state.get("session_id", ""))
+    runner = _get_runner(run_key(state))
     if runner and hasattr(runner, "_runner_type"):
         return runner._runner_type() == "function-calling"
     return False
@@ -1085,21 +1731,370 @@ def _serialize_tool_args(params: dict[str, Any]) -> str:
 # Nodes: shared
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# Completion judge — every loop exit goes through here (W2 / H06)
+# ---------------------------------------------------------------------------
+
+def _required_checks(state: AgentGraphState) -> tuple[str, ...]:
+    return tuple(state.get("required_checks") or CompletionPolicy().default_required_checks)
+
+
+def _all_results(rounds: list[dict]) -> list[dict]:
+    """Every verification result of the run, in time order."""
+    return [r for round_dict in rounds for r in round_dict.get("results", [])]
+
+
+def _unverified_paths(state: AgentGraphState, rounds: list[dict], versions: dict[str, str]) -> list[str]:
+    """Changed files whose CURRENT on-disk version no applicable required
+    check has spoken about — never checked, or changed since the last check."""
+    results = _all_results(rounds)
+    required = _required_checks(state)
+    root = state.get("root", ".")
+    out: list[str] = []
+    for path in versions:
+        current = file_digest(os.path.join(root, path))
+        if not current:
+            continue  # gone: the judge reports it as stale
+        for check_id in required:
+            if not check_applies(check_id, path):
+                continue
+            covered = any(
+                r.get("task_id") == check_id and (r.get("files") or {}).get(path) == current
+                for r in results
+            )
+            if not covered:
+                out.append(path)
+                break
+    return out
+
+
+def _ledger(coder) -> TouchedFiles | None:
+    touched = getattr(coder, "touched", None)
+    return touched if isinstance(touched, TouchedFiles) else None
+
+
+def _rejections(state: AgentGraphState) -> list[dict]:
+    """Tool calls the user or the policy refused during this run."""
+    recorded = list(state.get("rejected") or [])
+    seen = {(r.get("tool_name"), r.get("reason")) for r in recorded}
+    for obs in state.get("tool_observations", []):
+        entry = None
+        if obs.get("rejected"):
+            entry = {"tool_name": obs.get("tool_name", ""), "reason": obs.get("error", ""),
+                     "by": _refused_by(obs)}
+        elif obs.get("error_type") == "permission_denied":
+            entry = {"tool_name": obs.get("tool_name", ""), "reason": obs.get("error", ""), "by": "policy"}
+        if entry and (entry["tool_name"], entry["reason"]) not in seen:
+            seen.add((entry["tool_name"], entry["reason"]))
+            recorded.append(entry)
+    return recorded
+
+
+def _last_model_text(state: AgentGraphState) -> str:
+    """What the model said in its latest reply ("" when it only called tools)."""
+    for message in reversed(list(state.get("messages") or [])):
+        if not isinstance(message, dict) or message.get("role") != "assistant":
+            continue
+        content = message.get("content")
+        if isinstance(content, str):
+            return content
+        if isinstance(content, list):
+            return " ".join(str(part.get("text", "")) for part in content if isinstance(part, dict))
+        return ""
+    return ""
+
+
+def _declined_change(state: AgentGraphState) -> bool:
+    """Did the model, asked to make the change, end its reply with the line
+    that says the request needs none? Only after the judge asked."""
+    if int(state.get("nudges_used", 0) or 0) <= 0:
+        return False
+    return _ends_with_decline(_last_model_text(state))
+
+
+def _ends_with_decline(text: str) -> bool:
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    return bool(lines) and lines[-1] == DECLINE_MARKER
+
+
+def _without_decline_marker(text: str) -> str:
+    """The reply without its last line when that is the marker: it was for
+    the judge, and the user has read the answer above it."""
+    if not _ends_with_decline(text):
+        return text
+    lines = text.rstrip().splitlines()[:-1]
+    while lines and not lines[-1].strip():
+        lines.pop()
+    return "\n".join(lines)
+
+
+def _run_view(state: AgentGraphState, coder, rounds: list[dict]) -> RunView:
+    """Snapshot the run as plain data for the pure judge."""
+    ledger = _ledger(coder)
+    versions = dict(ledger.versions) if ledger else {}
+    root = state.get("root", ".")
+    exec_state = getattr(coder, "tool_exec_state", None) if coder else None
+    io = getattr(coder, "io", None) if coder else None
+    # W4 / H10: what stopped the run, if a budget did
+    budget = _budget(state)
+    budget_stop = str(state.get("budget_stop") or "")
+    budget_used: dict = {}
+    stall_action, stall_repeats = "", 0
+    if budget is not None:
+        budget_stop = budget_stop or budget.stopped
+        budget_used = _budget_used(budget)
+        stall_action, stall_repeats = budget.stall_action, budget.stall_repeats
+    return RunView(
+        mode=state.get("mode", "act"),
+        expect_change=state.get("expect_change"),
+        required_checks=_required_checks(state),
+        changed_files=versions,
+        on_disk={p: (file_digest(os.path.join(root, p)) or "") for p in versions},
+        # ``TouchedFiles`` is falsy when it lists no file — an empty change
+        # set is still a ledger, and its unknown-scope count is real
+        unresolved_changes=ledger.unresolved if ledger is not None else 0,
+        checks=_all_results(rounds),
+        repair_rounds=sum(
+            1 for rd in rounds
+            if any(r.get("status") == "failed" and r.get("required", True) for r in rd.get("results", []))
+        ),
+        rejections=_rejections(state),
+        model_finished=bool(state.get("model_finished", False)),
+        loops_used=int(state.get("loop_count", 0) or 0),
+        max_loops=int(state.get("max_loops", 0) or 0)
+        or (budget.limits.model_calls_limit if budget is not None else 0),
+        nudges_used=int(state.get("nudges_used", 0) or 0),
+        halted=bool(state.get("halt_requested", False)),
+        tool_error_limit=getattr(exec_state, "too_many_errors", False) is True,
+        baselines=dict(state.get("baselines", {}) or {}),
+        last_change=list(state.get("last_changes", []) or []),
+        repair_key=str((state.get("completion") or {}).get("repair_key") or ""),
+        budget_stop=budget_stop,
+        budget_used=budget_used,
+        stall_action=stall_action,
+        stall_repeats=stall_repeats,
+        unattended=bool(getattr(io, "unattended", False)),
+        declined_change=_declined_change(state),
+    )
+
+
+def judge_node(state: AgentGraphState) -> dict[str, Any]:
+    """Decide, from evidence, whether the run may end as a success.
+
+    (1) Re-verify the files that changed since their last check, so the
+        verdict rests on the final versions.  (2) Snapshot the run.
+    (3) Let the pure judge decide: ``running`` sends the model one more
+    message and routes back to model_node; anything else routes to
+    summarize_node, which only outputs and archives.
+    """
+    coder = _get_coder(state)
+    updates: dict[str, Any] = {"phase": "judging"}
+    rounds = list(state.get("verification_results", []))
+
+    ledger = _ledger(coder)
+    versions = dict(ledger.versions) if ledger else {}
+    if versions:
+        # Files whose final version no applicable required check has spoken
+        # about — never checked, changed since, or still waiting for the
+        # checks that only run here (a project's test suite).
+        unverified = _unverified_paths(state, rounds, versions)
+        if unverified:
+            root = state.get("root", ".")
+            probe = {**state, "tool_observations": [{
+                "tool_name": "completion", "success": True, "files": [],
+                "effects": [{
+                    "action": "modified", "path": path, "before": "",
+                    "after": file_digest(os.path.join(root, path)) or "", "tool": "completion",
+                } for path in unverified],
+            }]}
+            fresh = _run_checks(probe, probe["tool_observations"], "final")
+            if "verification_results" in fresh:
+                rounds = list(fresh["verification_results"])
+                updates["verification_results"] = rounds
+            for key in ("recovery_decisions", "round_decisions"):
+                if fresh.get(key):
+                    updates[key] = fresh[key]
+
+    view = _run_view(state, coder, rounds)
+    # W4 / H10: the repair budget is a run setting now
+    budget = _budget(state)
+    policy = CompletionPolicy(max_repair_rounds=budget.limits.max_repairs) if budget is not None else None
+    if budget is not None:
+        budget.note_repairs(view.repair_rounds)
+    verdict = evaluate_completion(view, policy)
+    if verdict.running and budget is not None:
+        # A reminder — "change it", "repair it" — is one more model call.  The
+        # judge does not grant what the run cannot pay for.
+        stop = budget.check("model_calls")
+        if stop:
+            budget.stop(stop, detail=f"the judge wanted to continue ({verdict.finish_reason})",
+                        iteration=state.get("loop_count", 0))
+            view.budget_stop = stop
+            view.budget_used = _budget_used(budget)
+            verdict = evaluate_completion(view, policy)
+    if verdict.status == "budget_exhausted" and budget is not None and not budget.stopped:
+        # The loop cap can be reached without a refusal (the last allowed call
+        # asked for tools): the record still names what stopped the run.
+        budget.stop(BUDGET_DIMENSIONS.get(verdict.finish_reason, "model_calls"),
+                    iteration=state.get("loop_count", 0))
+    updates["completion"] = verdict.to_dict()
+    if verdict.running:
+        updates["messages"] = list(state.get("messages", [])) + [
+            {"role": "user", "content": verdict.nudge},
+        ]
+        if verdict.finish_reason == "continue_make_change":
+            # a repair round is counted by the failed check that caused it,
+            # not by the reminder that announced it
+            updates["nudges_used"] = view.nudges_used + 1
+    return updates
+
+
+def route_after_judge(state: AgentGraphState) -> str:
+    """After judge_node: back to the model while the verdict says running."""
+    if (state.get("completion") or {}).get("status") == "running":
+        return "running"
+    return "finalize"
+
+
+# ---------------------------------------------------------------------------
+# finalize: output and archive — the verdict has already been made
+# ---------------------------------------------------------------------------
+
+def _run_result(state: AgentGraphState, coder, verdict: dict, final: str, status: str) -> RunResult:
+    """Assemble the run's structured result from the verdict and the ledger."""
+    from ..events.serializer import event_to_dict
+    from ..runners import get_run
+
+    run = get_run(run_key(state))
+    ledger = _ledger(coder)
+    rounds = state.get("verification_results", []) or []
+    result = RunResult(
+        run_id=run.run_id if run else run_key(state),
+        status=status,
+        finish_reason=verdict.get("finish_reason", ""),
+        final_response=final,
+        reason=verdict.get("reason", ""),
+        session_id=run.session_id if run else str(state.get("session_id", "") or ""),
+        task_id=run.task_id if run else str(state.get("task_id", "") or ""),
+        turn_id=run.turn_id if run else str(state.get("turn_id", "") or ""),
+        changed_files=dict(ledger.versions) if ledger is not None else {},
+        unresolved_changes=ledger.unresolved if ledger is not None else 0,
+        checks=list(verdict.get("evidence", [])),
+        unmet=list(verdict.get("unmet", [])),
+        rejected=_rejections(state),
+        repair_rounds=sum(
+            1 for rd in rounds
+            if any(r.get("status") == "failed" and r.get("required", True) for r in rd.get("results", []))
+        ),
+        preexisting_failures=[
+            {"project": b.get("project", ""), "task_id": b.get("task_id", ""),
+             "status": b.get("status", ""), "tests": list(b.get("failing") or []),
+             "reason": b.get("reason", "")}
+            for b in (state.get("baselines", {}) or {}).values()
+        ],
+        phase="done",
+        resumed_from=str(getattr(run, "resumed_from", "") or "") if run is not None else "",
+    )
+    if run is not None:
+        result.started_at = run.started_at
+        store = getattr(run, "step_store", None)
+        events = getattr(getattr(store, "event_store", None), "all_events", list)() or []
+        result.usage = Usage.from_events(
+            event_to_dict(e) for e in events if getattr(e, "run_id", "") == run.run_id
+        )
+    # W4 / H10: what the run was allowed and what it used; the tracker's
+    # tool count is the exact one (one per executed call, either runner).
+    budget = _budget(state)
+    if budget is not None:
+        result.budget = budget.snapshot()
+        result.usage.tool_calls = budget.tool_calls
+    result.finished_at = time.time()
+    result.started_at = result.started_at or result.finished_at
+    result.duration_ms = int((result.finished_at - result.started_at) * 1000)
+    return result
+
+
+def _auto_commit_if_allowed(coder, result: RunResult) -> None:
+    """Commit exactly a succeeded, fully attributed change.
+
+    Never when the run did not succeed, when a shell command may have
+    changed anything (the scope is unknown), or when a changed file already
+    had uncommitted changes before the run — that is the user's work, and
+    it stays in the working tree for review.
+    """
+    if not result.changed_files or not getattr(coder, "auto_commits", False):
+        return
+    if getattr(coder, "repo", None) is None:
+        return
+    reasons: list[str] = []
+    if result.status != "succeeded":
+        reasons.append(f"status is {result.status}; only a succeeded run is committed")
+    if result.unresolved_changes:
+        reasons.append("a shell command may have changed files; the scope is unknown")
+    from ..runners import get_run
+    run = get_run(coder_run_key(coder))
+    overlap = sorted(set(result.changed_files) & set(getattr(run, "user_dirty_paths", ()) or ()))
+    if overlap:
+        reasons.append("already had uncommitted changes before this run: " + ", ".join(overlap))
+    if reasons:
+        result.commit_skipped = "; ".join(reasons)
+        io = getattr(coder, "io", None)
+        warning = getattr(io, "tool_warning", None)
+        if warning is not None:
+            warning(f"Auto-commit skipped — {result.commit_skipped}. Review and commit it yourself.")
+        return
+    result.commit = coder.auto_commit() or ""
+
+
+def _announce(coder, result: RunResult) -> None:
+    """One line after the final text: the outcome a user must not miss —
+    and what it cost (W4: usage, with unknown figures shown as unknown)."""
+    io = getattr(coder, "io", None)
+    output = getattr(io, "tool_output", None)
+    if result.status == "succeeded" and not result.changed_files:
+        if output is not None and result.usage.model_calls:
+            output(format_usage(result.usage))
+        return  # a plain answer needs no verdict banner
+    if output is None:
+        return
+    line = status_line(CompletionVerdict(
+        status=result.status, finish_reason=result.finish_reason,
+        reason=result.reason, unmet=list(result.unmet),
+    ), len(result.changed_files))
+    if result.commit:
+        line += f" — committed {result.commit}"
+    output(line)
+    output(format_usage(result.usage))
+
+
 def summarize_node(state: AgentGraphState) -> dict[str, Any]:
-    """Produce a final summary and persist session."""
+    """Finalize: output and archive only (W2 / H06).
+
+    Nothing is decided here — judge_node already did.  The run's structured
+    result is assembled once, auto-commit is gated on it, and the
+    conversation is archived.
+    """
     messages = state.get("messages", [])
     final = ""
     for msg in reversed(messages):
         if msg.get("role") == "assistant" and msg.get("content"):
-            final = msg["content"]
+            final = _without_decline_marker(msg["content"])
             break
 
     coder = _get_coder(state)
+    verdict = dict(state.get("completion") or {})
+    status = verdict.get("status") or ""
+    if status not in TERMINAL_STATUSES:
+        # A run that reaches finalize is over, whatever the verdict says.
+        status = "failed"
+        verdict["status"] = status
+        verdict.setdefault("finish_reason", "not_terminal")
+        verdict.setdefault("reason", "运行结束时没有完成判定。")
+    result = _run_result(state, coder, verdict, final, status)
+
     if coder:
-        # Auto-commit if there were file edits
-        edited = coder.tool_exec_state.had_file_edits
-        if edited and coder.auto_commits and coder.repo:
-            coder.auto_commit()
+        _auto_commit_if_allowed(coder, result)
+        _announce(coder, result)
 
         # LLM summarization of old messages (mirrors legacy summarize_if_needed)
         summarizer = getattr(coder, "summarizer", None)
@@ -1120,7 +2115,7 @@ def summarize_node(state: AgentGraphState) -> dict[str, Any]:
         coder.cur_messages = []
         coder._save_session()
 
-    return {"phase": "done", "final_response": final}
+    return {"phase": "done", "final_response": final, "run_result": result.to_dict()}
 
 
 # ---------------------------------------------------------------------------
@@ -1158,6 +2153,15 @@ def route_after_model(state: AgentGraphState) -> str:
     pending = state.get("pending_tool_calls")
     loop = state.get("loop_count", 0)
     max_loops = state.get("max_loops", 5)
+
+    # W4 / H10: a run a budget stopped is over — and so is one whose time ran
+    # out while the model was answering: its tool calls are not executed.
+    budget = _budget(state)
+    if state.get("budget_stop") or (budget is not None and budget.stopped):
+        return "finish"
+    if budget is not None and budget.check() == "time":
+        budget.stop("time", detail="the model answered after the time budget ran out", iteration=loop)
+        return "finish"
 
     # Check coder error state
     coder = _get_coder(state)
@@ -1198,11 +2202,16 @@ def route_after_observe(state: AgentGraphState) -> str:
     loop = state.get("loop_count", 0)
     max_loops = state.get("max_loops", 5)
 
+    # W4 / H10: once a budget stopped the run there is nothing to continue to
+    budget = _budget(state)
+    if state.get("budget_stop") or (budget is not None and budget.stopped):
+        return "finish"
+
     coder = _get_coder(state)
     if coder and coder.tool_exec_state.too_many_errors:
         return "finish"
 
-    if loop >= max_loops:
+    if max_loops > 0 and loop >= max_loops:
         return "finish"
 
     # sniff/plan: after observing read-only tool results, give the model

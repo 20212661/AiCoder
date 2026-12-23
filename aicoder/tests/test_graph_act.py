@@ -158,7 +158,7 @@ class TestToolLoop:
 class TestPermissionNode:
     def test_denied_tool_records_observation(self):
         """A tool denied by mode should produce an observation without execution."""
-        edit_xml = make_tool_call_xml("edit_file", path="foo.py", old_text="a", new_text="b")
+        edit_xml = make_tool_call_xml("edit_file", path="foo.py", search="a", replace="b")
         coder = make_graph_coder(
             responses=[
                 f"Editing.\n{edit_xml}",
@@ -172,20 +172,24 @@ class TestPermissionNode:
         assert result["phase"] == "done"
 
     def test_user_rejected_tool_not_executed(self, tmp_path):
-        """When user rejects a tool, it should not be executed."""
+        """When user rejects a tool, it should not be executed.
+
+        Uses run_shell with an ordinary command (approval-requiring under the
+        unified policy) — read_file is auto-allowed in act mode now.
+        """
         (tmp_path / "readme.txt").write_text("secret data")
 
-        read_xml = make_tool_call_xml("read_file", path="readme.txt")
+        shell_xml = make_tool_call_xml("run_shell", command="pytest -q")
         coder = make_graph_coder(
             responses=[
-                f"Reading.\n{read_xml}",
-                "OK, I won't read it.",
+                f"Running.\n{shell_xml}",
+                "OK, I won't run it.",
             ],
             confirm_answers=[False],
             root=str(tmp_path),
         )
 
-        result = invoke_graph(coder, "Read readme.txt")
+        result = invoke_graph(coder, "Run the tests")
 
         assert result["phase"] == "done"
         all_content = str(coder.cur_messages) + str(result.get("tool_observations", []))

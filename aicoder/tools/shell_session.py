@@ -224,6 +224,9 @@ def _spawn(script: str, timeout: float, cwd: str):
         "cwd": cwd,
         "timeout": timeout,
         "env": sanitize_env(),
+        # never the backend's own stdin: in --serve mode that is a pipe with
+        # a read pending on it, and a child inheriting it hangs on Windows
+        "stdin": subprocess.DEVNULL,
     }
     # Sandbox-lite: POSIX rlimits applied in the child before exec
     from .sandbox import load_sandbox_config, make_posix_preexec

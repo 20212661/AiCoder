@@ -143,6 +143,7 @@ class TestCheckpointRecoveryChain:
             }),
             _make_event("e2", 0, "tool_result", {
                 "step_id": "s1", "observation": "written",
+                "tool_call_id": "tc_001",  # W5: the result names its operation
                 "tool_meta": {"success": True, "tool_name": "write_file"},
             }),
             # Second tool call that was interrupted (no result)

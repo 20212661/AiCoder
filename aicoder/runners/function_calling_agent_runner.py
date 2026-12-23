@@ -9,8 +9,6 @@ import json
 import time
 from typing import TYPE_CHECKING, Any
 
-import litellm
-
 from aicoder.exceptions import LLMError
 from aicoder.parsers.function_call_parser import FunctionCallParser
 from aicoder.runners.base_agent_runner import BaseAgentRunner, StepResult
@@ -53,8 +51,14 @@ class FunctionCallingAgentRunner(BaseAgentRunner):
         if self._should_disable_tools(iteration, max_iterations):
             tools = None
 
-        # Call LLM with tools
-        content, raw_tool_calls = self._call_llm_with_tools(messages, tools)
+        # Call LLM with tools.  A call whose every attempt failed is still
+        # usage — unknown usage, N billed requests — so it is recorded before
+        # the error propagates (W4 / H10).
+        try:
+            content, raw_tool_calls = self._call_llm_with_tools(messages, tools)
+        except LLMError:
+            self._record_model_call(iteration)
+            raise
         self._record_model_call(iteration)
 
         # Parse response
@@ -110,24 +114,18 @@ class FunctionCallingAgentRunner(BaseAgentRunner):
 
         if tool_calls:
             first = tool_calls[0]
+            # W5: every call goes on the record with its operation id — the
+            # provider's — so a crash recovery can tell operations apart
             self._update_step_after_parse(
                 step,
                 thought=thought,
                 action_name=first.name,
                 action_input=dict(first.params),
                 action_raw=json.dumps(raw_tool_calls) if raw_tool_calls else "",
+                tool_call_id=tool_call_ids[0],
             )
-            # v1.2: emit additional tool_call events for multi-tool-call scenarios
-            for extra_tc in tool_calls[1:]:
-                self.step_store.event_store.append(
-                    iteration=step.iteration,
-                    kind="tool_call",
-                    payload={
-                        "step_id": step.id,
-                        "tool_name": extra_tc.name,
-                        "tool_input": dict(extra_tc.params),
-                    },
-                )
+            for extra_tc, extra_id in zip(tool_calls[1:], tool_call_ids[1:]):
+                self.step_store.record_tool_call(step, extra_tc.name, dict(extra_tc.params), extra_id)
         else:
             final_answer = clean_text.strip()
             self._update_step_after_parse(step, thought=thought)
@@ -168,6 +166,7 @@ class FunctionCallingAgentRunner(BaseAgentRunner):
         start = time.monotonic()
 
         for attempt in range(3):
+            stats.attempts = attempt + 1
             try:
                 self._last_usage = None
                 self._last_cache_usage = (0, 0)
@@ -184,7 +183,7 @@ class FunctionCallingAgentRunner(BaseAgentRunner):
                 if self.coder.stream:
                     content, raw_tool_calls = self._stream_completion(kwargs, io)
                 else:
-                    response = litellm.completion(**kwargs)
+                    response = self._completion(kwargs)
                     self._absorb_usage(response)
                     message = response.choices[0].message
                     content = message.content or ""
@@ -234,6 +233,9 @@ class FunctionCallingAgentRunner(BaseAgentRunner):
                     )
                     time.sleep(delay)
                 else:
+                    stats.outcome = "error"
+                    stats.duration_ms = int((time.monotonic() - start) * 1000)
+                    self._last_model_stats = stats
                     raise LLMError(self.model.name, str(err))
 
         return "", None
@@ -241,6 +243,23 @@ class FunctionCallingAgentRunner(BaseAgentRunner):
     # Per-call usage scratch (reset before each attempt)
     _last_usage: tuple[int, int] | None = None
     _last_cache_usage: tuple[int, int] = (0, 0)
+
+    def _completion(self, kwargs: dict[str, Any]) -> Any:
+        """The provider call: ``litellm.completion``, unless the model answers
+        requests itself — a scripted model (``aicoder/scripted.py``), whose
+        ``complete`` plays back a recorded turn and never reaches a provider.
+
+        ``litellm`` is imported here, when a request is actually made: it is
+        thousands of modules, and a scripted run (the no-key regression) or
+        any run that fails before the first request should not pay for them.
+        """
+        from aicoder.scripted import is_scripted
+
+        if is_scripted(self.model):
+            return self.model.complete(**kwargs)
+        import litellm
+
+        return litellm.completion(**kwargs)
 
     def _absorb_usage(self, chunk: Any) -> None:
         """Record usage fields from a response/chunk onto the scratch vars."""
@@ -263,7 +282,7 @@ class FunctionCallingAgentRunner(BaseAgentRunner):
         content_parts: list[str] = []
         tool_acc: dict[int, dict] = {}
 
-        response = litellm.completion(**kwargs)
+        response = self._completion(kwargs)
         for chunk in response:
             self._absorb_usage(chunk)
             choices = getattr(chunk, "choices", None)

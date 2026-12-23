@@ -1,6 +1,7 @@
-"""Tests for verification runner — Phase 2."""
+"""Tests for verification runner — Phase 2 + W1/H03 (argv + cwd, no shell)."""
 import os
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -25,7 +26,8 @@ class TestRunVerificationTasks:
     def test_success_task(self, tmp_path):
         """A command that exits 0 produces status='passed'."""
         task = VerificationTask(
-            task_id="echo", name="Echo", command="echo ok", level="light",
+            task_id="echo", name="Echo", argv=[sys.executable, "-c", "print('ok')"],
+            level="light",
         )
         round_ = run_verification_tasks([task], root=str(tmp_path))
         assert len(round_.results) == 1
@@ -36,7 +38,7 @@ class TestRunVerificationTasks:
         """A command that exits non-zero produces status='failed'."""
         task = VerificationTask(
             task_id="fail", name="Fail",
-            command="python -c \"raise SystemExit(1)\"",
+            argv=[sys.executable, "-c", "raise SystemExit(1)"],
             level="light",
         )
         round_ = run_verification_tasks([task], root=str(tmp_path))
@@ -45,23 +47,24 @@ class TestRunVerificationTasks:
         assert round_.results[0].exit_code == 1
 
     def test_timeout_task(self, tmp_path):
-        """A task that exceeds timeout produces status='error'."""
+        """A task that exceeds timeout produces status='error' with reason 'timeout'."""
         task = VerificationTask(
             task_id="slow", name="Slow",
-            command="python -c \"import time; time.sleep(10)\"",
+            argv=[sys.executable, "-c", "import time; time.sleep(10)"],
             timeout_ms=500,
             level="light",
         )
         round_ = run_verification_tasks([task], root=str(tmp_path))
         assert len(round_.results) == 1
         assert round_.results[0].status == "error"
+        assert round_.results[0].reason == "timeout"
         assert "Timeout" in round_.results[0].error_message
 
     def test_multiple_tasks(self, tmp_path):
         """Multiple tasks produce one result each."""
         tasks = [
-            VerificationTask(task_id="t1", name="T1", command="echo 1", level="light"),
-            VerificationTask(task_id="t2", name="T2", command="echo 2", level="light"),
+            VerificationTask(task_id="t1", name="T1", argv=[sys.executable, "-c", "print(1)"], level="light"),
+            VerificationTask(task_id="t2", name="T2", argv=[sys.executable, "-c", "print(2)"], level="light"),
         ]
         round_ = run_verification_tasks(tasks, root=str(tmp_path))
         assert len(round_.results) == 2
@@ -70,10 +73,10 @@ class TestRunVerificationTasks:
     def test_mixed_pass_fail(self, tmp_path):
         """Mix of passing and failing tasks."""
         tasks = [
-            VerificationTask(task_id="ok", name="OK", command="echo ok", level="light"),
+            VerificationTask(task_id="ok", name="OK", argv=[sys.executable, "-c", "print('ok')"], level="light"),
             VerificationTask(
                 task_id="bad", name="Bad", required=False,
-                command="python -c \"raise SystemExit(2)\"",
+                argv=[sys.executable, "-c", "raise SystemExit(2)"],
                 level="light",
             ),
         ]
@@ -200,11 +203,13 @@ class TestTruncate:
 
 class TestVerifyNodeIntegration:
     def test_verify_node_with_file_changes(self, tmp_path):
-        """verify_node triggers when tool observations contain file changes."""
+        """verify_node triggers when a tool reported a real change (effects)."""
         from aicoder.graph.nodes import verify_node
+        from aicoder.tools.result import file_digest
 
         src = tmp_path / "sample.py"
         src.write_text("x = 1 + 1\n")
+        digest = file_digest(str(src))
 
         state = {
             "session_id": "test",
@@ -214,7 +219,11 @@ class TestVerifyNodeIntegration:
                 {
                     "tool_name": "write_file",
                     "success": True,
-                    "files": ["sample.py"],
+                    "files": [],
+                    "effects": [{
+                        "action": "created", "path": "sample.py",
+                        "before": "", "after": digest, "tool": "write_file",
+                    }],
                 },
             ],
             "verification_results": [],
@@ -224,6 +233,26 @@ class TestVerifyNodeIntegration:
         assert len(result["verification_results"]) == 1
         round_dict = result["verification_results"][0]
         assert "results" in round_dict
+        syntax = [r for r in round_dict["results"] if r["task_id"] == "syntax_check"][0]
+        assert syntax["files"] == {"sample.py": digest}
+
+    def test_verify_node_ignores_retrieval_hits(self, tmp_path):
+        """``files`` lists what a tool looked up — a lookup is not a change."""
+        from aicoder.graph.nodes import verify_node
+
+        (tmp_path / "sample.py").write_text("x = 1 + 1\n")
+        state = {
+            "session_id": "test",
+            "mode": "act",
+            "root": str(tmp_path),
+            "tool_observations": [
+                {"tool_name": "find_symbol", "success": True, "files": ["sample.py"]},
+            ],
+            "verification_results": [],
+        }
+        result = verify_node(state)
+        assert result["phase"] == "verifying"
+        assert "verification_results" not in result
 
     def test_verify_node_no_file_changes(self):
         """verify_node passes through when no file changes detected."""

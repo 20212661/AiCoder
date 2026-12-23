@@ -100,6 +100,7 @@ class AgentStepStore:
         action_name: str | None = None,
         action_input: dict | str | None = None,
         action_raw: str | None = None,
+        tool_call_id: str = "",
     ) -> None:
         step.thought = thought
         step.action_name = action_name
@@ -115,15 +116,30 @@ class AgentStepStore:
                 payload={"step_id": step.id, "thought": thought},
             )
         if action_name:
-            self._event_store.append(
-                iteration=step.iteration,
-                kind="tool_call",
-                payload={
-                    "step_id": step.id,
-                    "tool_name": action_name,
-                    "tool_input": action_input if isinstance(action_input, dict) else {"raw": action_input},
-                },
-            )
+            self.record_tool_call(step, action_name, action_input, tool_call_id)
+
+    def record_tool_call(
+        self,
+        step: AgentStep,
+        tool_name: str,
+        tool_input: dict | str | None,
+        tool_call_id: str = "",
+    ) -> None:
+        """Put a tool call's intent on the record with its operation id.
+
+        Every call of a model response gets one (W5: the intent is what a
+        recovery sees when the process ended before the call ran).
+        ``tool_call_id`` is the identity of the operation — the same id is on
+        its start (``op_started``) and its result.
+        """
+        payload: dict = {
+            "step_id": step.id,
+            "tool_name": tool_name,
+            "tool_input": tool_input if isinstance(tool_input, dict) else {"raw": tool_input},
+        }
+        if tool_call_id:
+            payload["tool_call_id"] = tool_call_id
+        self._event_store.append(iteration=step.iteration, kind="tool_call", payload=payload)
 
     def update_step_after_tool(
         self,
@@ -133,6 +149,7 @@ class AgentStepStore:
         tool_meta: dict | None = None,
         files: list[str] | None = None,
         tool_error: bool = False,
+        tool_call_id: str = "",
     ) -> None:
         step.observation = observation
         if tool_meta is not None:
@@ -144,6 +161,8 @@ class AgentStepStore:
         # Emit tool_result or tool_error event
         event_kind = "tool_error" if tool_error else "tool_result"
         payload: dict = {"step_id": step.id, "observation": observation}
+        if tool_call_id:
+            payload["tool_call_id"] = tool_call_id
         if tool_meta:
             payload["tool_meta"] = tool_meta
         if files:

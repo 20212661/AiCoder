@@ -54,6 +54,35 @@ class TestReadFileHandler:
         assert "line3" in result.output
         assert "line1" not in result.output.split("|")[0]  # line1 shouldn't be in first column
 
+    def test_without_end_line_reads_up_to_the_default_limit(self, tmp_path):
+        """W4: the tool promises "defaults to reading 500 lines".  A missing
+        end_line used to read exactly one line ("Showing lines 1-1 of 300")."""
+        coder = make_mock_coder(root=str(tmp_path))
+        (tmp_path / "big.py").write_text("".join(f"line{i}\n" for i in range(600)), encoding="utf-8")
+        handler = ReadFileHandler()
+
+        result = handler.execute(ToolCall(name="read_file", params={"path": "big.py"}), coder)
+
+        assert result.success is True
+        numbered = [line for line in result.output.splitlines() if " | " in line]
+        assert len(numbered) == 500
+        assert "line0" in numbered[0] and "line499" in numbered[-1]
+        assert "start_line=501" in result.output
+
+    def test_numeric_line_params_as_function_calling_sends_them(self, tmp_path):
+        coder = make_mock_coder(root=str(tmp_path))
+        (tmp_path / "test.py").write_text("line1\nline2\nline3\nline4\n", encoding="utf-8")
+        handler = ReadFileHandler()
+
+        result = handler.execute(
+            ToolCall(name="read_file", params={"path": "test.py", "start_line": 2, "end_line": 3}),
+            coder,
+        )
+
+        assert result.success is True, result.error
+        assert "line2" in result.output and "line3" in result.output
+        assert "line1" not in result.output and "line4" not in result.output
+
     def test_path_traversal_blocked(self, tmp_path):
         coder = make_mock_coder(root=str(tmp_path))
         handler = ReadFileHandler()

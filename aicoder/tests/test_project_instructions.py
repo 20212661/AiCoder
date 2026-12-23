@@ -1,4 +1,5 @@
 """Tests for project instruction loading (AGENTS.md / CLAUDE.md)."""
+import os
 from pathlib import Path
 
 from aicoder.context.project_instructions import (
@@ -53,6 +54,11 @@ class TestLoading:
         f.write_text("v1\n", encoding="utf-8")
         assert "v1" in load_project_instructions(str(tmp_path))[0]["content"]
         f.write_text("v2\n", encoding="utf-8")
+        # Windows mtime granularity: two rapid writes can land on the same
+        # filesystem tick — force a strictly newer mtime so the cache must
+        # invalidate regardless of platform timer resolution.
+        st = f.stat()
+        os.utime(f, ns=(st.st_atime_ns, st.st_mtime_ns + 1_000_000_000))
         assert "v2" in load_project_instructions(str(tmp_path))[0]["content"]
 
 

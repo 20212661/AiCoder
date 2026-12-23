@@ -9,6 +9,13 @@ from typing import Any
 
 from .types import AgentEventRecord
 
+#: Records about the run as a whole — not part of any step (W2, W4).
+RUN_LEVEL_EVENTS = frozenset({
+    "run_started", "run_finished",
+    "budget_updated", "budget_exhausted", "stall_warning",
+    "compaction_applied",
+})
+
 
 def replay_runtime_view(events: list[AgentEventRecord]) -> list[dict[str, Any]]:
     """Reconstruct runtime history view from events.
@@ -23,6 +30,8 @@ def replay_runtime_view(events: list[AgentEventRecord]) -> list[dict[str, Any]]:
     steps: dict[tuple[int, str], dict[str, Any]] = {}
 
     for ev in events:
+        if ev.kind in RUN_LEVEL_EVENTS:
+            continue  # run-level records, not part of any step
         step_id = ev.payload.get("step_id", "")
         key = (ev.iteration, step_id)
 

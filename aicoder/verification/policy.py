@@ -4,14 +4,18 @@ Maps agent mode to a VerificationLevel, and selects which tasks to run
 based on the level, file changes, and allow/deny lists.
 
 All decisions are deterministic and fully testable without IO or LLM.
+
+W3 / H07: the file extensions that trigger verification and the level of
+each task are defined ONCE for the planner and this policy —
+``project.TRIGGER_SUFFIXES`` (including ``.tsx`` and ``.jsx``) and the
+``_BUILTIN_TASKS`` levels, which the planner's per-project plan mirrors.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Literal
+from dataclasses import dataclass
 
+from .project import TRIGGER_SUFFIXES
 from .types import VerificationLevel, VerificationTask
-
 
 # ---------------------------------------------------------------------------
 # Mode → level mapping
@@ -52,7 +56,8 @@ class VerificationPolicy:
     level_override: VerificationLevel | None = None
     allowed_tasks: frozenset[str] = frozenset()
     blocked_tasks: frozenset[str] = frozenset()
-    file_trigger_patterns: frozenset[str] = frozenset({".py", ".js", ".ts"})
+    #: file extensions that trigger verification — one table, shared with the planner.
+    file_trigger_patterns: frozenset[str] = frozenset(TRIGGER_SUFFIXES)
 
     def effective_level(self, mode: str) -> VerificationLevel:
         if self.level_override is not None:
@@ -64,7 +69,10 @@ class VerificationPolicy:
 # Built-in task registry
 # ---------------------------------------------------------------------------
 
-# Task levels: light = syntax/basic, standard = + lint, strict = + full tests
+# Task levels — the same ones the planner assigns:
+#   light    after every write: cheap, per-file
+#   standard after every write: lint, type check, the related tests
+#   strict   once before the run ends: a project's whole test suite
 _BUILTIN_TASKS: list[VerificationTask] = [
     VerificationTask(
         task_id="syntax_check",
@@ -101,9 +109,17 @@ _BUILTIN_TASKS: list[VerificationTask] = [
     VerificationTask(
         task_id="test_subset",
         name="Related Tests",
-        command="python -m pytest {test_files} -x -q --timeout=60",
+        command="python -m pytest {test_files} -q",
         required=False,
         timeout_ms=120_000,
+        level="standard",
+    ),
+    VerificationTask(
+        task_id="project_tests",
+        name="Maven Tests",
+        command="mvn test",
+        required=True,
+        timeout_ms=600_000,
         level="strict",
     ),
 ]
@@ -171,28 +187,3 @@ def select_verification_tasks(
         selected.append(task)
 
     return selected
-
-
-def should_suppress_verification(
-    task_id: str,
-    current_iteration: int,
-    recent_results: list[dict],
-) -> bool:
-    """Decide whether to suppress a verification task due to recent failure.
-
-    Suppresses when:
-    - The same task_id failed in the same iteration (duplicate retry).
-
-    Args:
-        task_id: The verification task to check.
-        current_iteration: The current loop iteration.
-        recent_results: Prior verification results as dicts with
-            keys: task_id, status, iteration.
-
-    Returns:
-        True if the task should be suppressed.
-    """
-    for r in recent_results:
-        if r.get("task_id") == task_id and r.get("status") == "failed" and r.get("iteration") == current_iteration:
-            return True
-    return False

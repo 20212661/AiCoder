@@ -29,15 +29,17 @@ class TestRunPhase:
         values = get_args(RunPhase)
         expected = [
             "idle", "preparing", "planning", "waiting_approval",
-            "acting", "tool_running", "verifying", "summarizing",
+            "acting", "tool_running", "verifying", "judging", "summarizing",
             "done", "error",
         ]
         for phase in expected:
             assert phase in values
 
-    def test_exactly_ten_phases(self):
+    def test_exactly_eleven_phases(self):
+        # W2/H06 added "judging": every loop exit passes the completion judge.
         values = get_args(RunPhase)
-        assert len(values) == 10
+        assert len(values) == 11
+        assert "judging" in values
 
 
 class TestApprovalRequest:

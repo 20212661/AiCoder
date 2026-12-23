@@ -5,8 +5,11 @@ JSON-RPC over stdio 的 IO 实现
 import json
 import os
 import sys
+import time
 import uuid
 import threading
+from dataclasses import dataclass, field
+from enum import Enum
 from queue import Queue, Empty
 
 from .io import InputOutput
@@ -20,13 +23,48 @@ def _ensure_utf8(stream):
     return io.TextIOWrapper(stream.buffer, encoding="utf-8", errors="replace", line_buffering=True)
 
 
+class ApprovalStatus(str, Enum):
+    """审批生命周期 — 不是 Boolean。EXPIRED/CANCELLED 都意味着未获批准。"""
+
+    PENDING = "pending"
+    APPROVED = "approved"
+    DENIED = "denied"
+    EXPIRED = "expired"
+    CANCELLED = "cancelled"
+
+
+@dataclass
+class ApprovalRecord:
+    id: str
+    kind: str  # "confirm" | "approval"
+    question: str
+    status: ApprovalStatus = ApprovalStatus.PENDING
+    created_at: float = field(default_factory=time.time)
+    resolved_at: float | None = None
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "kind": self.kind,
+            "question": self.question[:200],
+            "status": self.status.value,
+            "created_at": self.created_at,
+            "resolved_at": self.resolved_at,
+        }
+
+
+_APPROVAL_AUDIT_CAP = 200
+
+
 class JsonRpcIO(InputOutput):
     """通过 JSON-RPC stdio 与 TypeScript TUI 通信的 IO 实现"""
 
-    def __init__(self):
+    def __init__(self, reader=None, writer=None):
+        """``reader`` / ``writer`` default to the process stdio; a test can
+        pass its own streams (W4) without touching the real ones."""
         super().__init__(pretty=False, yes=False)
-        self.reader = _ensure_utf8(sys.stdin)
-        self.writer = _ensure_utf8(sys.stdout)
+        self.reader = _ensure_utf8(sys.stdin) if reader is None else reader
+        self.writer = _ensure_utf8(sys.stdout) if writer is None else writer
         self._lock = threading.Lock()
         self._pending_responses: dict[str, Queue] = {}
         self._input_queue: Queue = Queue()  # 持久化输入队列，防止消息丢失
@@ -41,6 +79,15 @@ class JsonRpcIO(InputOutput):
         # Current user-turn id, injected into turn-scoped notifications so the
         # TUI can group stream/tool events per turn. None while idle.
         self._turn_id: str | None = None
+        # Approval state machine: live records + bounded audit trail
+        # (permission.requested/approved/denied/expired/cancelled events —
+        # the trace integration reads approval_audit_log()).
+        self._approval_records: dict[str, ApprovalRecord] = {}
+        self._approval_audit: list[dict] = []
+        # Set by `cancel/generation` (W2): the running graph sees it at its
+        # next safe point and ends the run as `cancelled`.  Reset when the
+        # next run starts.
+        self.cancel_requested = False
 
     def start(self):
         """启动后台 reader 线程"""
@@ -111,6 +158,8 @@ class JsonRpcIO(InputOutput):
             return
 
         if method == "cancel/generation":
+            self.cancel_requested = True
+            self._cancel_pending_approvals()
             self._notify("generation_cancelled", {})
             if msg_id:
                 self._send_response(msg_id, {"status": "ok"})
@@ -217,6 +266,79 @@ class JsonRpcIO(InputOutput):
         finally:
             self._pending_responses.pop(request_key, None)
 
+    # ── 运行事件 → run/* 通知（W4 / H12） ──
+
+    def attach_event_store(self, event_store) -> None:
+        """See every event appended to *event_store* from now on.
+
+        AgentAppRunner calls this when a run starts; each event becomes at
+        most one notification for the TUI — ``run/started``, ``run/progress``,
+        ``verification/result``, ``run/finished`` — carrying ``run_id`` and
+        the event's ``seq``, so the TUI can drop replays and late arrivals.
+        """
+        from .harness.progress import RunProgress
+
+        progress = RunProgress(session_id=event_store.session_id, turn_id=self._turn_id or "")
+        event_store.subscribe(lambda record: self._forward_event(progress, record))
+
+    def _forward_event(self, progress, record) -> None:
+        try:
+            from .events.serializer import event_to_dict
+
+            note = progress.feed(event_to_dict(record))
+            if note is not None:
+                self._notify(note["method"], note["params"])
+        except Exception:
+            pass  # showing progress must never break a run
+
+    # ── 审批状态机 ──
+
+    def _audit(self, event: str, record: ApprovalRecord, **extra) -> None:
+        entry = {"event": f"permission.{event}", **record.to_dict(), **extra}
+        self._approval_audit.append(entry)
+        if len(self._approval_audit) > _APPROVAL_AUDIT_CAP:
+            del self._approval_audit[:-_APPROVAL_AUDIT_CAP]
+
+    def _begin_approval(self, kind: str, question: str) -> str:
+        record = ApprovalRecord(id=str(uuid.uuid4()), kind=kind, question=question)
+        self._approval_records[record.id] = record
+        self._audit("requested", record)
+        return record.id
+
+    def _resolve_approval(self, approval_id: str, approved: bool) -> None:
+        record = self._approval_records.pop(approval_id, None)
+        if record is None:
+            return
+        record.status = ApprovalStatus.APPROVED if approved else ApprovalStatus.DENIED
+        record.resolved_at = time.time()
+        self._audit(record.status.value, record)
+
+    def _close_approval(self, approval_id: str, status: ApprovalStatus) -> None:
+        """EXPIRED / CANCELLED — 均为未获批准，通知 TUI 撤下请求面板。"""
+        record = self._approval_records.pop(approval_id, None)
+        if record is None:
+            return
+        record.status = status
+        record.resolved_at = time.time()
+        self._audit(status.value, record)
+        self._notify("approval/expired", {
+            "id": record.id,
+            "question": record.question,
+            "reason": status.value,
+        })
+
+    def _cancel_pending_approvals(self) -> None:
+        """生成被取消时：所有 PENDING 审批置 CANCELLED 并解除阻塞等待。"""
+        for approval_id in list(self._approval_records.keys()):
+            q = self._pending_responses.get(approval_id)
+            if q is not None:
+                q.put(False)
+            self._close_approval(approval_id, ApprovalStatus.CANCELLED)
+
+    def approval_audit_log(self) -> list[dict]:
+        """审计副本（permission.* 事件流）— trace 集成的读取入口。"""
+        return list(self._approval_audit)
+
     # ── InputOutput 接口实现 ──
 
     def get_input(self, root, inchat_files, addable_files, commands,
@@ -247,7 +369,7 @@ class JsonRpcIO(InputOutput):
             self._notify("user_input", {"message": message})
 
     def confirm_ask(self, question, default="y"):
-        approval_id = str(uuid.uuid4())
+        approval_id = self._begin_approval("confirm", question)
         self._notify("confirm/ask", {
             "id": approval_id,
             "question": question,
@@ -255,18 +377,28 @@ class JsonRpcIO(InputOutput):
         })
         result = self._wait_response(approval_id)
         if result is None:
-            return default == "y"
+            # Fail-closed: EXPIRED — 超时/丢失响应绝不等于批准。
+            self._close_approval(approval_id, ApprovalStatus.EXPIRED)
+            self.tool_warning("Confirmation expired — no action was taken (defaulting to DENY).")
+            return False
+        self._resolve_approval(approval_id, bool(result))
         return bool(result)
 
     def approval_request(self, question, diff=None):
         """审批请求（用于文件编辑等操作）"""
-        approval_id = str(uuid.uuid4())
+        approval_id = self._begin_approval("approval", question)
         self._notify("approval/request", {
             "id": approval_id,
             "question": question,
             "diff": diff,
         })
         result = self._wait_response(approval_id)
+        if result is None:
+            # Fail-closed: EXPIRED — 超时/丢失响应绝不等于批准。
+            self._close_approval(approval_id, ApprovalStatus.EXPIRED)
+            self.tool_warning("Approval expired — no action was taken (defaulting to DENY).")
+            return False
+        self._resolve_approval(approval_id, bool(result))
         return bool(result)
 
     def request_structured_approval(self, kind, description, preview=""):

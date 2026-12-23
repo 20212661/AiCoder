@@ -66,6 +66,24 @@ _DEFAULT_SUMMARIZE_MAX_CHARS = 200
 _DEFAULT_TRIM_MAX_CHARS = 50
 
 
+def is_tool_call(message: dict) -> bool:
+    """An assistant message that asks for tool calls (either runner writes
+    ``tool_calls`` on it)."""
+    return message.get("role") == "assistant" and bool(message.get("tool_calls"))
+
+
+def is_tool_result(message: dict) -> bool:
+    """A tool result as either runner writes it: an FC ``tool`` message, or a
+    CoT ``[tool] Result:`` / ``[tool] FAILED:`` user message."""
+    if message.get("role") == "tool":
+        return True
+    content = message.get("content") or ""
+    if message.get("role") == "user" and content.startswith("["):
+        head = content.split("\n", 1)[0]
+        return "Result:" in head or "FAILED:" in head
+    return False
+
+
 def decide_tool_trace_retention(
     events: list[AgentEventRecord],
     mode: str = "act",
@@ -237,3 +255,59 @@ def apply_retention_to_events(
         ))
 
     return result
+
+
+# ---------------------------------------------------------------------------
+# W4 / H11 — the same tiers for the tool results in the model's input
+# ---------------------------------------------------------------------------
+
+#: How much of an output survives a tier, as (head, tail) characters.
+#: MUST_KEEP keeps everything (None).
+_TIER_CHARS: dict[RetentionTier, tuple[int, int] | None] = {
+    RetentionTier.MUST_KEEP: None,
+    RetentionTier.SUMMARIZE_ONLY: (_DEFAULT_SUMMARIZE_MAX_CHARS - _DEFAULT_TRIM_MAX_CHARS,
+                                   _DEFAULT_TRIM_MAX_CHARS),
+    RetentionTier.TRIM_AGGRESSIVELY: (_DEFAULT_TRIM_MAX_CHARS, 10),
+}
+
+#: A result about a file with at least this much working-set relevance is
+#: treated as being about a key file.
+KEY_FILE_RELEVANCE = 0.5
+
+
+def output_allowance(tier: RetentionTier) -> int | None:
+    """Characters of an output that survive *tier* (None: the whole output)."""
+    chars = _TIER_CHARS.get(tier)
+    return None if chars is None else sum(chars)
+
+
+def classify_output(
+    *,
+    is_failure: bool,
+    is_latest: bool,
+    age_rank: int,
+    relevance: float,
+) -> ToolTraceDecision:
+    """Tier of one tool result in the model's input.
+
+    ``is_failure`` / ``is_latest``: the latest failure and the latest result
+    are kept whole — they are what the next step is about.  Otherwise a
+    result about a key file (``relevance`` in 0..1 from the working set)
+    keeps more than an old one about anything else.  ``age_rank`` is how
+    many tool rounds are newer than this result's.
+    """
+    if is_failure:
+        return ToolTraceDecision(event_id="", tier=RetentionTier.MUST_KEEP, reason="latest failure")
+    if is_latest:
+        return ToolTraceDecision(event_id="", tier=RetentionTier.MUST_KEEP, reason="latest result")
+    if relevance >= KEY_FILE_RELEVANCE:
+        return ToolTraceDecision(event_id="", tier=RetentionTier.SUMMARIZE_ONLY,
+                                 reason="output about a key file", max_output_chars=output_allowance(
+                                     RetentionTier.SUMMARIZE_ONLY) or 0)
+    if age_rank <= 1:
+        return ToolTraceDecision(event_id="", tier=RetentionTier.SUMMARIZE_ONLY,
+                                 reason="recent output", max_output_chars=output_allowance(
+                                     RetentionTier.SUMMARIZE_ONLY) or 0)
+    return ToolTraceDecision(event_id="", tier=RetentionTier.TRIM_AGGRESSIVELY,
+                             reason="old output", max_output_chars=output_allowance(
+                                 RetentionTier.TRIM_AGGRESSIVELY) or 0)

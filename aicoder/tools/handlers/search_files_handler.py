@@ -152,7 +152,7 @@ class SearchFilesHandler(ToolHandler):
             args.insert(-2, file_pattern)
 
         result = subprocess.run(args, capture_output=True, text=True,
-                                cwd=cwd, timeout=30)
+                                cwd=cwd, timeout=30, stdin=subprocess.DEVNULL)
 
         if result.returncode > 1:
             return None  # rg failed
@@ -241,7 +241,7 @@ class SearchFilesHandler(ToolHandler):
         if file_pattern:
             args.insert(2, "--include=" + file_pattern)
 
-        result = subprocess.run(args, capture_output=True, text=True, timeout=30)
+        result = subprocess.run(args, capture_output=True, text=True, timeout=30, stdin=subprocess.DEVNULL)
         if result.returncode > 1:
             return None
 

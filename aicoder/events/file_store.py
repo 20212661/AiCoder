@@ -46,6 +46,22 @@ class FileEventBackend:
         if self._cache is not None:
             self._cache.append(event)
 
+    def append_durable(self, event: AgentEventRecord) -> None:
+        """Append and make sure it is on disk (flush + fsync) before
+        returning — for the events a crash recovery depends on.  A process
+        that ends right after this call leaves the line in the file."""
+        self._ensure_dir()
+        line = json.dumps(event_to_dict(event), ensure_ascii=False)
+        try:
+            with open(self._path, "a", encoding="utf-8") as f:
+                f.write(line + "\n")
+                f.flush()
+                os.fsync(f.fileno())
+        except OSError:
+            pass  # graceful fallback — write failure must not crash main chain
+        if self._cache is not None:
+            self._cache.append(event)
+
     def append_many(self, events: list[AgentEventRecord]) -> None:
         if not events:
             return
@@ -113,6 +129,10 @@ class FileEventBackend:
 
         self._cache = events
         return list(events)
+
+    def last_seq(self) -> int:
+        """Number of the last event in the file (-1 when there is none)."""
+        return max((int(getattr(e, "seq", -1) or -1) for e in self._load()), default=-1)
 
     def _ensure_dir(self) -> None:
         os.makedirs(os.path.dirname(self._path), exist_ok=True)

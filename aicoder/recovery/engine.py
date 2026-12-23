@@ -22,11 +22,23 @@ def decide_recovery_action(
     5. Retryable error over budget → halt
     6. Non-retryable error → fallback (try alternative approach)
 
+    W3: a test that was already failing BEFORE the run is not retried —
+    the model is told about it and that is all (``action="none"``).
+
     Returns:
         RecoveryDecision with action, reason, and next_hint.
     """
     policy = policy or RecoveryPolicy()
     error_type = context.error_type
+
+    # 0. Pre-existing test failure: nothing here is a blind retry's business.
+    if error_type == "verification_failed" and context.failure_class == "preexisting":
+        return RecoveryDecision(
+            action="none",
+            reason=f"Tests of '{context.task_id}' were already failing before this run; "
+                   f"not retried.",
+            next_hint="",
+        )
 
     # 1. Permission / auth errors — never retry
     if error_type in ("permission_denied", "user_rejected", "blocked"):

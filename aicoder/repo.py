@@ -44,6 +44,14 @@ def set_git_env(var_name, value, original_value):
             del os.environ[var_name]
 
 
+def _is_scripted(model) -> bool:
+    """Read off the class, so a test double that answers every attribute
+    does not count as scripted (``aicoder.scripted.is_scripted``)."""
+    from .scripted import is_scripted
+
+    return is_scripted(model)
+
+
 class GitRepo:
     """Git 仓库封装，提供自动提交、撤销、差异比较等功能"""
 
@@ -98,6 +106,11 @@ class GitRepo:
         Returns:
             (commit_hash, commit_message) 或 None
         """
+        if fnames is not None and not fnames:
+            # P0-5: an explicit empty file list must never fall through to
+            # `git commit -a` — that would sweep in the user's own dirty files.
+            return
+
         if not fnames and not self.repo.is_dirty():
             return
 
@@ -107,6 +120,11 @@ class GitRepo:
 
         if message:
             commit_message = message
+        elif coder is not None and _is_scripted(getattr(coder, "main_model", None)):
+            # A scripted run (W6) answers from a file and must reach no
+            # provider — not even for a commit message.  Asking one only
+            # trips the guard (W8).
+            commit_message = "aicoder edit (scripted run)"
         else:
             commit_message = self.get_commit_message(diffs, context)
 
@@ -274,6 +292,32 @@ class GitRepo:
         if path and not self.path_in_repo(path):
             return True
         return self.repo.is_dirty(path=path)
+
+    def dirty_paths(self):
+        """已有暂存、未暂存或未跟踪改动的文件（工作区相对 posix 路径）。
+
+        W2/H06：运行开始时调用，得到“用户自己的未提交改动”；运行结束时
+        若 agent 改到其中任何文件，就不自动提交。读失败时返回 None，调用方
+        按 conservatively 处理（视为无法确认归属）。
+        """
+        if not self.repo:
+            return set()
+        paths = set()
+        try:
+            for diff in self.repo.index.diff(None):        # 未暂存
+                paths.add(diff.a_path or diff.b_path)
+            try:
+                for diff in self.repo.index.diff("HEAD"):  # 已暂存
+                    paths.add(diff.a_path or diff.b_path)
+            except (ValueError,) + ANY_GIT_ERROR:
+                # No commit yet: everything tracked is uncommitted.
+                paths.update(entry[0] for entry in self.repo.index.entries.keys())
+            paths.update(self.repo.untracked_files)
+        except ANY_GIT_ERROR:
+            return None
+        return {
+            self.normalize_path(p).replace("\\", "/") for p in paths if p
+        }
 
     def get_head_commit(self):
         """获取 HEAD commit"""

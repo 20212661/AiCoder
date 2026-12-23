@@ -107,6 +107,107 @@ class Commands:
 
     # ---- 命令实现 ----
 
+    # ---- W5 / H15: tasks of this workspace ----
+
+    def _tasks_root(self) -> str | None:
+        root = getattr(self.coder, "root", None)
+        return root if isinstance(root, str) and root else None
+
+    def cmd_tasks(self, args: str) -> None:
+        """列出本工作区的任务：已完成、中断、正在运行 (/tasks [过滤词])"""
+        from .recovery.tasks import format_tasks, list_tasks
+
+        root = self._tasks_root()
+        if not root:
+            self.io.tool_error("No workspace root to list the tasks of.")
+            return
+        tasks = list_tasks(root)
+        needle = args.strip().lower()
+        if needle:
+            tasks = [t for t in tasks if needle in f"{t.goal} {t.run_id} {t.task_id} {t.status}".lower()]
+        for line in format_tasks(tasks, root):
+            self.io.tool_output(line)
+
+    def cmd_task_diff(self, args: str) -> None:
+        """查看一个任务改了什么、磁盘上现在是什么 (/task-diff <运行或任务 ID>)"""
+        from .recovery.tasks import diff_report, resolve_task
+
+        root = self._tasks_root()
+        target = args.strip()
+        if not root or not target:
+            self.io.tool_error("Usage: /task-diff <run id or task id>   (see /tasks)")
+            return
+        found = resolve_task(root, target)
+        if found is None:
+            self.io.tool_error(f"No task “{target}” in this workspace (root: {root}). /tasks lists its tasks.")
+            return
+        for line in diff_report(root, *found):
+            self.io.tool_output(line)
+
+    def cmd_resume_task(self, args: str) -> None:
+        """接续一个中断的任务：先报告已完成步骤、未决动作、剩余预算和冲突 (/resume-task [ID] [--rerun 操作ID])"""
+        from .agent_runtime import AgentRuntime
+
+        if not self._tasks_root():
+            self.io.tool_error("No workspace root to resume a task in.")
+            return
+        rerun: list[str] = []
+        target = ""
+        tokens = iter(args.split())
+        for token in tokens:
+            if token == "--rerun":
+                rerun += [next(tokens, "")]
+            elif not target:
+                target = token
+        AgentRuntime(self.coder).resume_task(target, rerun=tuple(op for op in rerun if op))
+
+    def cmd_budget(self, args: str) -> None:
+        """查看或设置单次运行的预算：模型、工具、修复次数、时间、停滞"""
+        from dataclasses import replace
+
+        from .harness.budget import RunBudget
+
+        current = getattr(self.coder, "run_budget", None)
+        if not isinstance(current, RunBudget):
+            current = RunBudget()
+        if not args.strip():
+            limits = current.effective()
+            self.io.tool_output("Budget of one run (what a run may consume before it is stopped):")
+            self.io.tool_output(f"  max_model_calls    {limits['max_model_calls']}   model calls (each loop is one)")
+            self.io.tool_output(f"  max_tool_calls     {limits['max_tool_calls']}   tool calls")
+            self.io.tool_output(f"  max_repairs        {limits['max_repairs']}   repair rounds after a failed check (0 = none)")
+            self.io.tool_output(f"  max_seconds        {limits['max_seconds']:.0f}  wall-clock time, approval waits excluded")
+            self.io.tool_output(f"  max_stall_repeats  {limits['max_stall_repeats']}   identical no-progress rounds before a stop "
+                                f"(notice at {limits['stall_warn_at']}; 0 = off)")
+            self.io.tool_output("Change for the next runs:  /budget max_model_calls=20 max_seconds=1800")
+            return
+        changes: dict[str, Any] = {}
+        for token in args.split():
+            name, sep, value = token.partition("=")
+            if not sep or name not in RunBudget.__dataclass_fields__:
+                self.io.tool_error(f"Unknown budget setting: {token}  (name=value; see /budget)")
+                return
+            try:
+                if value.lower() in ("none", "default"):
+                    changes[name] = None
+                elif name == "max_seconds":
+                    changes[name] = float(value)
+                else:
+                    changes[name] = int(value)
+            except ValueError:
+                self.io.tool_error(f"Not a number: {token}")
+                return
+        try:
+            updated = replace(current, **changes)
+        except ValueError as err:
+            self.io.tool_error(f"Budget not changed: {err}")
+            return
+        self.coder.run_budget = updated
+        self.io.tool_output(
+            "Budget of the next runs: "
+            + ", ".join(f"{name}={'default' if value is None else value}" for name, value in changes.items())
+        )
+
     def cmd_help(self, args: str) -> None:
         """显示可用命令列表"""
         self.io.tool_output("Available commands:")

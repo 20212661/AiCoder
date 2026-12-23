@@ -16,27 +16,10 @@ For general conversation, just respond in the user's language."""
 
     redacted_edit_message = "No changes are needed."
 
-    example_messages = [
-        dict(
-            role="user",
-            content="Change the greeting to be more casual",
-        ),
-        dict(
-            role="assistant",
-            content="""Ok, I will:
-
-1. Switch the greeting text from "Hello" to "Hey".
-
-show_greeting.py
-```
-import sys
-
-def greeting(name):
-    print(f"Hey {name}")
-
-if __name__ == '__main__':
-    greeting(sys.argv[1])
-```
-""",
-        ),
-    ]
+    # No example dialogue.  The one there was ("Change the greeting to be
+    # more casual" → a whole-file code block) goes into the message list as
+    # real user and assistant turns, and a model that takes them for history
+    # answers a greeting by hunting for the greeting it "was asked" to change
+    # (seen with deepseek-flash, 2026-12-22).  It also showed the old
+    # whole-file text format, not the tool calls the runtime uses.
+    example_messages: list[dict] = []

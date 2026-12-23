@@ -19,3 +19,11 @@ class LLMError(AiCoderError):
 
 class ToolError(AiCoderError):
     """Raised for tool execution failures."""
+
+
+class RunCancelled(AiCoderError):
+    """Raised inside the graph when the user cancels the run.
+
+    The orchestrator turns it into a ``cancelled`` RunResult and persists
+    the terminal event; it never reaches the user as a crash.
+    """

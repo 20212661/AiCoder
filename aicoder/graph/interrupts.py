@@ -1,28 +1,22 @@
-"""LangGraph interrupt wrappers for human-in-the-loop approval.
+"""Human-in-the-loop approval for the graph — always through the IO.
 
-Provides two modes:
-1. **Native interrupt** (requires checkpointer): uses ``langgraph.types.interrupt``
-   to pause graph execution. The graph is resumed with ``Command(resume=...)``.
-2. **Blocking fallback** (no checkpointer): uses the existing IO approval methods
-   to block until the user responds. This is the default when no checkpointer
-   is configured.
+``request_tool_approval`` asks the user with the coder's IO (the terminal
+prompt, or the ``approval/request`` notification the TUI answers).  The
+graph waits; nothing else moves until the answer is in.
+
+Before W5 a LangGraph ``interrupt()`` was used when a checkpointer was
+configured, and the next message of the session resumed it with
+``Command(resume=True)``.  That turned any plain message into an approval of
+whatever was pending, and the resumed graph ran without a coder — so it is
+gone.  A process that ends while an approval is pending leaves the intent in
+the event log and nothing else; ``/resume-task`` asks again
+(``recovery/journal.py``).
 """
 from __future__ import annotations
 
 from typing import Any
 
 from .state import AgentGraphState
-
-
-def _has_checkpointer(state: AgentGraphState) -> bool:
-    """Heuristic: if the state carries a session_id and the coder has a
-    checkpointer-configured graph, we should use native interrupts.
-
-    For now, detect via environment variable or coder flag.
-    """
-    import os
-
-    return os.environ.get("AICODER_LANGGRAPH_CHECKPOINT") == "1"
 
 
 def request_tool_approval(
@@ -34,15 +28,11 @@ def request_tool_approval(
 ) -> bool:
     """Request user approval for a tool call.
 
-    When a checkpointer is active, uses LangGraph ``interrupt()`` so the graph
-    state is persisted. Otherwise falls back to blocking IO.
-
     Returns:
         True if approved, False if rejected.
     """
-    if _has_checkpointer(state):
-        return _interrupt_tool_approval(state, tool_name=tool_name, desc=desc, params_preview=params_preview)
-
+    from ..recovery.journal import fault_point
+    fault_point("w5_waiting_approval")
     return _blocking_tool_approval(state, tool_name=tool_name, desc=desc, params_preview=params_preview)
 
 
@@ -51,52 +41,13 @@ def request_plan_approval(
     *,
     plan_text: str,
 ) -> bool:
-    """Request user approval for a generated plan.
-
-    Same interrupt/fallback logic as ``request_tool_approval``.
-    """
-    if _has_checkpointer(state):
-        return _interrupt_plan_approval(state, plan_text=plan_text)
-
+    """Request user approval for a generated plan."""
     return _blocking_plan_approval(state, plan_text=plan_text)
 
 
-# ---------------------------------------------------------------------------
-# Native interrupt path (requires checkpointer)
-# ---------------------------------------------------------------------------
-
-def _interrupt_tool_approval(state: AgentGraphState, *, tool_name: str, desc: str, params_preview: str) -> bool:
-    from langgraph.types import interrupt
-
-    response = interrupt({
-        "kind": "tool",
-        "tool_name": tool_name,
-        "title": f"Allow tool call: {tool_name}?",
-        "body": desc,
-        "params_preview": params_preview,
-    })
-    return bool(response)
-
-
-def _interrupt_plan_approval(state: AgentGraphState, *, plan_text: str) -> bool:
-    from langgraph.types import interrupt
-
-    response = interrupt({
-        "kind": "plan",
-        "title": "Approve this plan?",
-        "body": plan_text[:2000],
-    })
-    return bool(response)
-
-
-# ---------------------------------------------------------------------------
-# Blocking fallback path (no checkpointer)
-# ---------------------------------------------------------------------------
-
 def _get_coder(state: AgentGraphState):
-    from .state import get_registered_coder
-    session_id = state.get("session_id", "")
-    coder = get_registered_coder(session_id)
+    from .state import get_registered_coder, run_key
+    coder = get_registered_coder(run_key(state))
     if coder:
         return coder
     return state.get("_coder")

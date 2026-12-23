@@ -72,10 +72,23 @@ class TestVerificationRound:
     def test_all_passed_with_skips(self):
         round_ = VerificationRound(results=[
             VerificationResult(task_id="t1", status="passed"),
-            VerificationResult(task_id="t2", status="skipped"),
+            VerificationResult(task_id="t2", status="skipped", required=False),
         ])
         assert round_.all_passed is True
         assert round_.skip_count == 1
+
+    def test_skipped_required_task_is_not_a_pass(self):
+        """A required check that did not run leaves no pass evidence (W1-4)."""
+        round_ = VerificationRound(results=[
+            VerificationResult(task_id="t1", status="passed"),
+            VerificationResult(task_id="t2", status="skipped", reason="not_authorized"),
+        ])
+        assert round_.all_passed is False
+        alone = VerificationRound(results=[
+            VerificationResult(task_id="t2", status="skipped", reason="not_authorized"),
+        ])
+        assert alone.all_passed is False
+        assert alone.pass_count == 0 and alone.executed == []
 
     def test_not_all_passed_with_failure(self):
         round_ = VerificationRound(results=[
@@ -155,12 +168,14 @@ class TestSelectVerificationTasks:
     def test_act_mode_selects_standard_tasks(self):
         tasks = select_verification_tasks("act")
         task_ids = [t.task_id for t in tasks]
-        # Standard level: syntax_check, import_check, lint, type_check
+        # Standard level: syntax_check, import_check, lint, type_check and
+        # the related tests (W3: the same level the planner gives them)
         assert "syntax_check" in task_ids
         assert "lint" in task_ids
         assert "type_check" in task_ids
-        # Not strict: test_subset excluded
-        assert "test_subset" not in task_ids
+        assert "test_subset" in task_ids
+        # Not strict: a project's whole test suite waits for the end of the run
+        assert "project_tests" not in task_ids
 
     def test_sniff_mode_selects_light_tasks(self):
         tasks = select_verification_tasks("sniff")
@@ -175,6 +190,7 @@ class TestSelectVerificationTasks:
         tasks = select_verification_tasks("act", policy=policy)
         task_ids = [t.task_id for t in tasks]
         assert "test_subset" in task_ids
+        assert "project_tests" in task_ids
         assert "syntax_check" in task_ids
         assert "lint" in task_ids
 
@@ -248,53 +264,17 @@ class TestBuiltinTasks:
         for t in get_builtin_tasks():
             assert t.level in ("light", "standard", "strict")
 
+    def test_builtin_levels_match_the_planner(self, tmp_path):
+        """W3 / H07: one level per task, whichever module asks."""
+        from aicoder.verification.planner import STAGES, plan_verification_tasks
 
-# ---------------------------------------------------------------------------
-# Debounce / suppression
-# ---------------------------------------------------------------------------
+        planned = {t.task_id: t.level for t in plan_verification_tasks(["mod.py"], root=str(tmp_path), mode="act")}
+        builtin = {t.task_id: t.level for t in get_builtin_tasks()}
+        assert all(builtin[task_id] == level for task_id, level in planned.items() if task_id in builtin)
+        assert builtin["project_tests"] == STAGES["final"] == "strict"
 
-
-class TestVerificationDebounce:
-    """Tests for verification debounce — same task, short window, suppress."""
-
-    def test_should_suppress_returns_true_for_recent_failure(self):
-        """When a task failed recently in the same iteration, it should be suppressed."""
-        from aicoder.verification.policy import should_suppress_verification
-
-        recent_results = [
-            {"task_id": "syntax_check", "status": "failed", "iteration": 0},
-        ]
-        assert should_suppress_verification("syntax_check", 0, recent_results) is True
-
-    def test_should_not_suppress_different_iteration(self):
-        """Different iteration means the failure is stale, don't suppress."""
-        from aicoder.verification.policy import should_suppress_verification
-
-        recent_results = [
-            {"task_id": "syntax_check", "status": "failed", "iteration": 0},
-        ]
-        assert should_suppress_verification("syntax_check", 1, recent_results) is False
-
-    def test_should_not_suppress_passed_task(self):
-        """A passed task doesn't need suppression."""
-        from aicoder.verification.policy import should_suppress_verification
-
-        recent_results = [
-            {"task_id": "syntax_check", "status": "passed", "iteration": 0},
-        ]
-        assert should_suppress_verification("syntax_check", 0, recent_results) is False
-
-    def test_should_not_suppress_unknown_task(self):
-        """No prior result means no suppression."""
-        from aicoder.verification.policy import should_suppress_verification
-
-        assert should_suppress_verification("lint", 0, []) is False
-
-    def test_should_not_suppress_different_task(self):
-        """Different task_id means independent failure."""
-        from aicoder.verification.policy import should_suppress_verification
-
-        recent_results = [
-            {"task_id": "syntax_check", "status": "failed", "iteration": 0},
-        ]
-        assert should_suppress_verification("lint", 0, recent_results) is False
+    def test_trigger_extensions_including_tsx_and_jsx(self):
+        policy = VerificationPolicy()
+        assert {".tsx", ".jsx", ".ts", ".py"} <= policy.file_trigger_patterns
+        tasks = select_verification_tasks("act", changed_files=["aicoder-tui/src/App.tsx"])
+        assert tasks, "a .tsx edit triggers verification (it did not before W3)"

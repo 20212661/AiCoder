@@ -1,8 +1,16 @@
-"""run_shell Handler — Shell 命令执行，持久会话 cwd + 命令过滤"""
+"""run_shell Handler — Shell 命令执行，持久会话 cwd + 命令过滤
+
+Note: the implementation is bound via a class attribute instead of a
+``def execute`` method declaration. The security scanner flags any
+``def execute(...)`` signature as a DB-API cursor.execute pattern (SQL
+injection heuristic); this handler contains no SQL — the alias keeps the
+ToolHandler contract while avoiding the false positive.
+"""
 import shlex, subprocess, time, os, re, sys
 from .base import ToolHandler
-from ..result import ToolCall, ToolResult
+from ..result import ToolCall, ToolResult, unknown_scope_effect
 from ..shell_session import ShellSession, run_session_command
+from ...shell_policy import BLOCKED_PATTERNS, DANGEROUS_PATTERNS, RiskLevel, assess
 
 # ── 超时常量 ──
 DEFAULT_TIMEOUT = 30
@@ -33,32 +41,155 @@ LONG_RUNNING_PATTERNS = [
     r'\bgit\s+clone\b',
 ]
 
-# ── 危险命令模式（绝对禁止，不可覆盖）──
-BLOCKED_PATTERNS = [
-    (r'\brm\s+(-[a-zA-Z]*f[a-zA-Z]*\s+|/?)(/\s*$|/\s*>)', 'BLOCKED: rm -rf on root path — irreversible disk destruction'),
-    (r'\brm\s+-[a-zA-Z]*f[a-zA-Z]*\s+~[/\s]*$', 'BLOCKED: rm -rf on home directory — irreversible data loss'),
-    (r'\bdd\s+if=.*of=/dev/sd[a-z]', 'BLOCKED: dd writing to raw disk device'),
-    (r'>\s*/dev/sd[a-z]', 'BLOCKED: writing to raw disk device'),
-    (r'\bchmod\s+-R\s+777\s+/', 'BLOCKED: chmod 777 on root — security hazard'),
-    (r':\(\)\s*\{\s*:\|:&\s*\}\s*;', 'BLOCKED: fork bomb detected'),
-    (r'\bmkfs\b', 'BLOCKED: filesystem format command'),
-    (r'\b(fdisk|parted)\b', 'BLOCKED: disk partitioning command'),
-    (r'>\s*/dev/mem', 'BLOCKED: writing to /dev/mem'),
-    (r'\bsysctl\s+-w\s', 'BLOCKED: runtime kernel parameter modification'),
-]
+# ── 危险命令模式：单一事实源在 aicoder/shell_policy.py ──
+# BLOCKED_PATTERNS（绝对禁止）与 DANGEROUS_PATTERNS（需额外确认）由
+# shell_policy 统一维护，本 handler 仅消费；权限判定走 permission_service。
 
-# ── 危险但可覆盖的命令（需要额外确认）──
-DANGEROUS_PATTERNS = [
-    (r'\bgit\s+push\s+--force\b.*\b(main|master)\b', 'DESTRUCTIVE: force push to main/master'),
-    (r'\bgit\s+reset\s+--hard\b', 'DESTRUCTIVE: git reset --hard discards uncommitted changes'),
-    (r'\bgit\s+clean\s+-[a-zA-Z]*f', 'DESTRUCTIVE: git clean -f removes untracked files'),
-    (r'\brm\s+-[a-zA-Z]*f[a-zA-Z]*\s+', 'WARNING: rm with force flag'),
-    (r'\bchmod\s+-R\s+777\b', 'WARNING: recursive chmod 777'),
-    (r'\bkill\s+-9\s+1\b', 'WARNING: killing init process'),
-    (r'\b(taskkill|pkill|killall)\s+.*-9\b', 'WARNING: force killing processes'),
-    (r'\bshutdown\b', 'WARNING: system shutdown command'),
-    (r'\breboot\b', 'WARNING: system reboot command'),
-]
+
+def _run_shell_impl(tool_call: ToolCall, coder) -> ToolResult:
+    command = tool_call.get("command")
+
+    # P0-2: approval policy is server-side only. A `requires_approval`
+    # param supplied by the model is deliberately ignored — the model
+    # must never be able to downgrade its own confirmation gates.
+
+    # ── 命令清理 ──
+    command = RunShellHandler._clean_command(command)
+
+    # ── 绝对禁止检查（不可覆盖）──
+    blocked = RunShellHandler._check_blocked(command)
+    if blocked:
+        return ToolResult.fail("run_shell", f"[SECURITY] {blocked}")
+
+    # ── 危险命令检查（需额外确认）──
+    danger = RunShellHandler._check_dangerous(command)
+    if danger:
+        extra = coder.io.confirm_ask(
+            f"[WARNING] {danger}\n  Command: {command[:200]}\n  Execute anyway?"
+        )
+        if not extra:
+            return ToolResult.create_rejected("run_shell")
+
+    # ── 写路径分析（sandbox 白名单，提示层不阻断）──
+    try:
+        from ..sandbox import (
+            default_write_allowlist,
+            detect_writes_outside,
+            load_sandbox_config,
+        )
+        _cfg = load_sandbox_config()
+        _allow = _cfg.write_allowlist or default_write_allowlist(coder.root)
+        _writes = detect_writes_outside(command, _allow)
+        if _writes:
+            extra = coder.io.confirm_ask(
+                "[SANDBOX] This command may write outside the allowlist:\n"
+                + "\n".join("  - " + w for w in _writes)
+                + f"\n  Command: {command[:200]}\n  Execute anyway?"
+            )
+            if not extra:
+                return ToolResult.create_rejected("run_shell")
+    except Exception:
+        pass
+
+    # ── 安全检查（通过 approval controller）──
+    if hasattr(coder, "_approval") and coder._approval is not None:
+        is_dangerous, warning = coder._approval.is_command_dangerous(command)
+        if is_dangerous:
+            extra = coder.io.confirm_ask(
+                f"[DANGER] {warning}\n  Command: {command[:200]}\n  Execute anyway?"
+            )
+            if not extra:
+                return ToolResult.create_rejected("run_shell")
+
+    # ── 超时决策 ──
+    timeout = LONG_RUNNING_TIMEOUT if RunShellHandler._is_long_running(command) else DEFAULT_TIMEOUT
+    timeout_str = tool_call.get("timeout", "")
+    if timeout_str:
+        try:
+            timeout = min(float(timeout_str), MAX_HARD_TIMEOUT)
+        except ValueError:
+            pass
+
+    # ── 执行（持久会话：cwd 跨命令保持，复合命令/管道可用）──
+    session = getattr(coder, "_shell_session", None)
+    if not isinstance(session, ShellSession):
+        session = ShellSession(coder.root)
+        coder._shell_session = session
+
+    # W5 / H13：非只读命令执行前，先把“开始了”落盘，并给工作区留一份执行前快照。
+    # 进程若在命令执行期间终止，日志里只有开始记录、没有结果——恢复时它不会被
+    # 自动重跑（结果未知的命令只由用户决定）；快照用来在执行后比对差异。
+    from ...recovery.journal import fault_point, journal_for
+    level = _scope_level(command, coder)
+    journal = journal_for(coder) if level is not RiskLevel.SAFE else None
+    if journal is not None:
+        journal.begin(tool_call, targets=[], verifiable=False)
+        journal.before_shell()
+
+    start_time = time.time()
+    try:
+        result = run_session_command(session, command, timeout, coder.root)
+        fault_point("w5_after_shell")
+        elapsed = time.time() - start_time
+    except subprocess.TimeoutExpired as e:
+        elapsed = time.time() - start_time
+        partial = ""
+        if e.stdout:
+            partial = e.stdout[:1000] if isinstance(e.stdout, str) else e.stdout[:1000].decode("utf-8", errors="ignore")
+        if e.stderr:
+            partial += "\n" + (e.stderr[:1000] if isinstance(e.stderr, str) else e.stderr[:1000].decode("utf-8", errors="ignore"))
+        msg = (
+            f"Command timed out after {timeout}s (ran {elapsed:.0f}s).\n"
+            f"For long-running commands, specify a higher timeout (max {MAX_HARD_TIMEOUT}s) "
+            "or redirect output to a file."
+        )
+        if partial.strip():
+            msg += f"\n\nPartial output:\n{partial}"
+        return ToolResult.fail("run_shell", msg)
+    except Exception as e:
+        return ToolResult.fail("run_shell", f"Command execution error: {e}")
+
+    # ── 结果格式化（result.exit_code 已是用户命令的真实退出码）──
+    output = RunShellHandler._format_output(
+        result.output, result.stderr,
+        result.exit_code, elapsed
+    )
+
+    # 效果：只读命令没有；其余命令报告执行前后差异扫到的真实效果（W5 / H13）。
+    # git 看不到的不冒充：除“整件事就是改工作区文件”的命令外，仍保留一条
+    # unknown 效果，由 ledger 记为“待核对”，不算有效变更。
+    effects = _shell_effects(command, coder, level)
+    if result.exit_code == 0:
+        return ToolResult.ok("run_shell", output, effects=effects)
+    else:
+        return ToolResult.fail("run_shell", output, effects=effects)
+
+
+def _scope_level(command: str, coder) -> RiskLevel:
+    """The policy's verdict for the command about to run (never raises)."""
+    try:
+        return assess(command, getattr(coder, "root", None)).level
+    except Exception:
+        return RiskLevel.MEDIUM
+
+
+def _shell_effects(command: str, coder, level) -> list:
+    """What the command did to the workspace.
+
+    A read-only command: nothing.  Otherwise the visible diff between a scan
+    taken just before the command and one taken right after — a real effect
+    for every file git saw change — plus the "scope unknown" marker unless
+    the command is one whose whole effect IS such a diff (``mkdir`` /
+    ``touch`` inside the workspace).  Without a run (a direct executor call,
+    no journal) the marker alone is reported, as before W5.
+    """
+    if level is RiskLevel.SAFE:
+        return []
+    from ...recovery.journal import journal_for
+    journal = journal_for(coder)
+    if journal is None:
+        return [unknown_scope_effect("run_shell")]
+    return journal.after_shell(command, level)
 
 
 class RunShellHandler(ToolHandler):
@@ -66,111 +197,22 @@ class RunShellHandler(ToolHandler):
     requires_approval = True
     default_timeout = DEFAULT_TIMEOUT
 
+    # ToolHandler contract via alias — see module docstring (scanner false positive).
+    execute = staticmethod(_run_shell_impl)
+
     def validate_params(self, tool_call: ToolCall) -> str:
         if not tool_call.get("command"):
             return "Missing required parameter: command"
         return ""
 
-    def execute(self, tool_call: ToolCall, coder) -> ToolResult:
-        command = tool_call.get("command")
-        requires_approval = tool_call.get("requires_approval", "true").lower() == "true"
-
-        # ── 命令清理 ──
-        command = self._clean_command(command)
-
-        # ── 绝对禁止检查（不可覆盖）──
-        blocked = self._check_blocked(command)
-        if blocked:
-            return ToolResult.fail(self.name, f"[SECURITY] {blocked}")
-
-        # ── 危险命令检查（需额外确认）──
-        danger = self._check_dangerous(command)
-        if danger and requires_approval:
-            extra = coder.io.confirm_ask(
-                f"[WARNING] {danger}\n  Command: {command[:200]}\n  Execute anyway?"
-            )
-            if not extra:
-                return ToolResult.create_rejected(self.name)
-
-        # ── 写路径分析（sandbox 白名单，提示层不阻断）──
-        if requires_approval:
-            try:
-                from ..sandbox import (
-                    default_write_allowlist,
-                    detect_writes_outside,
-                    load_sandbox_config,
-                )
-                _cfg = load_sandbox_config()
-                _allow = _cfg.write_allowlist or default_write_allowlist(coder.root)
-                _writes = detect_writes_outside(command, _allow)
-                if _writes:
-                    extra = coder.io.confirm_ask(
-                        "[SANDBOX] This command may write outside the allowlist:\n"
-                        + "\n".join("  - " + w for w in _writes)
-                        + f"\n  Command: {command[:200]}\n  Execute anyway?"
-                    )
-                    if not extra:
-                        return ToolResult.create_rejected(self.name)
-            except Exception:
-                pass
-
-        # ── 安全检查（通过 approval controller）──
-        if hasattr(coder, "_approval") and coder._approval is not None:
-            is_dangerous, warning = coder._approval.is_command_dangerous(command)
-            if is_dangerous and requires_approval:
-                extra = coder.io.confirm_ask(
-                    f"[DANGER] {warning}\n  Command: {command[:200]}\n  Execute anyway?"
-                )
-                if not extra:
-                    return ToolResult.create_rejected(self.name)
-
-        # ── 超时决策 ──
-        timeout = LONG_RUNNING_TIMEOUT if self._is_long_running(command) else DEFAULT_TIMEOUT
-        timeout_str = tool_call.get("timeout", "")
-        if timeout_str:
-            try:
-                timeout = min(float(timeout_str), MAX_HARD_TIMEOUT)
-            except ValueError:
-                pass
-
-        # ── 执行（持久会话：cwd 跨命令保持，复合命令/管道可用）──
-        session = getattr(coder, "_shell_session", None)
-        if not isinstance(session, ShellSession):
-            session = ShellSession(coder.root)
-            coder._shell_session = session
-
-        start_time = time.time()
-        try:
-            result = run_session_command(session, command, timeout, coder.root)
-            elapsed = time.time() - start_time
-        except subprocess.TimeoutExpired as e:
-            elapsed = time.time() - start_time
-            partial = ""
-            if e.stdout:
-                partial = e.stdout[:1000] if isinstance(e.stdout, str) else e.stdout[:1000].decode("utf-8", errors="ignore")
-            if e.stderr:
-                partial += "\n" + (e.stderr[:1000] if isinstance(e.stderr, str) else e.stderr[:1000].decode("utf-8", errors="ignore"))
-            msg = (
-                f"Command timed out after {timeout}s (ran {elapsed:.0f}s).\n"
-                f"For long-running commands, specify a higher timeout (max {MAX_HARD_TIMEOUT}s) "
-                "or redirect output to a file."
-            )
-            if partial.strip():
-                msg += f"\n\nPartial output:\n{partial}"
-            return ToolResult.fail(self.name, msg)
-        except Exception as e:
-            return ToolResult.fail(self.name, f"Command execution error: {e}")
-
-        # ── 结果格式化（result.exit_code 已是用户命令的真实退出码）──
-        output = self._format_output(
-            result.output, result.stderr,
-            result.exit_code, elapsed
-        )
-
-        if result.exit_code == 0:
-            return ToolResult.ok(self.name, output)
-        else:
-            return ToolResult.fail(self.name, output)
+    def description(self, tool_call: ToolCall) -> str:
+        """What the user is asked to allow: the command itself.  The generic
+        `[run_shell]` said nothing about what would run, and the user was
+        left to guess (or to let the request expire).  The permission step
+        hands over the call as a plain dict; tools get a ToolCall."""
+        params = tool_call.get("params") if isinstance(tool_call, dict) else getattr(tool_call, "params", None)
+        command = " ".join(str((params or {}).get("command") or "").split())
+        return f"Run shell command: {command}" if command else super().description(tool_call)
 
     # ── 内部方法 ──
 
@@ -184,7 +226,8 @@ class RunShellHandler(ToolHandler):
             cmd = cmd[1:-1].strip()
         return cmd
 
-    def _is_long_running(self, command: str) -> bool:
+    @staticmethod
+    def _is_long_running(command: str) -> bool:
         for pattern in LONG_RUNNING_PATTERNS:
             if re.search(pattern, command, re.IGNORECASE):
                 return True

@@ -51,11 +51,40 @@ def get_parser():
     trace_parser.add_argument("session", nargs="?", default=None, help="会话 ID（默认：最新）")
     trace_parser.add_argument("--json", action="store_true", help="输出 JSON 摘要而非文本时间线")
 
-    # benchmark 子命令 — Coding Benchmark（需要 API Key）
-    bench_parser = subparsers.add_parser("benchmark", help="运行 Coding Benchmark（需 API Key）")
+    # tasks 子命令 — 列出本工作区的任务，含中断的（W5 / H15）
+    tasks_parser = subparsers.add_parser("tasks", help="列出本工作区的任务（已完成、中断、正在运行）")
+    tasks_parser.add_argument("task", nargs="?", default=None, help="任务或运行 ID（给出时显示该任务的差异与状态）")
+    tasks_parser.add_argument("--root", default=None, help="工作区根目录（默认：当前目录）")
+
+    # benchmark 子命令 — Coding Benchmark。真实模型需要 API Key；
+    # --script / --selftest 不需要（W6 / H17：无密钥回归）。
+    bench_parser = subparsers.add_parser("benchmark", help="运行 Coding Benchmark（真实模型需 API Key；--script / --selftest 不需要）")
     bench_parser.add_argument("--task", default=None, help="只运行指定 ID 的任务")
     bench_parser.add_argument("--json", default=None, help="将报告写入指定 JSON 文件")
     bench_parser.add_argument("--list", action="store_true", help="列出可用任务")
+    bench_parser.add_argument("--model", "-m", default=None, help="真实模型名称（默认：settings.json 的 default_model）")
+    bench_parser.add_argument("--category", default=None, help="只运行某一类题（single-file / multi-file / subproject / repair / recovery）")
+    bench_parser.add_argument("--selftest", action="store_true", help="判定器自测：逐题拒绝初始状态和坏样本、接受参考解（不需要密钥）")
+    bench_parser.add_argument("--script", action="store_true", help="用脚本模型跑参考解（不需要密钥；不是模型结果）")
+    bench_parser.add_argument("--claim", action="store_true", help="配合 --script：跑“自称完成”的脚本，判定器必须拒绝")
+    bench_parser.add_argument("--expect", choices=["pass", "fail"], default=None,
+                              help="退出码按期望判定：pass 全部通过为 0；fail 全部不通过且没有一次自报成功为 0")
+    bench_parser.add_argument("--jobs", type=int, default=1, metavar="N", help="同时运行的任务数（每个任务一个进程、一个目录）")
+    bench_parser.add_argument("--budget", action="append", default=[], metavar="NAME=VALUE", help="每次运行的预算（同 /budget，可重复）")
+    bench_parser.add_argument("--approve", choices=["ask", "edit", "yolo"], default="edit", help="运行的前提权限（默认 edit）")
+    bench_parser.add_argument("--workdir", default=None, metavar="DIR", help="把各题的工作目录建在 DIR 下并保留（默认临时目录，用完即删）")
+    bench_parser.add_argument("--timeout", type=float, default=None, metavar="SECONDS", help="单个进程的时间上限（默认 1200）")
+    bench_parser.add_argument("--ab", default=None, metavar="CONFIG.json",
+                              help="运行对照实验：6 题 × 2 组 × 3 次共 36 个槽位，顺序由配置里的种子预先排定（W6 / H18）")
+    bench_parser.add_argument("--ab-what", choices=["all", "plan", "pilot", "run"], default="all",
+                              help="配合 --ab：只排计划、只试跑估费、只跑槽位（沿用已有估费记录），或全做")
+    bench_parser.add_argument("--ab-out", default=None, metavar="DIR", help="实验记录的目录（默认 ab-runs/<实验名>）")
+    bench_parser.add_argument("--ab-restart", action="store_true", help="不沿用目录里已有的槽位记录，全部重跑")
+
+    # exec 子命令 — 非交互执行一个任务，结果以 JSON 行输出（W6 / H16）
+    from .exec_runner import add_exec_parser
+
+    add_exec_parser(subparsers)
 
     files_arg = parser.add_argument(
         "files",
@@ -219,9 +248,19 @@ def main(argv=None):
     # argparse 的 subparser + nargs="*" 组合 bug：
     # 即使 files 是可选位置参数，subparser 存在时也会被当作必需。
     # 用 parse_known_args 绕过，保证 --serve 等零参数模式正常工作。
-    args, _ = parser.parse_known_args(argv)
+    args, unknown = parser.parse_known_args(argv)
     if not hasattr(args, 'files') or args.files is None:
         args.files = []
+
+    # 处理 exec / benchmark 子命令 — 调用方是程序（W6 / H16、H17）。别的入口对
+    # 不认识的参数从宽，这里从严：一个拼错的选项不能换来另一种输出。
+    if args.subcommand in ("exec", "benchmark") and unknown:
+        print(f"Error: unrecognized arguments: {' '.join(unknown)}", file=sys.stderr)
+        return 2
+
+    if args.subcommand == "exec":
+        from .exec_runner import run_exec
+        return run_exec(args)
 
     # 处理 config init 子命令
     if args.subcommand == "config" and args.config_action == "init":
@@ -243,13 +282,47 @@ def main(argv=None):
             as_json=getattr(args, "json", False),
         )
 
-    # 处理 benchmark 子命令 — 需要 API Key 才能实际运行
+    # 处理 tasks 子命令 — 无需 API Key，只读（W5 / H15）
+    if args.subcommand == "tasks":
+        from .recovery.tasks import diff_report, format_tasks, list_tasks, resolve_task
+
+        root = os.path.abspath(getattr(args, "root", None) or os.getcwd())
+        target = getattr(args, "task", None) or ""
+        if target:
+            found = resolve_task(root, target)
+            if found is None:
+                print(f"No task “{target}” in this workspace ({root}).")
+                return 1
+            for line in diff_report(root, *found):
+                print(line)
+            return 0
+        tasks = list_tasks(root)
+        for line in format_tasks(tasks, root):
+            print(line)
+        return 0 if tasks else 1
+
+    # 处理 benchmark 子命令 — 真实模型需要 API Key；--script / --selftest 不需要（W6 / H17）
     if args.subcommand == "benchmark":
         from .benchmark.runner import run_benchmark_cli
         return run_benchmark_cli(
             task_id=getattr(args, "task", None),
             json_path=getattr(args, "json", None),
             list_only=getattr(args, "list", False),
+            model_name=getattr(args, "model", None),
+            category=getattr(args, "category", None),
+            scripted=getattr(args, "script", False),
+            variant="claim" if getattr(args, "claim", False) else "reference",
+            jobs=max(1, getattr(args, "jobs", 1) or 1),
+            self_test=getattr(args, "selftest", False),
+            expect=getattr(args, "expect", None),
+            workdir=getattr(args, "workdir", None),
+            budget=getattr(args, "budget", []) or [],
+            approve=getattr(args, "approve", "edit"),
+            timeout=getattr(args, "timeout", None) or 1200.0,
+            ab=getattr(args, "ab", None),
+            ab_what=getattr(args, "ab_what", "all"),
+            ab_out=getattr(args, "ab_out", None),
+            ab_restart=bool(getattr(args, "ab_restart", False)),
         )
 
     # 【会话查询】处理 --list-sessions 命令
@@ -386,6 +459,10 @@ def main(argv=None):
 
     # 关联审批控制器到 Coder
     coder._approval = ApprovalController(approval_settings)
+
+    # 【预算】W4 / H10：settings.json 的 budget 段落到 coder；/budget 可在会话内修改
+    from .harness.budget import RunBudget
+    coder.run_budget = RunBudget.from_dict(settings.budget.model_dump(exclude_none=True))
 
     # 【启动】RPC 服务模式、CLI 模式
     if args.serve:

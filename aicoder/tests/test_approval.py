@@ -5,8 +5,6 @@ from aicoder.approval import (
     AutoApprovalSettings,
     ApprovalController,
     TOOL_CATEGORY_MAP,
-    SAFE_COMMAND_PATTERNS,
-    DANGEROUS_COMMAND_PATTERNS,
 )
 
 

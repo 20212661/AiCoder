@@ -17,16 +17,20 @@ if TYPE_CHECKING:
 
 @dataclass
 class ModelCallStats:
-    """Stats for one LLM invocation."""
+    """Stats for one LLM invocation (one logical call, retries included)."""
 
     model: str = ""
     duration_ms: int = 0
-    input_tokens: int = 0
-    output_tokens: int = 0
+    input_tokens: int | None = None
+    output_tokens: int | None = None
     estimated: bool = False
     cache_read_tokens: int = 0
     cache_write_tokens: int = 0
     cost_usd: float | None = None  # None when the model lacks a local price entry
+    # W4 / H10: a retried request is a second billed request, and a call
+    # whose every attempt failed has no usage at all — unknown, not zero.
+    attempts: int = 1
+    outcome: str = "ok"  # "ok" | "error"
 
 
 def extract_usage(response: Any) -> tuple[int, int] | None:
@@ -80,19 +84,27 @@ def record_model_call(
     iteration: int,
     stats: ModelCallStats,
 ) -> None:
-    """Append one model_call event. Never raises — tracing must not break runs."""
+    """Append one model_call event. Never raises — tracing must not break runs.
+
+    W4: the event says how many requests the call took (``attempts``) and how
+    it ended (``outcome``).  A call that ended in an error carries no token
+    numbers — there are none to report, and a 0 would be a lie.
+    """
     if event_store is None:
         return
     try:
         payload = {
             "model": stats.model,
-            "input_tokens": stats.input_tokens,
-            "output_tokens": stats.output_tokens,
             "duration_ms": stats.duration_ms,
-            "estimated": stats.estimated,
+            "attempts": stats.attempts,
+            "outcome": stats.outcome,
             "cache_read_tokens": stats.cache_read_tokens,
             "cache_write_tokens": stats.cache_write_tokens,
         }
+        if stats.outcome == "ok":
+            payload["input_tokens"] = stats.input_tokens
+            payload["output_tokens"] = stats.output_tokens
+            payload["estimated"] = stats.estimated
         if stats.cost_usd is not None:
             payload["cost_usd"] = stats.cost_usd
         event_store.append(
@@ -102,6 +114,40 @@ def record_model_call(
         )
     except Exception:
         pass
+
+
+def format_usage(usage) -> str:
+    """One line for a reader: calls, requests, tokens — and where the token
+    figures come from.  Unknown figures are said to be unknown; a run that
+    reported nothing never shows a real 0 (W4-5).
+
+    ``usage`` is a :class:`harness.result.Usage` or its dict form.
+    """
+    get = usage.get if isinstance(usage, dict) else (lambda key, default=None: getattr(usage, key, default))
+    calls = int(get("model_calls", 0) or 0)
+    attempts = int(get("model_attempts", 0) or 0) or calls
+    tools = int(get("tool_calls", 0) or 0)
+    quality = get("token_quality") or "unknown"
+    tokens_in = get("input_tokens")
+    tokens_out = get("output_tokens")
+    unknown = int(get("unknown_calls", 0) or 0)
+
+    requests = f"{calls} model call{'s' if calls != 1 else ''}"
+    if attempts != calls:
+        requests += f" ({attempts} requests, {attempts - calls} retried)"
+    if quality == "unknown" and tokens_in is None:
+        tokens = "tokens unknown" + (f" ({unknown} request{'s' if unknown != 1 else ''} without usage data)"
+                                     if unknown else "")
+    else:
+        sign = {"unknown": "≥", "estimated": "~"}.get(quality, "")
+        tokens = f"{sign}{tokens_in} in / {sign}{tokens_out} out"
+        if quality == "unknown":
+            tokens += f" ({unknown} request{'s' if unknown != 1 else ''} without usage data)"
+        elif quality == "estimated":
+            tokens += " (estimated)"
+    text = f"usage: {requests}, {tools} tool call{'s' if tools != 1 else ''}, {tokens}"
+    cost = get("cost_usd")
+    return text + (f", ${float(cost):.4f}" if cost is not None else "")
 
 
 def timed_call_stats(model_name: str) -> tuple[ModelCallStats, Any]:

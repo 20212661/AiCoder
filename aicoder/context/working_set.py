@@ -198,3 +198,48 @@ def record_tool_event(
     for f in result_files:
         if f:
             working_set.record(f, "search")
+
+
+def key_paths(working_set: "WorkingSet | None", n: int = 10) -> list[str]:
+    """The files the current task is about, best first (possibly empty)."""
+    if working_set is None:
+        return []
+    try:
+        return [entry.path for entry in working_set.top(n)]
+    except Exception:
+        return []
+
+
+def relevance_of(working_set: "WorkingSet | None", path: str) -> float:
+    """0..1 — how much a tool result about *path* matters to the current
+    task, from the working set (W4 / H11: outputs about key files are the
+    last to be shortened)."""
+    if working_set is None or not path:
+        return 0.0
+    try:
+        score = working_set.score(path)
+    except Exception:
+        return 0.0
+    return max(0.0, min(1.0, score / KIND_WEIGHTS["explicit"]))
+
+
+def call_relevance(working_set: "WorkingSet | None"):
+    """``relevance(result, call)`` for :func:`aicoder.context.packer.compact_messages`:
+    the working-set score of the path the round's tool calls name."""
+    import json
+
+    def relevance(_result, call) -> float:
+        if working_set is None:
+            return 0.0
+        best = 0.0
+        for tool_call in (call.get("tool_calls") or []) if isinstance(call, dict) else []:
+            arguments = (tool_call.get("function") or {}).get("arguments") or ""
+            try:
+                params = json.loads(arguments) if isinstance(arguments, str) else dict(arguments or {})
+            except (TypeError, ValueError):
+                params = {}
+            path = str(params.get("path") or params.get("file") or "")
+            best = max(best, relevance_of(working_set, path))
+        return best
+
+    return relevance

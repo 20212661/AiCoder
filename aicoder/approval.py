@@ -30,6 +30,14 @@ from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from typing import Any
 
+from .shell_policy import (
+    DANGEROUS_PATTERNS,
+    CommandAssessment,
+    RiskLevel,
+    assess,
+    is_simple_command,
+)
+
 
 # ---------------------------------------------------------------------------
 # Settings
@@ -89,50 +97,9 @@ ALWAYS_SHOW_RESULT = {"write_file", "edit_file", "run_shell"}
 # ---------------------------------------------------------------------------
 # Command safety classification
 # ---------------------------------------------------------------------------
-
-# Commands that are known-safe — auto-approve when execute_safe_cmds is True
-SAFE_COMMAND_PATTERNS: list[str] = [
-    # Navigation / inspection
-    r"^(ls|dir)\b",
-    r"^(cat|type)\b",
-    r"^(pwd|cd)\b",
-    r"^(echo|printf)\b",
-    r"^(head|tail)\b",
-    r"^(find)\b",
-    r"^(grep|rg)\b",
-    r"^(wc|sort|uniq)\b",
-    r"^(file|stat)\b",
-    # Git read-only
-    r"^git\s+(status|log|diff|branch|show|rev-parse|remote\s+-v)\b",
-    r"^git\s+(stash\s+list|tag|describe|ls-files)\b",
-    # Package managers (list/info only)
-    r"^(npm|pnpm|yarn)\s+(list|info|why|outdated)\b",
-    r"^(pip|pip3)\s+(list|show|freeze)\b",
-    r"^(cargo)\s+(check|tree)\b",
-    r"^(go)\s+(env|version|list)\b",
-    # Version checks
-    r"^(node|python|python3|ruby|perl|rustc|gcc|clang)\s+(--version|-v|-V)\b",
-    r"^(git|docker|kubectl)\s+(--version|version)\b",
-    # Environment
-    r"^(env|printenv|set|export)\b",
-    r"^(which|where|whereis|type)\b",
-]
-
-# Commands that are ALWAYS dangerous — require explicit approval
-DANGEROUS_COMMAND_PATTERNS: list[tuple[str, str]] = [
-    (r"\brm\s+-rf\s+/", "DESTRUCTIVE: rm -rf on root"),
-    (r"\brm\s+-rf\s+~", "DESTRUCTIVE: rm -rf on home"),
-    (r"\brm\s+-rf\s+\*", "DESTRUCTIVE: recursive force delete"),
-    (r">\s*/dev/sd[a-z]", "DESTRUCTIVE: raw disk write"),
-    (r"\bdd\s+if=", "DESTRUCTIVE: raw disk copy (dd)"),
-    (r"\bchmod\s+-R\s+777\s+/", "DESTRUCTIVE: chmod 777 on root"),
-    (r"\bgit\s+push\s+--force\b.*\b(main|master)\b", "DESTRUCTIVE: force push to main"),
-    (r":\(\)\s*\{\s*:\|:&\s*\}\s*;", "FORK BOMB detected"),
-    (r"\bformat\s+[A-Z]:", "DESTRUCTIVE: disk format"),
-    (r"\bshutdown\b", "DESTRUCTIVE: system shutdown"),
-    (r"\breboot\b", "DESTRUCTIVE: system reboot"),
-    (r"\bdel\s+/[fsq].*\\WINDOWS", "DESTRUCTIVE: Windows system file deletion"),
-]
+# NOTE: command classification is owned by aicoder.shell_policy.assess() —
+# the single structured entry point. This module only holds the user's
+# tier SETTINGS and the allowlist/blocklist on top of it.
 
 
 # ---------------------------------------------------------------------------
@@ -150,7 +117,12 @@ class ApprovalController:
 
     # ---- public API --------------------------------------------------------
 
-    def should_auto_approve(self, tool_name: str, params: dict | None = None) -> tuple[bool, str]:
+    def should_auto_approve(
+        self,
+        tool_name: str,
+        params: dict | None = None,
+        root: str | None = None,
+    ) -> tuple[bool, str]:
         """Return (auto_approve: bool, reason: str)."""
         params = params or {}
 
@@ -165,7 +137,7 @@ class ApprovalController:
 
         # run_shell has special handling
         if tool_name == "run_shell":
-            return self._check_command(params.get("command", ""))
+            return self._check_command(params.get("command", ""), root)
 
         # Other tools: check the category flag
         if getattr(self.settings, category, False):
@@ -174,41 +146,53 @@ class ApprovalController:
         # Tier 3: blocklist check for file tools
         if tool_name in ("write_file", "edit_file"):
             path = params.get("path", "") or params.get("file_path", "")
-            if self._is_blocked(path):
+            if self.is_path_blocked(path):
                 return False, f"path in blocklist: {path}"
 
         return False, f"requires approval ({category})"
 
-    def is_command_safe(self, command: str) -> bool:
-        """Check if a shell command is in the safe list."""
-        for pattern in SAFE_COMMAND_PATTERNS:
-            if re.search(pattern, command, re.IGNORECASE):
-                return True
-        return False
+    def is_command_safe(self, command: str, root: str | None = None) -> bool:
+        """Check if a shell command is auto-safe.
+
+        Delegates to ``shell_policy.assess`` — a command qualifies only as a
+        single simple command on the conservative allowlist (no operators,
+        no redirects, no substitution, no multi-command).
+        """
+        return assess(command, root).level.value == "safe"
 
     def is_command_dangerous(self, command: str) -> tuple[bool, str]:
         """Check if a shell command matches known-dangerous patterns."""
-        for pattern, warning in DANGEROUS_COMMAND_PATTERNS:
+        for pattern, warning in DANGEROUS_PATTERNS:
             if re.search(pattern, command, re.IGNORECASE):
                 return True, warning
         return False, ""
 
     def command_in_allowlist(self, command: str) -> bool:
-        """Check if a command matches any entry in the explicit allowlist."""
-        if not self.settings.command_allowlist:
+        """Check if a command matches any entry in the explicit allowlist.
+
+        Compound/redirecting commands never match — an allowlist entry
+        authorizes ONE simple command, not everything prefixed with it
+        (`ls` in the allowlist must not authorize `ls && rm`).
+        """
+        command = (command or "").strip()
+        if not self.settings.command_allowlist or not command:
             return False
-        cmd_base = command.strip().split()[0] if command.strip() else ""
+        if not is_simple_command(command):
+            return False
         for allowed in self.settings.command_allowlist:
-            if allowed == cmd_base or command.strip().startswith(allowed):
+            allowed = (allowed or "").strip()
+            if not allowed:
+                continue
+            if command == allowed or command.startswith(allowed + " "):
                 return True
         return False
 
     # ---- internals ---------------------------------------------------------
 
-    def _check_command(self, command: str) -> tuple[bool, str]:
+    def _check_command(self, command: str, root: str | None = None) -> tuple[bool, str]:
         """Full command approval check."""
         # Always allow safe commands when execute_safe_cmds is on
-        if self.settings.execute_safe_cmds and self.is_command_safe(command):
+        if self.settings.execute_safe_cmds and self.is_command_safe(command, root):
             return True, "safe command auto-approved"
 
         # Always allow commands in the explicit allowlist
@@ -232,7 +216,28 @@ class ApprovalController:
 
         return False, "requires approval"
 
-    def _is_blocked(self, path: str) -> bool:
+    def auto_approve_assessed(self, verdict: CommandAssessment) -> tuple[bool, str]:
+        """Tier decision for a command already classified by ``shell_policy``.
+
+        Used for runtime-planned commands that never prompt (verification):
+        the answer is final — ``True`` means auto-approved by the user's
+        tiers, ``False`` means it would need the user's confirmation.
+        """
+        settings = self.settings
+        if verdict.blocked:
+            return False, verdict.reasons[0] if verdict.reasons else "blocked command"
+        if settings.yolo or settings.auto_approve_all:
+            return True, "global bypass (yolo / auto-approve-all)"
+        if verdict.level is RiskLevel.SAFE and settings.execute_safe_cmds:
+            return True, "safe command auto-approved"
+        if settings.execute_all_cmds:
+            if verdict.level is RiskLevel.HIGH and settings.block_dangerous_cmds:
+                return False, verdict.reasons[0] if verdict.reasons else "dangerous command"
+            return True, "all commands auto-approved"
+        return False, f"requires approval ({verdict.level.value} risk)"
+
+    def is_path_blocked(self, path: str) -> bool:
+        """True when ``path`` matches the user's blocklist (public veto check)."""
         if not self.settings.blocklist or not path:
             return False
         for pattern in self.settings.blocklist:
@@ -243,6 +248,9 @@ class ApprovalController:
                 if pattern in path:
                     return True
         return False
+
+    # Backwards-compatible alias
+    _is_blocked = is_path_blocked
 
 
 # ---------------------------------------------------------------------------

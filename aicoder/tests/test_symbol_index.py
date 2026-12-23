@@ -1,4 +1,6 @@
 """Tests for context.symbol_index — tree-sitter symbol navigation."""
+import os
+
 from aicoder.context.symbol_index import SymbolIndex
 
 MOD_SOURCE = '\ndef alpha(x):\n    return x + 1\n\nclass Widget:\n    def method_one(self):\n        pass\n\ndef beta():\n    w = Widget()\n    return w.method_one()\n'
@@ -77,9 +79,15 @@ class TestIndexFreshness:
     def test_changed_file_reparsed(self, tmp_path):
         idx = make_index(tmp_path)
         assert idx.find_symbol("renamed_fn") == []
-        (tmp_path / "pkg" / "mod.py").write_text(
+        changed = tmp_path / "pkg" / "mod.py"
+        changed.write_text(
             "def renamed_fn():\n    return 42\n", encoding="utf-8"
         )
+        # Windows mtime granularity: a rewrite can land on the same tick as
+        # the original write — force a strictly newer mtime so the freshness
+        # check must reparse regardless of platform timer resolution.
+        st = changed.stat()
+        os.utime(changed, ns=(st.st_atime_ns, st.st_mtime_ns + 1_000_000_000))
         hits = idx.find_symbol("renamed_fn")
         assert len(hits) == 1
         assert hits[0].file == "pkg/mod.py"

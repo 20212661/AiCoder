@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 
-RecoveryAction = Literal["retry", "fallback", "halt"]
+RecoveryAction = Literal["none", "retry", "fallback", "halt"]
 
 
 @dataclass
@@ -52,6 +52,9 @@ class RecoveryContext:
     task_id: str = ""
     is_required: bool = False
     detail: str = ""
+    # W3: for a verification failure — "new" (the run introduced it) or
+    # "preexisting" (the same test already failed before the run).
+    failure_class: str = ""
 
 
 @dataclass
@@ -59,7 +62,7 @@ class RecoveryDecision:
     """Output of the recovery decision engine.
 
     Attributes:
-        action: What to do next — retry, fallback, or halt.
+        action: What to do next — none, retry, fallback, or halt.
         reason: Human-readable explanation of why this action was chosen.
         next_hint: Suggestion for the next step (used by the LLM).
         source_step_id: Step that triggered this decision (traceability).

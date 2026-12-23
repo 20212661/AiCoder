@@ -342,11 +342,11 @@ def _try_persist_snapshot(
 # -- Internal helpers -------------------------------------------------------
 
 def _get_runner(coder: "Coder"):
-    """Look up the registered runner for the coder's session."""
+    """Look up the registered runner for the run the coder is executing."""
     try:
+        from ..graph.state import coder_run_key
         from ..runners import get_runner
-        session_id = getattr(coder, "session_id", "")
-        runner = get_runner(session_id)
+        runner = get_runner(coder_run_key(coder))
         if runner and hasattr(runner, "build_history_messages"):
             return runner
     except Exception:

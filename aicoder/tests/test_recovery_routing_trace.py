@@ -127,6 +127,7 @@ class TestRecoveryRoutedEvent:
         from aicoder.runners import register_runner, unregister_runner
         from aicoder.agent_step_store import AgentStepStore
         from aicoder.runners.cot_agent_runner import CotAgentRunner
+        from aicoder.tools.result import file_digest
         from unittest.mock import MagicMock
 
         session_id = "test-routed-event"
@@ -144,9 +145,9 @@ class TestRecoveryRoutedEvent:
         register_runner(session_id, runner)
 
         try:
-            # Write a file to trigger verification
+            # A real write of broken Python (structured effect) triggers verification
             test_file = tmp_path / "test_mod.py"
-            test_file.write_text("x = 1\n")
+            test_file.write_text("x =\n")  # syntax error
 
             state: AgentGraphState = {
                 "session_id": session_id,
@@ -160,7 +161,11 @@ class TestRecoveryRoutedEvent:
                         "output": "edited",
                         "error": "",
                         "rejected": False,
-                        "files": [str(test_file)],
+                        "files": [],
+                        "effects": [{
+                            "action": "modified", "path": "test_mod.py",
+                            "before": "", "after": file_digest(str(test_file)), "tool": "edit_file",
+                        }],
                     },
                 ],
             }

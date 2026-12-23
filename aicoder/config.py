@@ -40,6 +40,19 @@ class ModelOverrides(BaseModel):
     model_config = {"extra": "allow"}
 
 
+class BudgetSettings(BaseModel):
+    """What one run may consume before it is stopped (W4 / H10) — the
+    fields of ``aicoder.harness.budget.RunBudget``.  ``null`` keeps the
+    default of that field."""
+
+    max_model_calls: int | None = None
+    max_tool_calls: int | None = None
+    max_repairs: int | None = None
+    max_seconds: float | None = None
+    max_stall_repeats: int | None = None
+    stall_warn_at: int | None = None
+
+
 class Settings(BaseModel):
     """Root configuration schema for ~/.aicoder/settings.json."""
 
@@ -51,6 +64,7 @@ class Settings(BaseModel):
     stream: bool = True
     verbose: bool = False
     model_overrides: dict[str, ModelOverrides] = Field(default_factory=dict)
+    budget: BudgetSettings = Field(default_factory=BudgetSettings)
 
     model_config = {"extra": "allow"}
 
@@ -68,7 +82,14 @@ CONFIG_TEMPLATE = """\
   "map_tokens": 1024,
   "stream": true,
   "verbose": false,
-  "model_overrides": {}
+  "model_overrides": {},
+  "budget": {
+    "max_model_calls": null,
+    "max_tool_calls": null,
+    "max_repairs": null,
+    "max_seconds": null,
+    "max_stall_repeats": null
+  }
 }
 """
 

@@ -87,6 +87,7 @@ class BaseAgentRunner(ABC):
         action_name: str | None = None,
         action_input: dict | str | None = None,
         action_raw: str | None = None,
+        tool_call_id: str = "",
     ) -> None:
         self.step_store.update_step_after_parse(
             step,
@@ -94,6 +95,7 @@ class BaseAgentRunner(ABC):
             action_name=action_name,
             action_input=action_input,
             action_raw=action_raw,
+            tool_call_id=tool_call_id,
         )
         if thought:
             self._emit_step_event("agent.step.thought", step, {"thought": thought})
@@ -111,10 +113,11 @@ class BaseAgentRunner(ABC):
         tool_meta: dict | None = None,
         files: list[str] | None = None,
         tool_error: bool = False,
+        tool_call_id: str = "",
     ) -> None:
         self.step_store.update_step_after_tool(
             step, observation=observation, tool_meta=tool_meta, files=files,
-            tool_error=tool_error,
+            tool_error=tool_error, tool_call_id=tool_call_id,
         )
         self._emit_step_event("agent.step.observation", step, {"observation": observation})
 

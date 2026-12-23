@@ -1,8 +1,18 @@
 """write_file Handler — 整文件写入，带内容清理和路径安全"""
-import os
 from pathlib import Path
 from .base import ToolHandler
-from ..result import ToolCall, ToolResult, build_unified_diff
+from ..result import (
+    ToolCall,
+    ToolResult,
+    build_unified_diff,
+    file_digest,
+    write_effect,
+)
+from ...security.workspace import (
+    PathEscapeError,
+    ProtectedPathError,
+    resolve_workspace_write_path,
+)
 
 MAX_WRITE_BYTES = 2 * 1024 * 1024  # 2MB per file write
 BINARY_EXTENSIONS = frozenset({
@@ -42,19 +52,14 @@ class WriteFileHandler(ToolHandler):
                 "Use edit_file for targeted changes."
             )
 
-        full_path = coder.abs_root_path(path)
-
-        # 二次校验：确保解析后的绝对路径仍在工作区内
-        resolved = str(Path(full_path).resolve())
-        root_resolved = str(Path(coder.root).resolve())
-        if not resolved.startswith(root_resolved + os.sep) and resolved != root_resolved:
-            return ToolResult.fail(
-                self.name,
-                f"Path traversal blocked: {path} resolves outside workspace {coder.root}"
-            )
+        # Workspace 边界：containment + 保护路径（.git/.aicoder/secrets 默认禁写）
+        try:
+            full_path = str(resolve_workspace_write_path(coder.root, path))
+        except (PathEscapeError, ProtectedPathError) as e:
+            return ToolResult.fail(self.name, str(e))
 
         # 二进制文件保护
-        ext = Path(resolved).suffix.lower()
+        ext = Path(full_path).suffix.lower()
         if ext in BINARY_EXTENSIONS:
             return ToolResult.fail(
                 self.name,
@@ -65,21 +70,42 @@ class WriteFileHandler(ToolHandler):
         # 确保目录存在
         Path(full_path).parent.mkdir(parents=True, exist_ok=True)
 
-        # 检查是否已存在（用于结果消息区分创建/更新）
-        existed = Path(full_path).exists()
+        # 写前状态：磁盘上的字节决定“是否已存在”和“是否真的变了”
+        before = file_digest(full_path)  # None = 不存在
         existing = coder.io.read_text(full_path) or ""
+
+        # W5 / H14：先落盘“要写什么”，再动第一个字节。进程若在写入前后终止，
+        # 恢复时据此核对磁盘：仍是写前摘要 = 没写；等于这里的 content = 已落盘。
+        from ...recovery.journal import fault_point, journal_for, target
+        journal = journal_for(coder)
+        if journal is not None:
+            journal.begin(tool_call, targets=[target(coder.root, full_path, before, content)], verifiable=True)
+        fault_point("w5_before_write")
 
         # 写入
         coder.io.write_text(full_path, content)
+        fault_point("w5_after_write")
         abs_path = str(Path(full_path).resolve())
         if abs_path not in coder.abs_fnames:
             coder.abs_fnames.add(abs_path)
 
-        action = "Updated" if existed else "Created"
+        # 单步效果由 handler 报告（相对路径 + 写前/写后摘要）；
+        # 归并到运行级 TouchedFiles 只在 graph/nodes.py 做一次。
+        try:
+            effect = write_effect(
+                self.name, full_path, coder.root, before, file_digest(full_path),
+            )
+        except OSError as e:
+            return ToolResult.fail(
+                self.name, f"Wrote {path} but could not confirm its content: {e}",
+            )
+
+        action = "Updated" if before is not None else "Created"
+        unchanged = " (content unchanged)" if effect.action == "unchanged" else ""
         diff = build_unified_diff(existing, content, path)
         return ToolResult.ok(
             self.name,
-            f"{action} {path} ({len(content)} bytes)\n\n"
+            f"{action} {path} ({len(content)} bytes){unchanged}\n\n"
             f"The file content was successfully saved.",
             meta={
                 "path": path,
@@ -87,6 +113,7 @@ class WriteFileHandler(ToolHandler):
                 "diff": diff,
                 "content": content,
             },
+            effects=[effect],
         )
 
     @staticmethod

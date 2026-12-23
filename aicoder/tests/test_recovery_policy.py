@@ -213,6 +213,7 @@ class TestRecoveryIntegration:
     def test_verify_failure_produces_recovery_decision(self, tmp_path):
         """When verification fails, recovery decisions are appended to state."""
         from aicoder.graph.nodes import verify_node
+        from aicoder.tools.result import file_digest
 
         # Create a Python file with a syntax error
         src = tmp_path / "broken.py"
@@ -226,7 +227,12 @@ class TestRecoveryIntegration:
                 {
                     "tool_name": "write_file",
                     "success": True,
-                    "files": ["broken.py"],
+                    "files": [],
+                    # the write tool's structured effect is what triggers a check
+                    "effects": [{
+                        "action": "created", "path": "broken.py",
+                        "before": "", "after": file_digest(str(src)), "tool": "write_file",
+                    }],
                 },
             ],
             "verification_results": [],
@@ -235,12 +241,14 @@ class TestRecoveryIntegration:
         result = verify_node(state)
         vr = result.get("verification_results", [])
         assert len(vr) == 1
-        # The syntax check should have failed
+        # The syntax check really ran and failed
         round_data = vr[0]
         failed_tasks = [r for r in round_data["results"] if r["status"] == "failed"]
-        # If syntax check failed, recovery decisions should be present
-        if failed_tasks:
-            rd = result.get("recovery_decisions", [])
-            assert len(rd) > 0
-            assert rd[0]["action"] in ("retry", "halt", "fallback")
-            assert len(rd[0]["reason"]) > 0
+        assert [r["task_id"] for r in failed_tasks] == ["syntax_check"]
+        assert failed_tasks[0]["exit_code"] not in (0, None)
+        # … so a recovery decision is present
+        rd = result.get("recovery_decisions", [])
+        assert len(rd) > 0
+        assert rd[0]["action"] in ("retry", "halt", "fallback")
+        assert len(rd[0]["reason"]) > 0
+        assert rd[0]["verification_task"] == "syntax_check"

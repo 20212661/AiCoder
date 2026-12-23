@@ -7,7 +7,15 @@ from unittest.mock import MagicMock, patch
 from aicoder.context.policies import ContextBudget, get_context_budget_for_mode
 from aicoder.context.packer import PackedContext, pack_context, build_repo_context, _trim_to_budget
 from aicoder.modes.config import get_mode_config
+from aicoder.tests import run_harness as h
 from aicoder.tests.conftest import make_mock_coder
+
+h_read = h.read
+run_runtime = h.run
+
+
+def runtime_events(root, kind):
+    return [e["payload"] for e in h.events(root) if e["kind"] == kind]
 
 
 # ---------------------------------------------------------------------------
@@ -1041,3 +1049,345 @@ class TestBudgetOnHistoryView:
         tc_msgs = [m for m in packed.conversation_messages
                    if m.get("role") == "assistant" and m.get("tool_calls")]
         assert len(tc_msgs) >= 1
+
+
+# ---------------------------------------------------------------------------
+# W4 / H11 — protected compaction: acceptance case W4-3 (docs/stages/W4.md)
+# ---------------------------------------------------------------------------
+
+GOAL = "按状态分页查询订单，保留旧接口兼容性"
+NUDGE = "Required checks still FAIL on the current version of the files you changed."
+
+
+def count_tokens(messages):
+    """Deterministic stand-in for the model's counter: ~4 chars per token."""
+    return sum(len(m.get("content") or "") // 4 for m in messages)
+
+
+def fc_call(call_id, name="read_file", path="a.py"):
+    return {"role": "assistant", "content": None, "tool_calls": [{
+        "id": call_id, "type": "function",
+        "function": {"name": name, "arguments": '{"path": "%s"}' % path},
+    }]}
+
+
+def fc_result(call_id, body, failed=False):
+    return {"role": "tool", "tool_call_id": call_id,
+            "content": ("FAILED: " if failed else "") + body}
+
+
+def fc_run(rounds, size=4000, failure_at=None, tail=NUDGE):
+    """What a Function Calling run looks like when it is several reads in:
+    system, repo map, goal, then call/result rounds, then the judge's nudge."""
+    messages = [
+        {"role": "system", "content": "You are a coding agent. Project rules: tests must pass."},
+        {"role": "user", "content": "# Project Map\n- a.py — shallow_match\n- b.py — shallow_match"},
+        {"role": "assistant", "content": "Ok, I see the project structure."},
+        {"role": "user", "content": GOAL},
+    ]
+    for i in range(rounds):
+        call_id = f"c{i}"
+        messages.append(fc_call(call_id, path=f"f{i}.py"))
+        messages.append(fc_result(call_id, f"file {i}\n" + "x" * size, failed=(i == failure_at)))
+    if tail:
+        messages.append({"role": "user", "content": tail})
+    return messages
+
+
+def is_call(message):
+    return message.get("role") == "assistant" and bool(message.get("tool_calls"))
+
+
+def is_result(message):
+    """A tool result as either runner writes it (FC ``tool`` message, CoT
+    ``[tool] Result:`` user message)."""
+    if message.get("role") == "tool":
+        return True
+    content = str(message.get("content", ""))
+    head = content.split("\n", 1)[0]
+    return message.get("role") == "user" and content.startswith("[") and ("Result:" in head or "FAILED:" in head)
+
+
+def pairing(messages):
+    """Stray tool results and unanswered tool calls — what a provider rejects.
+    A call may have several results; a result needs an open call before it."""
+    stray = unanswered = 0
+    open_call = False
+    for i, m in enumerate(messages):
+        if is_call(m):
+            open_call = True
+            if not (i + 1 < len(messages) and is_result(messages[i + 1])):
+                unanswered += 1
+        elif is_result(m):
+            if not open_call:
+                stray += 1
+        else:
+            open_call = False
+    return {"stray_results": stray, "unanswered_calls": unanswered}
+
+
+class TestProtectedCompaction:
+    """``compact_messages``: the effective input stays within the budget, and
+    what the next repair needs survives — goal, rules, unmet conditions, the
+    latest failure, and every call/result pair."""
+
+    def test_nothing_changes_within_budget(self):
+        from aicoder.context.packer import compact_messages
+
+        messages = fc_run(2, size=400)
+        kept, report = compact_messages(messages, budget_tokens=5000, token_fn=count_tokens)
+
+        assert kept == messages
+        assert report.actions == [] and report.after_tokens == report.before_tokens
+
+    def test_long_tool_outputs_are_cut_to_the_tool_output_budget(self):
+        from aicoder.context.packer import compact_messages
+
+        messages = fc_run(4)  # four results of ~1000 tokens each
+        kept, report = compact_messages(messages, budget_tokens=5000, token_fn=count_tokens,
+                                        tool_output_tokens=1500, goal=GOAL)
+
+        results = [m for m in kept if m.get("role") == "tool"]
+        assert len(results) == 4, "a result is shortened, never removed, at this stage"
+        assert sum(count_tokens([m]) for m in results) <= 1500
+        assert kept[-2]["content"].startswith("file 3\nx"), "the latest result is intact"
+        assert "[output truncated" in kept[5]["content"], "the oldest carries the marker"
+        assert report.tool_output_tokens_after <= 1500
+        assert report.truncated >= 2 and report.dropped_rounds == 0
+        assert pairing(kept) == {"stray_results": 0, "unanswered_calls": 0}
+
+    def test_over_the_window_drops_oldest_rounds_whole(self):
+        from aicoder.context.packer import compact_messages
+
+        messages = fc_run(6)  # ~6100 tokens of results
+        kept, report = compact_messages(messages, budget_tokens=1100, token_fn=count_tokens, goal=GOAL)
+
+        assert report.after_tokens <= 1100
+        assert count_tokens(kept) <= 1100
+        assert kept[0]["role"] == "system", "the rules stay"
+        assert any(m.get("content") == GOAL for m in kept), "the goal stays"
+        assert kept[-1]["content"] == NUDGE, "what is still unmet stays"
+        assert kept[-2]["content"].startswith("file 5\nx"), "the latest result is intact"
+        assert pairing(kept) == {"stray_results": 0, "unanswered_calls": 0}
+        assert report.dropped_rounds >= 3
+        assert [a["reason"] for a in report.actions if a["kind"] == "drop"] and all(
+            a["reason"].startswith("context_window") for a in report.actions if a["kind"] == "drop")
+
+    def test_goal_rules_unmet_conditions_and_the_latest_failure_survive(self):
+        from aicoder.context.packer import compact_messages
+
+        messages = fc_run(7, failure_at=5)  # the failure is two rounds before the end
+        kept, report = compact_messages(messages, budget_tokens=2000, token_fn=count_tokens, goal=GOAL)
+
+        assert report.kept == {"goal": True, "norms": True, "instructions": True, "last_failure": True}
+        assert kept[0]["role"] == "system"
+        assert any(m.get("content") == GOAL for m in kept)
+        assert kept[-1]["content"] == NUDGE
+        failure = next(m for m in kept if m.get("role") == "tool" and m["content"].startswith("FAILED:"))
+        assert failure["content"] == fc_result("c5", "file 5\n" + "x" * 4000, failed=True)["content"], \
+            "the latest failure is kept whole"
+        assert kept[kept.index(failure) - 1]["tool_calls"][0]["id"] == "c5", "... with its call"
+        assert pairing(kept) == {"stray_results": 0, "unanswered_calls": 0}
+
+    def test_a_latest_result_too_big_for_the_window_keeps_the_room_that_is_left(self):
+        """One result larger than the window: it is shortened — to what fits
+        next to everything else, not to an arbitrary third."""
+        from aicoder.context.packer import compact_messages
+
+        messages = fc_run(1, size=40000)  # one result of ~10 000 tokens
+        kept, report = compact_messages(messages, budget_tokens=6000, token_fn=count_tokens, goal=GOAL)
+
+        assert report.after_tokens <= 6000
+        latest = kept[-2]
+        assert latest["tool_call_id"] == "c0" and "[output truncated" in latest["content"]
+        assert 5000 <= count_tokens([latest]) <= 6000, "the latest result keeps most of the window"
+        assert report.over_budget is False
+
+    def test_report_records_what_each_part_took_and_what_was_given_up(self):
+        from aicoder.context.packer import compact_messages
+
+        messages = fc_run(5, failure_at=1)
+        _, report = compact_messages(messages, budget_tokens=2500, token_fn=count_tokens,
+                                     tool_output_tokens=2000, goal=GOAL)
+        data = report.to_dict()
+
+        assert set(data["sections"]) >= {"norms", "goal", "instructions", "failures", "tool_output", "other"}
+        assert all(v >= 0 for v in data["sections"].values())
+        assert data["before_tokens"] > data["after_tokens"]
+        assert {a["kind"] for a in data["actions"]} <= {"truncate", "drop"}
+        assert all(a["reason"].split(":")[0] in ("tool_trace_budget", "context_window") for a in data["actions"])
+        assert all("before" in a and "after" in a for a in data["actions"])
+        assert len(data["actions"]) <= 200, "bounded: the report must not become the next long output"
+
+    def test_outputs_about_key_files_are_cut_last(self):
+        from aicoder.context.packer import compact_messages
+
+        messages = fc_run(5)
+
+        def relevance(result, call):
+            # the working set says f2.py is what the task is about
+            return 1.0 if result.get("tool_call_id") == "c2" else 0.0
+
+        kept, report = compact_messages(messages, budget_tokens=5000, token_fn=count_tokens,
+                                        tool_output_tokens=1200, goal=GOAL, relevance=relevance)
+        sizes = {m["tool_call_id"]: len(m["content"]) for m in kept if m.get("role") == "tool"}
+        assert sizes["c2"] > sizes["c0"] and sizes["c2"] > sizes["c1"], "the key file keeps more"
+        assert sizes["c4"] > sizes["c2"], "…but the latest result is never cut before an older one"
+        cuts = [a for a in report.actions if a["kind"] == "truncate"]
+        assert cuts[-1]["reason"].endswith("key file"), "the key file is the last one shortened"
+
+    def test_history_trim_never_leaves_a_stray_tool_result(self):
+        """The baseline kept two ``tool`` messages whose call was dropped."""
+        from aicoder.context.packer import _trim_to_budget
+
+        history = [
+            {"role": "user", "content": "read a.py and b.py" + "y" * 100},
+            fc_call("x", path="a.py") | {"tool_calls": [
+                {"id": "x", "type": "function", "function": {"name": "read_file", "arguments": "{}"}},
+                {"id": "y", "type": "function", "function": {"name": "read_file", "arguments": "{}"}},
+            ]},
+            fc_result("x", "x" * 400), fc_result("y", "y" * 400),
+            {"role": "user", "content": "read c.py" + "y" * 100},
+            fc_call("z", path="c.py"), fc_result("z", "z" * 400),
+        ]
+        reasons = []
+        kept = _trim_to_budget(history, 350, reasons)
+        assert kept and not is_result(kept[0]), "a history never starts with a result"
+        assert pairing(kept) == {"stray_results": 0, "unanswered_calls": 0}
+        assert [m.get("role") for m in kept] == ["user", "assistant", "tool"], \
+            "the request, the call and both results went together; the last round stayed whole"
+        assert kept[-1]["tool_call_id"] == "z"
+        assert reasons and reasons[0]["reason"] == "history_tokens" and reasons[0]["tokens_after"] <= 350
+
+    def test_condensation_keeps_each_call_with_its_results(self):
+        from aicoder.context.condense import CondensedBlock, apply_condensation_to_history_view
+
+        view = [
+            {"role": "user", "content": "read a.py"},
+            fc_call("x", path="a.py"), fc_result("x", "a"),
+            {"role": "user", "content": "read c.py"},
+            fc_call("z", path="c.py"), fc_result("z", "c"),
+        ]
+        kept = apply_condensation_to_history_view(
+            view, CondensedBlock(summary="older work", covered_event_ids=["e1"]))
+        assert kept[1]["content"] == "older work", "the summary leads"
+        assert kept[2]["tool_calls"][0]["id"] == "x", "the cut moved back to the call of the first kept result"
+        assert pairing(kept) == {"stray_results": 0, "unanswered_calls": 0}
+
+    def test_pack_context_records_why_it_trimmed(self):
+        from aicoder.context.packer import pack_context
+
+        coder = MagicMock()
+        coder.main_model = MagicMock()
+        coder.main_model.name = "test"
+        coder.main_model.max_input_tokens = 128000
+        coder.tool_exec_state = MagicMock()
+        coder.tool_exec_state.mode = "act"
+        coder.done_messages = [
+            msg for _ in range(12)
+            for msg in ({"role": "user", "content": "q" * 400},
+                        {"role": "assistant", "content": "[read_file] Result:\n" + "r" * 4000})
+        ]
+        coder.cur_messages = []
+        coder.abs_fnames = set()
+        coder._cached_system_key = None
+        coder._cached_system_messages = None
+        coder._first_message = False
+        coder._file_tree = None
+        coder.gpt_prompts = MagicMock()
+        coder._system_prompt = MagicMock()
+        coder._system_prompt.build.return_value = "sys"
+        coder._update_tool_model_info = MagicMock()
+        coder._build_workspace_info.return_value = ""
+        coder._detect_cli_tools.return_value = ""
+        coder.get_repo_map.return_value = ""
+        coder.root = "/tmp"
+        coder.session_id = "w4-trim-reasons"
+        with patch("aicoder.context.packer.build_repo_context", return_value=[]):
+            packed = pack_context(coder, user_input="", mode="act", runner_type="cot")
+        trims = packed._layer_trace["trims"]
+        assert trims and all(t["reason"] for t in trims)
+        assert any(t["reason"] == "tool_trace_tokens" for t in trims)
+        tool_output_after = sum(len(m.get("content") or "") // 4 for m in packed.conversation_messages
+                                if "Result:" in (m.get("content") or ""))
+        assert tool_output_after < 12000, "the tool outputs were shortened"
+
+
+class TestLongOutputsInOneRun:
+    """The real runtime with a small window.  The baseline replaced everything
+    after one 30 KB read with a one-line summary — goal and result gone — and
+    made five unbilled summary calls."""
+
+    WINDOW = 12000
+    RESERVE = 4096
+    LINES = 280  # ~28 KB a file: ~7.1k tokens, so the latest result alone fits the window
+    GOAL = "summarise the big files"
+
+    class SummaryModel:
+        name = "summary-model"
+        info = {"max_input_tokens": 12000}
+
+        def __init__(self, inner):
+            self.inner, self.calls = inner, 0
+
+        def token_count(self, messages):
+            return self.inner.token_count(messages)
+
+        def simple_send(self, messages):
+            self.calls += 1
+            return "(summary)"
+
+    def _big_files(self, root, n):
+        for i in range(n):
+            (root / f"big{i}.txt").write_text(
+                "".join(f"line {j:04d} " + "x" * 90 + "\n" for j in range(self.LINES)), encoding="utf-8")
+
+    def _coder(self, root, monkeypatch, runner):
+        from aicoder.history import ChatSummary
+
+        if runner == "cot":
+            script = [f"Reading {i}.\n" + h_read(f"big{i}.txt") for i in range(4)] + ["Done."]
+            coder = h.make_coder(root, script)
+            requests = h.recording_cot(coder)
+        else:
+            responses = [(f"Reading {i}.", [("read_file", {"path": f"big{i}.txt"})]) for i in range(4)]
+            responses.append(("Done.", []))
+            coder = h.make_coder(root, [])
+            requests = h.use_function_calling(coder, monkeypatch, responses).requests
+        coder.main_model.max_input_tokens = self.WINDOW
+        summary = self.SummaryModel(coder.main_model)
+        coder.summarizer = ChatSummary(models=[summary], max_tokens=self.RESERVE)
+        return coder, requests, summary
+
+    @pytest.mark.parametrize("runner", ["cot", "fc"])
+    def test_the_goal_the_latest_result_and_the_pairs_survive_every_request(self, tmp_path, monkeypatch, runner):
+        self._big_files(tmp_path, 4)
+        coder, requests, summary = self._coder(tmp_path, monkeypatch, runner)
+
+        result = run_runtime(coder, self.GOAL, expect_change=False)
+
+        assert len(requests) == 5, "the model was asked after every read, then once more"
+        for index, shown in enumerate(requests[1:], start=1):
+            assert any(m.get("role") == "user" and m.get("content") == self.GOAL for m in shown), \
+                f"request {index}: the goal is gone"
+            assert count_tokens(shown) <= self.WINDOW - self.RESERVE, f"request {index} is over the window"
+            results = [m for m in shown if is_result(m)]
+            assert len(results) == index, f"request {index}: a result the model asked for is missing"
+            assert pairing(shown) == {"stray_results": 0, "unanswered_calls": 0}, f"request {index}"
+            assert f"line {self.LINES - 1:04d}" in results[-1]["content"], \
+                f"request {index}: the latest result was cut"
+        assert summary.calls == 0, "no model call outside the budget: compaction is deterministic"
+        assert (result.status, result.usage.model_calls) == ("succeeded", 5), result.reason
+
+    def test_a_compaction_is_on_the_record(self, tmp_path, monkeypatch):
+        self._big_files(tmp_path, 3)
+        coder, _, _ = self._coder(tmp_path, monkeypatch, "cot")
+
+        run_runtime(coder, self.GOAL, expect_change=False)
+
+        reports = runtime_events(tmp_path, "compaction_applied")
+        assert reports, "every compaction writes its report"
+        first = reports[0]
+        assert first["before_tokens"] > first["after_tokens"] <= self.WINDOW - self.RESERVE
+        assert first["kept"]["goal"] and first["kept"]["norms"]
+        assert first["actions"] and first["truncated"] >= 1
