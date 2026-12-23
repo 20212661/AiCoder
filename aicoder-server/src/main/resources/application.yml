@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: aicoder-server
+  datasource:
+    # 单机单库：一个 H2 文件。路径可以用环境变量 AICODER_SERVER_DB 换掉。
+    # WRITE_DELAY=0：每次提交立刻落盘。默认会攒大约半秒再写，服务在那之前崩溃，
+    # 刚被接受的任务就从库里消失——客户端拿到的是 201，重启后查到的却是 404。
+    url: ${AICODER_SERVER_DB:jdbc:h2:file:./data/aicoder-server;AUTO_SERVER=FALSE;WRITE_DELAY=0}
+    username: sa
+    password: ""
+  sql:
+    init:
+      # schema.sql 里只有 CREATE TABLE IF NOT EXISTS：每次启动都执行，重复执行没有副作用。
+      mode: always
+  jackson:
+    serialization:
+      # 时间统一带时区，写成 ISO-8601。
+      write-dates-as-timestamps: false
+
+server:
+  # 只开放本机。
+  address: 127.0.0.1
+  port: ${AICODER_SERVER_PORT:8765}
+
+aicoder:
+  server:
+    # 登记列表：名称 -> 本地样例目录。请求里只写名称，不接收路径。
+    registry: ${AICODER_SERVER_REGISTRY:./workspaces.json}
+    # Python 解释器。留空时依次找：环境变量 AICODER_PYTHON、代码根目录旁的 .venv、PATH 上的 python。
+    python: ${AICODER_PYTHON:}
+    # aicoder 包所在的目录（仓库根）。留空时取当前目录或其上一级中含 aicoder/__init__.py 的那个。
+    package-root: ""
+    # 停止文件、数据库等运行数据都放在这里。
+    data-dir: ${AICODER_SERVER_DATA:./data}
+    # 有界执行池：同时运行的 Python 进程数，以及排队等候的上限。两者都占满时明确拒绝（429）。
+    concurrency: 2
+    queue-capacity: 8
+    # 取消：先写停止文件请求正常停止，这么久还没停就清理整棵进程树。
+    cancel-grace-seconds: 10
+    kill-timeout-seconds: 10
+    # 进程退出后给标准输出留的排空时间（子进程可能还握着管道）。
+    drain-timeout-seconds: 3
+    # 每个任务同时最多的 SSE 订阅数。
+    max-subscribers-per-task: 8
+
+logging:
+  level:
+    com.aicoder.server: INFO

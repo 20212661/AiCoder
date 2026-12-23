@@ -1,0 +1,4 @@
+target/
+data/
+*.log
+workspaces.local.json

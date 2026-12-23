@@ -1,0 +1,40 @@
+[
+ {
+  "text": "Writing a.txt.",
+  "calls": [
+   {
+    "tool": "write_file",
+    "params": {
+     "path": "a.txt",
+     "content": "first\n"
+    }
+   }
+  ]
+ },
+ {
+  "text": "Waiting.",
+  "calls": [
+   {
+    "tool": "run_shell",
+    "params": {
+     "command": "python wait.py 4"
+    }
+   }
+  ]
+ },
+ {
+  "text": "Writing b.txt.",
+  "calls": [
+   {
+    "tool": "write_file",
+    "params": {
+     "path": "b.txt",
+     "content": "second\n"
+    }
+   }
+  ]
+ },
+ {
+  "text": "Done."
+ }
+]

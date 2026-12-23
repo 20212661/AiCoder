@@ -1,0 +1,22 @@
+{
+  "workspaces": [
+    {
+      "name": "divider-a",
+      "path": "samples/divider-a",
+      "script": "samples/scripts/divider-a.fix.json",
+      "approve": "edit"
+    },
+    {
+      "name": "divider-b",
+      "path": "samples/divider-b",
+      "script": "samples/scripts/divider-b.fix.json",
+      "approve": "edit"
+    },
+    {
+      "name": "divider-slow",
+      "path": "samples/divider-a",
+      "script": "samples/scripts/divider-a.slow.json",
+      "approve": "edit"
+    }
+  ]
+}
